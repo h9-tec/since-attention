@@ -26,6 +26,13 @@ const DASHES = ['6 3', '2 3', '9 3 2 3', '1.5 2.5', '12 4', '4 2 1 2'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (x) => `${Math.round(x * 100)}%`;
 
+/** Chart title: the label of a yes/no field's "true" value from lanes.json labels when it has one, else FIELD_TITLES. */
+export function chartTitle(field, labels) {
+  const yes = labels?.[field]?.true;
+  const t = yes || FIELD_TITLES[field] || field;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 export function variantLabel(labels, field, v) {
   const l = labels?.[field]?.[String(v)];
   if (l) return l;
@@ -39,7 +46,7 @@ export function variantLabel(labels, field, v) {
  * "unknown" always last. The accent is `accent` when that variant has data, else the most common
  * stated variant in the last year with releases.
  */
-export function chartModel(rows, { field, labels, accent = null, exclude = [] } = {}) {
+export function chartModel(rows, { field, labels, accent = null, exclude = [], inverse = null } = {}) {
   const periods = yearSpan(rows);
   const seen = [];
   for (const r of rows) if (!seen.includes(String(r.variant))) seen.push(String(r.variant));
@@ -55,6 +62,7 @@ export function chartModel(rows, { field, labels, accent = null, exclude = [] } 
   if (!acc && stated.length) acc = [...stated].sort((a, b) => countIn(b, lastYear) - countIn(a, lastYear) || countIn(b) - countIn(a))[0];
   const order = [...seen].sort((a, b) => (b === acc) - (a === acc) || (a === 'unknown') - (b === 'unknown')
     || countIn(b, lastYear) - countIn(a, lastYear) || countIn(b) - countIn(a) || a.localeCompare(b));
+  if (inverse) acc = null; // the derived line below is the accent
   let k = 0;
   const series = order.map((v) => ({
     variant: v,
@@ -63,8 +71,27 @@ export function chartModel(rows, { field, labels, accent = null, exclude = [] } 
     dash: v === acc ? '' : v === 'unknown' ? '1 3' : DASHES[k++ % DASHES.length],
     points: filled.filter((p) => String(p.variant) === v).map((p) => ({ year: Number(p.period), count: p.count, total: p.total, share: p.share, model_ids: p.model_ids || [] })),
   }));
-  return { years, series, accent: acc, multiLabel: MULTI_LABEL.has(field) };
+  if (inverse) series.unshift(inverseSeries(rows, periods, inverse));
+  return { years, series, accent: inverse ? inverseSeries.ID : acc, multiLabel: MULTI_LABEL.has(field) };
 }
+
+/**
+ * The home strip's inverse headline as a line (lanes.json show_as "inverse", the block lane):
+ * per year, count = total - count(variant) - count("unknown"), share = count / total, n unchanged.
+ * Its model ids are the releases listed under any other stated variant.
+ */
+export function inverseSeries(rows, periods, { variant, label }) {
+  const filled = zerofill(rows, periods, [variant, 'unknown']);
+  const points = [];
+  for (let i = 0; i < filled.length; i += 2) {
+    const v = filled[i], unk = filled[i + 1], y = v.period;
+    const ids = [...new Set(rows.filter((r) => r.period === y && ![String(variant), 'unknown'].includes(String(r.variant))).flatMap((r) => r.model_ids || []))].sort();
+    const count = v.total ? v.total - v.count - unk.count : 0;
+    points.push({ year: Number(y), count, total: v.total, share: v.total ? count / v.total : null, model_ids: ids });
+  }
+  return { variant: inverseSeries.ID, label, accent: true, dash: '', derived: true, points };
+}
+inverseSeries.ID = 'hybrid';
 
 /** Labels at the right end, pushed apart to at least `gap` px, kept inside [lo, hi]. */
 export function dodge(items, gap, lo, hi) {
@@ -170,7 +197,7 @@ function tableHtml(model) {
  * Returns {model, destroy}.
  */
 export function adoptionChart(el, series, { multiLabel = false, modelHref = (id) => `model.html?m=${encodeURIComponent(id)}` } = {}) {
-  const model = chartModel(series.rows, { field: series.field, labels: series.labels, accent: series.accent, exclude: series.exclude || [] });
+  const model = chartModel(series.rows, { field: series.field, labels: series.labels, accent: series.accent, exclude: series.exclude || [], inverse: series.inverse || null });
   el.classList.add('adopt');
   el.dataset.field = series.field;
   const notes = [series.note, multiLabel ? 'Not stacked: a model can count in several lines.' : null].filter(Boolean);

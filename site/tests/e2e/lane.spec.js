@@ -52,6 +52,11 @@ test('multi-label series are separate lines with the note', async ({ page }) => 
   await expect(chart).toContainText('a model can count in several lines');
   expect(await chart.locator('.series').count()).toBeGreaterThan(2);
   await expect(chart.locator('rect.stack, .area')).toHaveCount(0);
+  // the block chart leads with the home strip's headline
+  await expect(chart.locator('.series.accent')).toHaveCount(1);
+  await expect(chart.locator('.series.accent')).toHaveAttribute('data-variant', 'hybrid');
+  if (test.info().project.name === 'desktop') await expect(chart.locator('text.dl.accent')).toContainText('hybrid models'); // phones have no direct labels
+  await expect(chart.locator('.legend li.accent')).toContainText('hybrid models');
 });
 
 test('family toggle switches the charts to encoder models', async ({ page }) => {

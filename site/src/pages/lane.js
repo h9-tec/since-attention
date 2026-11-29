@@ -4,7 +4,7 @@
 import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
-import { adoptionChart, FIELD_TITLES } from '../charts/adoption.js';
+import { adoptionChart, chartTitle } from '../charts/adoption.js';
 
 initShell();
 
@@ -154,9 +154,10 @@ function adoptionSection(lane, adoption, labels, toDate) {
       grid.append(fig);
       const h = lane.headline && lane.headline.field === f ? lane.headline : null;
       return adoptionChart(fig, {
-        field: f, title: FIELD_TITLES[f] || f, rows: adoption[lane.id][f][fam].year, labels,
+        field: f, title: chartTitle(f, labels), rows: adoption[lane.id][f][fam].year, labels,
         accent: h && h.show_as !== 'inverse' ? h.variant : null,
-        exclude: h && h.show_as === 'inverse' ? [h.variant] : [],
+        // block lane: lead with the home strip's headline, the hybrid share (1 - single type - unknown)
+        inverse: h && h.show_as === 'inverse' ? { variant: h.variant, label: 'hybrid models' } : null,
         toDate,
       }, { multiLabel: /_mix$/.test(f) });
     });
