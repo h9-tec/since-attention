@@ -68,6 +68,36 @@ async function main() {
   window.__setYear = (y) => set(y, false);
 }
 
+// Figure 2 needs papers.json (about 1.2 MB): fetch it, and the map code, only as the map section nears.
+function lazyMap() {
+  const section = $('lanes');
+  if (!section) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    Promise.all([import('../map/subway.js'), loadData('papers'), loadData('lanes')])
+      .then(([{ mountMap }, papers, lanes]) => {
+        const map = mountMap(papers, lanes);
+        window.__selectPaper = map.select;
+        window.__mapZoom = map.transform;
+        window.__mapZoomTo = map.zoomTo;
+      })
+      .catch((e) => {
+        const p = $('map-error');
+        p.hidden = false;
+        p.textContent = `Figure 2 could not load its data (${e.message}).`;
+        throw e;
+      });
+  };
+  if (!('IntersectionObserver' in window)) { start(); return; }
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+  }, { rootMargin: '400px 0px' });
+  io.observe(section);
+}
+lazyMap();
+
 main().catch((e) => {
   const p = $('fig-error');
   if (p) { p.hidden = false; p.textContent = `Figure 1 could not load its data (${e.message}).`; }

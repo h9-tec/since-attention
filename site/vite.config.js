@@ -3,6 +3,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { provenanceLine } from './src/lib/provenance.js';
 import { stateFor } from './src/hero/state.js';
+import { stripHtml } from './src/charts/sparkline.js';
+import { GEOM } from './src/map/layout.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -75,15 +77,20 @@ function pagesPlugin() {
     transformIndexHtml(html, ctx) {
       const page = basename(ctx.filename, '.html');
       const meta = readData('meta'), lanes = readData('lanes'), h = hero2017(readData('reference'));
+      const adoption = page === 'index' ? readData('adoption') : null;
+      const papers = page === 'index' ? readData('papers') : null;
+      const mapLanes = lanes && papers ? lanes.lanes.filter((l) => papers.some((p) => p.lane === l.id)).length : 12;
       return html
         .replace('<!--head-->', HEAD)
         .replace('<!--nav-->', nav(page))
         .replace('<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`)
         .replace('<!--parts-->', partsToc(lanes))
+        .replace('<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>')
+        .replaceAll('{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10))
         .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
-        .replaceAll('{{lanes}}', lanes ? String(lanes.lanes.length) : '');
+        .replaceAll('{{lanes}}', papers ? String(mapLanes) : lanes ? String(lanes.lanes.length) : '');
     },
   };
 }

@@ -1,0 +1,199 @@
+// Figure 2: every paper, one lane per part of the block. Labels appear by importance as you zoom
+// (semantic zoom). Ported from the approved spike; the geometry lives in layout.js.
+import { select, zoom as d3zoom, zoomIdentity, zoomTransform, range } from 'd3';
+import 'd3-transition'; // d3's sideEffects:false would tree-shake selection.transition away
+import { annotate, mapGeometry, placeStations, placeLabels, radius, estimate } from './layout.js';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function measurer() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return estimate;
+  const cache = new Map();
+  return (text, bold) => {
+    const k = (bold ? 'b' : 'n') + text;
+    if (!cache.has(k)) {
+      ctx.font = `${bold ? 700 : 400} 12px "STIX Two Text", serif`;
+      cache.set(k, ctx.measureText(text).width);
+    }
+    return cache.get(k);
+  };
+}
+
+/** Draws the map into #map and wires #detail, #find and the zoom buttons. Returns a small API. */
+export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  const papers = annotate(rawPapers);
+  const G = mapGeometry(papers, lanesJson);
+  const { LANE_H, TOP, W: Wd, X0, X1, H, laneY, x0 } = G;
+  const LANES = G.lanes.map((l) => [l.id, l.name, `var(${l.color})`]);
+  const laneName = Object.fromEntries(G.lanes.map((l) => [l.id, l.name]));
+  const byId = new Map(papers.map((p) => [p.id, p]));
+  const pos = placeStations(papers, x0, laneY); // k=1 centres; zoom maps x with the transform
+  let measure = measurer();
+  const dur = (ms) => (reduced ? 0 : ms);
+
+  const svg = select('#map');
+  svg.attr('viewBox', `0 0 ${Wd} ${H}`).selectAll('*').remove();
+  let T = zoomIdentity;
+  let x = x0.copy();
+  const sx = (p) => T.applyX(pos.get(p.id).x), sy = (p) => pos.get(p.id).y;
+
+  // edges, stations and labels stay inside the lanes' span, clear of the lane names, when zoomed
+  const clipId = 'map-clip';
+  svg.append('clipPath').attr('id', clipId).append('rect').attr('x', X0 - 16).attr('y', 0).attr('width', X1 - X0 + 46).attr('height', H);
+  const gRoots = svg.append('g').attr('class', 'roots');
+  const gYears = svg.append('g').attr('class', 'yr');
+  const gLanes = svg.append('g');
+  const gX = svg.append('g').attr('clip-path', `url(#${clipId})`);
+  const gSt = svg.append('g');
+  const gLab = svg.append('g').attr('clip-path', `url(#${clipId})`);
+
+  LANES.forEach(([id, name, fill]) => {
+    const y = laneY[id];
+    gLanes.append('line').attr('class', 'lane-edge').attr('x1', X0 - 12).attr('x2', X1 + 12).attr('y1', y).attr('y2', y);
+    gLanes.append('line').attr('class', 'lane-fill').style('stroke', fill).attr('x1', X0 - 12).attr('x2', X1 + 12).attr('y1', y).attr('y2', y);
+    gLanes.append('text').attr('class', 'lane-name').attr('x', 16).attr('y', y + 6).text(name);
+    gLanes.append('text').attr('class', 'lane-count').attr('x', 16).attr('y', y + 26).text(String(papers.filter((p) => p.lane === id).length));
+  });
+
+  const edges = [];
+  papers.forEach((p) => p.builds_on.forEach((b) => { const q = byId.get(b); if (q && q.lane !== p.lane) edges.push({ s: q, t: p }); }));
+
+  const st = gSt.selectAll('g.st').data(papers, (p) => p.id).enter().append('g')
+    .attr('class', (p) => 'st' + (p.shipped_in.length ? ' shipped' : ''))
+    .attr('data-id', (p) => p.id)
+    .attr('tabindex', 0).attr('role', 'button')
+    .attr('aria-label', (p) => `${p.name}, ${p.authors_short}, ${p.date}. ${p.fix}`);
+  st.append('circle').attr('r', radius);
+  st.sort((a, b) => (a.weight || 0) - (b.weight || 0)).order(); // lighter stations draw on top so no centre is buried
+
+  let selected = null;
+  let rootsBox = null;
+
+  function drawLabels() {
+    const k = T.k || 1;
+    const now = new Map(papers.map((p) => [p.id, { x: sx(p), y: sy(p) }]));
+    const placed = placeLabels(now, papers, k, Math.round(3 * k * k), { selected, geom: G, measure, obstacles: rootsBox ? [rootsBox] : [] });
+    const lb = gLab.selectAll('g.lb').data(placed, (d) => d.id);
+    const li = lb.enter().append('g').attr('class', 'lb');
+    li.append('text').attr('class', 'n');
+    li.append('text').attr('class', 'y');
+    lb.exit().remove();
+    li.merge(lb).attr('transform', (d) => `translate(${d.x},${d.y})`)
+      .classed('on', (d) => d.id === selected)
+      .call((g) => g.select('text.n').text((d) => byId.get(d.id).name))
+      .call((g) => g.select('text.y').attr('y', 13).text((d) => (d.date ? byId.get(d.id).date : '')));
+  }
+
+  function draw() {
+    const rx1 = Math.max(X0 - 12, Math.min(X1 + 12, x(2017 + 5.5 / 12)));
+    const rr = gRoots.selectAll('rect').data([0]);
+    rr.enter().append('rect').merge(rr).attr('x', X0 - 12).attr('y', TOP - 14).attr('width', Math.max(0, rx1 - (X0 - 12))).attr('height', H - TOP + 8);
+    const rootsOn = rx1 - X0 > 120;
+    const rt = gRoots.selectAll('text').data([0]);
+    rt.enter().append('text').merge(rt).attr('x', rx1 - 8).attr('y', H - 12).style('display', rootsOn ? null : 'none').text('before the 2017 paper');
+    rootsBox = rootsOn ? { x1: rx1 - 8 - 130, x2: rx1 - 4, y1: H - 24, y2: H - 8 } : null;
+    // year ticks: every year gets a rule; labels are thinned where years crowd (the roots band)
+    let lastX = -Infinity;
+    const years = range(Math.floor(G.minT), 2027).map((yv) => {
+      const px = x(yv), inView = px >= X0 - 30 && px <= X1 + 30;
+      const label = inView && px - lastX >= 40;
+      if (label) lastX = px;
+      return { yv, px, inView, label };
+    });
+    const yr = gYears.selectAll('g').data(years, (d) => d.yv);
+    const yi = yr.enter().append('g'); yi.append('line'); yi.append('text');
+    yi.merge(yr).attr('transform', (d) => `translate(${d.px},0)`).style('opacity', (d) => (d.inView ? 1 : 0))
+      .call((g) => g.select('line').attr('y1', TOP - 14).attr('y2', H - 6))
+      .call((g) => g.select('text').attr('y', TOP - 24).text((d) => (d.label ? d.yv : '')));
+    st.attr('transform', (p) => `translate(${sx(p)},${sy(p)})`)
+      .style('display', (p) => (sx(p) < X0 - 10 || sx(p) > X1 + 10 ? 'none' : null));
+    const xp = gX.selectAll('path.xfer').data(edges);
+    xp.enter().append('path').attr('class', 'xfer').merge(xp).attr('d', (e) => {
+      const ax = sx(e.s), ay = sy(e.s), bx = sx(e.t), by = sy(e.t), my = (ay + by) / 2;
+      return `M${ax},${ay} C${ax},${my} ${bx},${my} ${bx},${by}`;
+    });
+    drawLabels();
+  }
+
+  const link = (id) => { const q = byId.get(id); return q ? `<button type="button" class="jump" data-id="${esc(q.id)}">${esc(q.name)}</button>` : ''; };
+  function highlight(p) {
+    const rel = new Set([...p.builds_on, ...p.kids]);
+    svg.classed('map-dim', true);
+    st.classed('on', (q) => q.id === p.id).classed('rel', (q) => rel.has(q.id));
+    gX.selectAll('path.xfer').classed('on', (e) => e.s.id === p.id || e.t.id === p.id);
+  }
+  const detail = document.getElementById('detail');
+  function select_(p, scroll) {
+    if (!p) return;
+    selected = p.id;
+    highlight(p);
+    delete detail.dataset.empty;
+    const src = /^\d{4}\.\d{4,5}$/.test(p.source) ? `https://arxiv.org/abs/${p.source}` : p.source;
+    select('#d-name').text(p.name);
+    const unchecked = p.verified === true ? '' : ' <span class="unchecked">source not machine-checked</span>';
+    select('#d-cite').html(`${esc(p.authors_short)}${p.org ? `, ${esc(p.org)}` : ''} (${esc(p.date)}). <a href="${esc(src)}" rel="noopener" target="_blank">${esc(p.title || p.source)}</a>${unchecked}`);
+    select('#d-open').attr('href', `lane.html?l=${encodeURIComponent(p.lane)}#${encodeURIComponent(p.id)}`).text(`Open part: ${laneName[p.lane] || p.lane}`);
+    select('#d-problem').text(p.problem || 'unknown');
+    select('#d-fix').text(p.fix || 'unknown');
+    const builds = p.builds_on.filter((b) => byId.has(b));
+    select('#d-builds').html(builds.length ? builds.map(link).join(' ') : 'None in the inventory');
+    const kids = p.kids.slice().sort((a, b) => (byId.get(b).weight || 0) - (byId.get(a).weight || 0) || (a < b ? -1 : 1));
+    select('#d-kids').html(kids.length ? kids.slice(0, 8).map(link).join(' ') + (kids.length > 8 ? ` <button type="button" class="more" data-more="${esc(p.id)}">${kids.length - 8} more</button>` : '') : 'Nothing tracked yet');
+    select('#d-shipped').text(p.shipped_in.length ? p.shipped_in.join(', ') : 'Not in a tracked flagship model');
+    if (scroll) {
+      const k = Math.max(T.k, 3);
+      svg.transition().duration(dur(420)).call(zoom.transform, zoomIdentity.translate(Wd / 2 - pos.get(p.id).x * k, 0).scale(k));
+    } else drawLabels();
+  }
+  function restore() {
+    const p = byId.get(selected);
+    if (p) highlight(p);
+    else { svg.classed('map-dim', false); st.classed('on', false).classed('rel', false); gX.selectAll('path.xfer').classed('on', false); }
+  }
+  st.on('click', (ev, p) => select_(p, false))
+    .on('keydown', (ev, p) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select_(p, false); } })
+    .on('focus', (ev, p) => highlight(p))
+    .on('blur', restore)
+    .on('mouseenter', (ev, p) => highlight(p))
+    .on('mouseleave', restore);
+  detail.addEventListener('click', (ev) => {
+    const m = ev.target.closest('button.more');
+    if (m) { const p = byId.get(m.dataset.more); select('#d-kids').html(p.kids.map(link).join(' ')); return; }
+    const b = ev.target.closest('button.jump');
+    if (b) select_(byId.get(b.dataset.id), true);
+  });
+
+  // Ctrl/Cmd + wheel zooms, a plain wheel scrolls the page; drag pans. Touch is left to the
+  // browser (one finger scrolls the page and the map strip); the zoom buttons work everywhere.
+  const zoom = d3zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [Wd, H]]).extent([[0, 0], [Wd, H]])
+    .filter((ev) => (ev.type.startsWith('touch') ? false : ev.type === 'wheel' ? ev.ctrlKey || ev.metaKey : !ev.button))
+    .on('zoom', (ev) => { T = ev.transform; x = T.rescaleX(x0); draw(); });
+  svg.call(zoom).on('dblclick.zoom', null);
+  document.getElementById('zoom-in').onclick = () => svg.transition().duration(dur(220)).call(zoom.scaleBy, 1.8);
+  document.getElementById('zoom-out').onclick = () => svg.transition().duration(dur(220)).call(zoom.scaleBy, 1 / 1.8);
+  document.getElementById('zoom-reset').onclick = () => svg.transition().duration(dur(220)).call(zoom.transform, zoomIdentity);
+
+  const input = document.getElementById('find');
+  const list = document.getElementById('find-list');
+  list.replaceChildren(...papers.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
+    const o = document.createElement('option'); o.value = p.name; return o;
+  }));
+  input.addEventListener('change', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) return;
+    const p = papers.find((r) => r.name.toLowerCase() === q) || papers.find((r) => r.name.toLowerCase().includes(q) || (r.title || '').toLowerCase().includes(q));
+    if (p) select_(p, true);
+  });
+
+  draw();
+  detail.hidden = false; // shows its prompt until a station is selected
+  // labels were placed with the fallback fonts' widths if the webfont was still loading
+  document.fonts?.ready.then(() => { measure = measurer(); drawLabels(); });
+  return {
+    select: (id) => select_(byId.get(id), true),
+    transform: () => zoomTransform(svg.node()),
+    /** zoom to scale k centred on a paper (screenshots and tests) */
+    zoomTo: (k, id) => svg.call(zoom.transform, zoomIdentity.translate(Wd / 2 - pos.get(id).x * k, 0).scale(k)),
+  };
+}
