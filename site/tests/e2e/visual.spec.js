@@ -40,6 +40,8 @@ for (const scheme of ['light', 'dark']) {
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      // paper is the default whatever the system says; blackboard is the reader's stored choice
+      if (scheme === 'dark') await page.addInitScript(() => { try { localStorage.setItem('te-mode', 'dark'); } catch (e) { /* no storage */ } });
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);

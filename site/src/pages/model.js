@@ -65,7 +65,11 @@ function figureFor(m, data, { small } = {}) {
   const fig = h('figure', { class: `fig sheet-fig${small ? ' small' : ''}` }, svg,
     h('figcaption', {}, h('span', { class: 'fig-n', text: small ? m.name : 'Figure.' }), ' ',
       small ? '' : `${st.caption}${heads ? ' Squares: query heads; bars: shared KV heads.' : ''}`));
-  queueMicrotask(() => mountFigure(svg, [], { markerId: `arr-${id}`, fit: true }).render(st));
+  queueMicrotask(() => {
+    const f = mountFigure(svg, [], { markerId: `arr-${id}`, fit: true });
+    f.render(st);
+    document.fonts?.ready.then(() => f.render(st)); // labels wrap by measured width: measure again with the web fonts
+  });
   return fig;
 }
 

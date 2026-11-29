@@ -3,7 +3,9 @@
 // which only stretches horizontal gaps, so a layout free of overlaps at k=1 stays free at any k.
 import { scaleLinear } from 'd3';
 
-export const GEOM = { LANE_H: 118, TOP: 56, W: 1640, X0: 310, X1: 1610, STAGGER: 18, GAP: 2, ROOTS_W: 100 };
+export const GEOM = { LANE_H: 138, TOP: 64, W: 1640, X0: 310, X1: 1610, STAGGER: 18, GAP: 2, ROOTS_W: 100 };
+// Label type in viewBox units: the map draws at 0.8 to 1 scale, so names render at 13.5px or more.
+export const LABEL = { name: 17, date: 14, dateDy: 18 };
 
 /** "2021-04" -> 2021.29 (middle of the month). */
 export const toT = (d) => { const [y, m] = String(d).split('-').map(Number); return y + ((m || 1) - 1) / 12 + 1 / 24; };
@@ -25,10 +27,10 @@ export function annotate(papers) {
   return ps;
 }
 
-// Smaller than the spike's 3 + min(6, 1.3*sqrt(w)): at that size the 2023-2025 stretch of a lane
+// Slightly larger than the first build (2.5 + min(5, 0.8 sqrt w)) for legibility; still smaller than the spike's 3 + min(6, 1.3*sqrt(w)): at that size the 2023-2025 stretch of a lane
 // cannot hold its stations apart within +-18 px without pushing some of them a year or more off
 // their month. At this size the worst displacement is under 3 months (see the Task 6 report).
-export const radius = (p) => 2.5 + Math.min(5, Math.sqrt(p.weight || 0) * 0.8);
+export const radius = (p) => 3 + Math.min(5.5, Math.sqrt(p.weight || 0) * 0.85);
 
 /**
  * Lanes that hold papers (lanes.json order), their line y, the k=1 time scale and the height.
@@ -102,8 +104,8 @@ export function placeStations(papers, xScale, laneY, { gap = GEOM.GAP, stagger =
 }
 
 /** Width of a label in viewBox px; the browser passes a canvas measurer, tests use this estimate. */
-export const estimate = (text, bold) => String(text).length * (bold ? 6.6 : 6.1);
-const DATE_W = (d) => String(d).length * 6.1;
+export const estimate = (text, bold) => String(text).length * LABEL.name * (bold ? 0.55 : 0.51);
+const DATE_W = (d) => String(d).length * LABEL.date * 0.525;
 
 /**
  * Semantic zoom labels, greedy by importance (the selected paper first, then weight, then id).
@@ -112,7 +114,7 @@ const DATE_W = (d) => String(d).length * 6.1;
  * and nothing in opts.obstacles, and stays inside its lane's band. At most `cap` per lane
  * (the selected paper does not count). Returns [{id, lane, x, y (text baseline), date, box}].
  */
-export function placeLabels(stations, papers, zoomK, cap, { selected = null, geom, measure = estimate, obstacles = [] } = {}) {
+export function placeLabels(stations, papers, zoomK, cap, { selected = null, geom, measure = estimate, obstacles = [], total = Infinity, topReserve = 0 } = {}) {
   const { X0, X1, LANE_H, laneY, STAGGER } = geom;
   const vis = papers.filter((p) => { const s = stations.get(p.id); return s && laneY[p.lane] != null && s.x > X0 - 4 && s.x < X1 + 4; });
   const blocks = obstacles.slice();
@@ -122,17 +124,17 @@ export function placeLabels(stations, papers, zoomK, cap, { selected = null, geo
     const s = stations.get(p.id), r = rad(p) + 1;
     blocks.push({ x1: s.x - r, x2: s.x + r, y1: s.y - r, y2: s.y + r });
   }
-  for (const id of Object.keys(laneY)) blocks.push({ x1: X0 - 12, x2: X1 + 12, y1: laneY[id] - 7, y2: laneY[id] + 7 });
+  for (const id of Object.keys(laneY)) blocks.push({ x1: X0 - 12, x2: X1 + 12, y1: laneY[id] - 9, y2: laneY[id] + 9 });
   const hits = (b) => blocks.some((o) => o.x1 < b.x2 && b.x1 < o.x2 && o.y1 < b.y2 && b.y1 < o.y2);
   const order = vis.sort((a, b) => (b.id === selected) - (a.id === selected) || byWeight(a, b));
   const placed = [], perLane = {};
   for (const p of order) {
     const sel = p.id === selected;
-    if (!sel && (perLane[p.lane] || 0) >= cap) continue;
+    if (!sel && ((perLane[p.lane] || 0) >= cap || placed.length - (selected && placed.some((l) => l.id === selected) ? 1 : 0) >= total)) continue;
     const s = stations.get(p.id), ly = laneY[p.lane], r = rad(p);
     const date = zoomK > 2 || sel;
     const w = Math.max(measure(p.name, sel), date ? DATE_W(p.date) : 0) + 6;
-    const up = 10, down = date ? 16 : 4; // glyph extent above and below the name's baseline
+    const up = Math.ceil(LABEL.name * 0.75), down = date ? LABEL.dateDy + 4 : 5; // glyph extent above and below the name's baseline
     const clear = STAGGER + 9 + 2;
     const ys = [
       s.y - r - 2 - down, s.y + r + 2 + up, // touching its own station
@@ -142,7 +144,7 @@ export function placeLabels(stations, papers, zoomK, cap, { selected = null, geo
     for (const y of ys) {
       const b = { x1: s.x - w / 2, x2: s.x + w / 2, y1: y - up, y2: y + down };
       if (b.x1 < X0 - 20 || b.x2 > X1 + 26) continue;
-      if (b.y1 < ly - LANE_H / 2 + 1 || b.y2 > ly + LANE_H / 2 - 1) continue;
+      if (b.y1 < ly - LANE_H / 2 + 1 + topReserve || b.y2 > ly + LANE_H / 2 - 1) continue;
       if (hits(b)) continue;
       blocks.push(b);
       placed.push({ id: p.id, lane: p.lane, x: s.x, y, date, box: b });

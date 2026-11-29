@@ -2,7 +2,7 @@
 // (semantic zoom). Ported from the approved spike; the geometry lives in layout.js.
 import { select, zoom as d3zoom, zoomIdentity, zoomTransform, range } from 'd3';
 import 'd3-transition'; // d3's sideEffects:false would tree-shake selection.transition away
-import { annotate, mapGeometry, placeStations, placeLabels, radius, estimate } from './layout.js';
+import { annotate, mapGeometry, placeStations, placeLabels, radius, estimate, LABEL } from './layout.js';
 import { isUnchecked } from '../lib/provenance.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +14,7 @@ function measurer() {
   return (text, bold) => {
     const k = (bold ? 'b' : 'n') + text;
     if (!cache.has(k)) {
-      ctx.font = `${bold ? 700 : 400} 12px "STIX Two Text", serif`;
+      ctx.font = `${bold ? 700 : 400} ${LABEL.name}px "STIX Two Text", serif`;
       cache.set(k, ctx.measureText(text).width);
     }
     return cache.get(k);
@@ -48,13 +48,24 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
   const gX = svg.append('g').attr('clip-path', `url(#${clipId})`);
   const gSt = svg.append('g');
   const gLab = svg.append('g').attr('clip-path', `url(#${clipId})`);
+  const gNames = svg.append('g').attr('class', 'lane-names');
+  // Phones scroll the map strip sideways: the lane names then ride along at the top of each lane
+  // band (labels keep that band clear), and the map opens on 2019 to 2026.
+  const narrow = matchMedia('(max-width: 40rem)').matches;
+  const NAME_BAND = narrow ? 26 : 0;
 
   LANES.forEach(([id, name, fill]) => {
     const y = laneY[id];
     gLanes.append('line').attr('class', 'lane-edge').attr('x1', X0 - 12).attr('x2', X1 + 12).attr('y1', y).attr('y2', y);
-    gLanes.append('line').attr('class', 'lane-fill').style('stroke', fill).attr('x1', X0 - 12).attr('x2', X1 + 12).attr('y1', y).attr('y2', y);
-    gLanes.append('text').attr('class', 'lane-name').attr('x', 16).attr('y', y + 6).text(name);
-    gLanes.append('text').attr('class', 'lane-count').attr('x', 16).attr('y', y + 26).text(String(papers.filter((p) => p.lane === id).length));
+    gLanes.append('line').attr('class', 'lane-fill').style('--lane', fill).attr('x1', X0 - 12).attr('x2', X1 + 12).attr('y1', y).attr('y2', y);
+    const n = String(papers.filter((p) => p.lane === id).length);
+    if (narrow) {
+      gNames.append('text').attr('class', 'lane-name').attr('x', 12).attr('y', y - LANE_H / 2 + 22)
+        .text(name).append('tspan').attr('class', 'lane-count').attr('dx', 8).text(`${n} papers`);
+    } else {
+      gLanes.append('text').attr('class', 'lane-name').attr('x', 16).attr('y', y + 8).text(name);
+      gLanes.append('text').attr('class', 'lane-count').attr('x', 16).attr('y', y + 32).text(`${n} papers`);
+    }
   });
 
   const edges = [];
@@ -128,7 +139,8 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
   function drawLabels() {
     const k = T.k || 1;
     const now = new Map(papers.map((p) => [p.id, { x: sx(p), y: sy(p) }]));
-    const placed = placeLabels(now, papers, k, Math.round(3 * k * k), { selected, geom: G, measure, obstacles: rootsBox ? [rootsBox] : [] });
+    // at the opening zoom only the ~25 heaviest papers are named; the rest appear as you zoom in
+    const placed = placeLabels(now, papers, k, Math.round(3 * k * k), { selected, geom: G, measure, obstacles: rootsBox ? [rootsBox] : [], total: k < 1.6 ? 25 : Infinity, topReserve: NAME_BAND });
     const lb = gLab.selectAll('g.lb').data(placed, (d) => d.id);
     const li = lb.enter().append('g').attr('class', 'lb');
     li.append('text').attr('class', 'n');
@@ -137,7 +149,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     li.merge(lb).attr('transform', (d) => `translate(${d.x},${d.y})`)
       .classed('on', (d) => d.id === selected)
       .call((g) => g.select('text.n').text((d) => byId.get(d.id).name))
-      .call((g) => g.select('text.y').attr('y', 13).text((d) => (d.date ? byId.get(d.id).date : '')));
+      .call((g) => g.select('text.y').attr('y', LABEL.dateDy).text((d) => (d.date ? byId.get(d.id).date : '')));
   }
 
   function draw() {
@@ -148,15 +160,15 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     const rt = gRoots.selectAll('text').data([0]);
     const rte = rt.enter().append('text');
     rte.append('tspan').attr('class', 'r1').text('before the 2017 paper');
-    rte.append('tspan').attr('class', 'r2').attr('dy', 14).text('(not to scale)');
-    rte.merge(rt).attr('y', H - 26).style('display', rootsOn ? null : 'none')
+    rte.append('tspan').attr('class', 'r2').attr('dy', 18).text('(not to scale)');
+    rte.merge(rt).attr('y', H - 32).style('display', rootsOn ? null : 'none')
       .call((t) => t.selectAll('tspan').attr('x', rx1 - 8));
-    rootsBox = rootsOn ? { x1: rx1 - 8 - 130, x2: rx1 - 4, y1: H - 38, y2: H - 8 } : null;
+    rootsBox = rootsOn ? { x1: rx1 - 8 - 170, x2: rx1 - 4, y1: H - 48, y2: H - 8 } : null;
     // year ticks: every year gets a rule; labels are thinned where years crowd (the roots band)
     let lastX = -Infinity;
     const years = range(Math.floor(G.minT), 2027).map((yv) => {
       const px = x(yv), inView = px >= X0 - 30 && px <= X1 + 30;
-      const label = inView && px - lastX >= 40;
+      const label = inView && px - lastX >= 52;
       if (label) lastX = px;
       return { yv, px, inView, label };
     });
@@ -164,7 +176,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     const yi = yr.enter().append('g'); yi.append('line'); yi.append('text');
     yi.merge(yr).attr('transform', (d) => `translate(${d.px},0)`).style('opacity', (d) => (d.inView ? 1 : 0))
       .call((g) => g.select('line').attr('y1', TOP - 14).attr('y2', H - 6))
-      .call((g) => g.select('text').attr('y', TOP - 24).text((d) => (d.label ? d.yv : '')));
+      .call((g) => g.select('text').attr('y', TOP - 26).text((d) => (d.label ? d.yv : '')));
     st.attr('transform', (p) => `translate(${sx(p)},${sy(p)})`)
       .style('display', (p) => (sx(p) < X0 - 10 || sx(p) > X1 + 10 ? 'none' : null));
     const xp = gX.selectAll('path.xfer').data(edges);
@@ -256,6 +268,16 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
   });
 
   draw();
+  if (narrow) {
+    // open on 2019 to 2026, scrolled to 2019; the names follow the sideways scroll
+    const wrap = document.getElementById('map-wrap');
+    const k0 = (X1 - X0) / (x0(2027) - x0(2019));
+    svg.call(zoom.transform, zoomIdentity.translate(X0 - x0(2019) * k0, 0).scale(k0));
+    const scale = () => svg.node().getBoundingClientRect().width / Wd;
+    const follow = () => gNames.attr('transform', `translate(${wrap.scrollLeft / (scale() || 1)},0)`);
+    wrap.addEventListener('scroll', follow, { passive: true });
+    requestAnimationFrame(() => { wrap.scrollLeft = (X0 - 4) * scale(); follow(); });
+  }
   detail.hidden = false; // shows its prompt until a station is selected
   // labels were placed with the fallback fonts' widths if the webfont was still loading
   document.fonts?.ready.then(() => { measure = measurer(); drawLabels(); });
@@ -264,5 +286,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     transform: () => zoomTransform(svg.node()),
     /** zoom to scale k centred on a paper (screenshots and tests) */
     zoomTo: (k, id) => svg.call(zoom.transform, zoomIdentity.translate(Wd / 2 - pos.get(id).x * k, 0).scale(k)),
+    /** back to every year at k=1 (the "Show all years" button) */
+    reset: () => svg.call(zoom.transform, zoomIdentity),
   };
 }

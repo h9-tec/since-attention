@@ -124,26 +124,26 @@ export function wrapLabel(text, value, room) {
 /** SVG markup for a model at a given pixel width. Pure, so it can be tested and pre-rendered. */
 export function chartSvg(model, { width = 720, toDate = null, title = '' } = {}) {
   const wide = width >= 560;
-  const m = { l: 40, r: wide ? 196 : 10, t: 10, b: toDate ? 54 : 42 };
+  const m = { l: 48, r: wide ? 224 : 12, t: 12, b: toDate ? 70 : 52 };
   const pad = 14; // keeps the first and last points clear of the y labels and the direct labels
-  const plotH = wide ? 220 : 176;
+  const plotH = wide ? 300 : 240;
   const H = m.t + plotH + m.b;
   const W = Math.max(240, width);
   const n = model.years.length;
   const step = n > 1 ? (W - m.l - m.r - 2 * pad) / (n - 1) : 0;
   const X = (i) => (n > 1 ? m.l + pad + i * step : m.l + (W - m.l - m.r) / 2);
   const Y = (s) => m.t + (1 - s) * plotH;
-  const yaxis = `<g class="yaxis">${[0, 0.5, 1].map((s) => `<text x="${m.l - 6}" y="${Y(s) + 4}">${pct(s)}</text>`).join('')}</g>`;
-  const gridLines = [0, 0.5, 1].map((s) => `<line class="${s ? 'grid' : 'base'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(s)}" y2="${Y(s)}"/>`).join('');
+  const yaxis = `<g class="yaxis">${[0, 0.25, 0.5, 0.75, 1].map((s) => (s === 0.25 || s === 0.75 ? '' : `<text x="${m.l - 7}" y="${Y(s) + 5}">${pct(s)}</text>`)).join('')}</g>`;
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((s) => `<line class="${s ? (s === 0.5 || s === 1 ? 'grid' : 'grid minor') : 'base'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(s)}" y2="${Y(s)}"/>`).join('');
   const axisY = m.t + plotH;
   const thin = !wide && n > 7; // phones: every other year label, every n
   const xaxis = model.years.map((y, i) => {
     const label = !thin || i % 2 === 0 || i === n - 1;
-    return `<g class="tick">${label ? `<text class="yl" x="${X(i)}" y="${axisY + 16}">${y.year}</text>` : ''}`
-      + `<text class="n" x="${X(i)}" y="${axisY + 30}">${y.total}</text>`
-      + `${toDate && y.year === toDate ? `<text class="todate" x="${X(i)}" y="${axisY + 43}">to date</text>` : ''}</g>`;
+    return `<g class="tick">${label ? `<text class="yl" x="${X(i)}" y="${axisY + 20}">${y.year}</text>` : ''}`
+      + `<text class="n" x="${X(i)}" y="${axisY + 38}">${y.total}</text>`
+      + `${toDate && y.year === toDate ? `<text class="todate" x="${X(i)}" y="${axisY + 55}">to date</text>` : ''}</g>`;
   }).join('');
-  const nKey = `<text class="n-key" x="${m.l - 6}" y="${axisY + 30}">n</text>`;
+  const nKey = `<text class="n-key" x="${m.l - 7}" y="${axisY + 38}">n</text>`;
   // muted lines first, accent on top
   const drawOrder = [...model.series].reverse();
   const lines = drawOrder.map((s) => {
@@ -155,7 +155,7 @@ export function chartSvg(model, { width = 720, toDate = null, title = '' } = {})
     });
     if (cur.length) segs.push(cur);
     const path = segs.filter((sg) => sg.length > 1).map((sg) => `<polyline points="${sg.join(' ')}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`).join('');
-    const dots = s.points.map((p, i) => (p.share == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.share).toFixed(1)}" r="${s.accent ? 4 : 3}"/>`)).join('');
+    const dots = s.points.map((p, i) => (p.share == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.share).toFixed(1)}" r="${s.accent ? 5 : 3.5}"/>`)).join('');
     return `<g class="series${s.accent ? ' accent' : ''}${s.variant === 'unknown' ? ' unknown' : ''}" data-variant="${esc(s.variant)}">${path}${dots}</g>`;
   }).join('');
   let labels = '';
@@ -163,14 +163,14 @@ export function chartSvg(model, { width = 720, toDate = null, title = '' } = {})
     const lastI = (() => { for (let i = n - 1; i >= 0; i--) if (model.years[i].total) return i; return -1; })();
     if (lastI >= 0) {
       const pick = model.series.filter((s) => s.variant !== 'unknown' && (s.accent || s.points[lastI].count > 0)).slice(0, 4);
-      const room = Math.floor((m.r - 12) / 5.6); // about 5.6px per character at 12px STIX
-      const LH = 15;
+      const room = Math.floor((m.r - 14) / 6.7); // about 6.7px per character at 14.5px STIX
+      const LH = 18;
       // labels for shares near 0% are lifted above the baseline so they never sit on the axis line
       const items = dodge(pick.map((s) => {
         const lines = wrapLabel(s.label, pct(s.points[lastI].share), room);
         return { s, lines: lines.length, text: lines, y: Y(s.points[lastI].share) + 4 };
       }), LH + 2, m.t + 4, axisY - 4);
-      const x = X(n - 1) + 10;
+      const x = X(n - 1) + 12;
       labels = items.map(({ s, y, text }) => `<text class="dl${s.accent ? ' accent' : ''}" x="${x}" y="${y.toFixed(1)}">`
         + text.map((t, i) => (i ? `<tspan x="${x}" dy="${LH + 2}">${esc(t)}</tspan>` : esc(t))).join('')
         + `<title>${esc(s.label)}</title></text>`).join('');
