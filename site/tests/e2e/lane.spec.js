@@ -173,3 +173,11 @@ test('lane pages have no console errors and no sideways scroll', async ({ page }
   }
   expect(errors).toEqual([]);
 });
+
+test('lane.html with no part lists every part instead of opening one', async ({ page }) => {
+  await page.goto('lane.html');
+  await expect(page.locator('#lane[data-ready]')).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Parts of the block');
+  await expect(page.locator('.parts-index li')).toHaveCount(12);
+  await expect(page.locator('.parts-index a').first()).toHaveAttribute('href', /lane\.html\?l=/);
+});

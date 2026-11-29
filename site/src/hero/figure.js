@@ -49,7 +49,10 @@ export function attnTags(s) {
   }
   return out;
 }
-export const attnTagGrow = (s) => (attnTags(s).some((t) => t.edge === 'bottom') ? TAG_WRAP : 0);
+// a top-edge tag pushes the box's contents down by TAG_TOP so the pill clears the title
+const TAG_TOP = 7;
+export const attnTagTop = (s) => (attnTags(s).some((t) => t.edge === 'top') ? TAG_TOP : 0);
+export const attnTagGrow = (s) => (attnTags(s).some((t) => t.edge === 'bottom') ? TAG_WRAP : 0) + attnTagTop(s);
 
 function tag(g, text, cls, x, y = -10, side = x == null ? 'R' : 'L') {
   const w = tagW(text);
@@ -76,6 +79,8 @@ function heads(b, s) {
   b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 51).text(note);
 }
 
+let markX = W + 6; // footnote marks sit right of the box; further out when a dashed inner frame runs there
+
 function drawRow(g, d, mark) {
   g.selectAll('*').remove();
   g.classed('changed', !!mark);
@@ -89,7 +94,7 @@ function drawRow(g, d, mark) {
       b.append('text').attr('class', 'sub').attr('x', bw / 2).attr('y', 42).text(sub);
     });
     if (s.ropeTag) tag(g, s.ropeTag, 'f-embed', 8);
-    fnMark(g, mark, W + 6, 4);
+    fnMark(g, mark, markX, 4);
     return;
   }
   const b = g.append('g').attr('class', 'bx');
@@ -101,9 +106,10 @@ function drawRow(g, d, mark) {
     b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 36).text(d.sub);
   }
   if (d.kind === 'attn') {
-    const s = d.s, lab = attnLabel(d);
-    b.append('text').attr('x', W / 2).attr('y', 15).style('font-size', lab.length > 24 ? '13.5px' : null).text(lab);
-    heads(b, d.cross ? { attn: 'mha' } : s);
+    const s = d.s, lab = attnLabel(d), dy = d.cross ? 0 : attnTagTop(s);
+    const inner = b.append('g').attr('transform', dy ? `translate(0,${dy})` : null);
+    inner.append('text').attr('x', W / 2).attr('y', 15).style('font-size', lab.length > 24 ? '13.5px' : null).text(lab);
+    heads(inner, d.cross ? { attn: 'mha' } : s);
     if (!d.cross) {
       for (const t of attnTags(s)) tag(g, t.text, t.cls, t.x, t.edge === 'top' ? -10 : d.h - 9, t.side);
     }
@@ -122,7 +128,7 @@ function drawRow(g, d, mark) {
       b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 32).text(FFN_SUB[s.ffn] || s.ffn || 'unknown');
     }
   }
-  fnMark(g, mark, W + 6, 4);
+  fnMark(g, mark, markX, 4);
 }
 
 let last = null;
@@ -155,10 +161,13 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     const exitLater = (sel) => (reduce ? sel.remove() : sel.style('opacity', 0).transition().delay(DUR).remove());
     const marks = new Map(Object.entries(st.marks));
 
-    const frames = [{ key: 'dec', x: decCx - W / 2 - 18, y: decTop, w: W + 36, h: FB - decTop, nx: decCx + W / 2 + 26, label: s.nLabel || 'N×' }];
-    if (s.encdec) frames.push({ key: 'enc', x: encCx - W / 2 - 18, y: encTop, w: W + 36, h: FB - encTop, nx: encCx - W / 2 - 42, label: 'N×' });
+    // labels on the left are end-anchored 6px outside the frame, on the right start 8px outside it
     const top = st.inner && t.dec.find((r) => r.key === st.inner.top);
-    if (top) frames.push({ key: 'inner', x: decCx - W / 2 - 10, y: top.y - 8, w: W + 20, h: FB - PAD + 8 - (top.y - 8), nx: decCx - W / 2 - 40, label: st.inner.label, inner: true });
+    const wide = top ? 8 : 0; // room on the right for the marks between the dashed inner frame and the outer one
+    markX = W + 6 + (top ? 8 : 0);
+    const frames = [{ key: 'dec', x: decCx - W / 2 - 18, y: decTop, w: W + 36 + wide, h: FB - decTop, nx: decCx + W / 2 + 26 + wide, label: s.nLabel || 'N×', anchor: 'start' }];
+    if (s.encdec) frames.push({ key: 'enc', x: encCx - W / 2 - 18, y: encTop, w: W + 36, h: FB - encTop, nx: encCx - W / 2 - 24, label: 'N×', anchor: 'end' });
+    if (top) frames.push({ key: 'inner', x: decCx - W / 2 - 10, y: top.y - 8, w: W + 20, h: FB - PAD + 8 - (top.y - 8), nx: decCx - W / 2 - 24, label: st.inner.label, inner: true, anchor: 'end' });
     const fr = gFrame.selectAll('g.fr').data(frames, (d) => d.key);
     fr.interrupt();
     const frIn = fr.enter().append('g').attr('class', 'fr').style('opacity', 0);
@@ -166,7 +175,7 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     const frAll = frIn.merge(fr);
     frAll.select('rect').attr('class', (d) => (d.inner ? 'frame inner' : 'frame'));
     tr(frAll).style('opacity', 1).select('rect').attr('x', (d) => d.x).attr('y', (d) => d.y).attr('width', (d) => d.w).attr('height', (d) => d.h);
-    tr(frAll.select('text').text((d) => d.label)).attr('x', (d) => d.nx).attr('y', (d) => d.y + (d.inner ? 22 : d.h / 2));
+    tr(frAll.select('text').text((d) => d.label).style('text-anchor', (d) => d.anchor)).attr('x', (d) => d.nx).attr('y', (d) => d.y + (d.inner ? 22 : d.h / 2));
     exitNow(fr.exit());
 
     const bx = gBox.selectAll('g.row').data(all, (d) => d.key);

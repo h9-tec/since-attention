@@ -93,16 +93,32 @@ export function inverseSeries(rows, periods, { variant, label }) {
 }
 inverseSeries.ID = 'hybrid';
 
-/** Labels at the right end, pushed apart to at least `gap` px, kept inside [lo, hi]. */
+/** Labels at the right end, pushed apart so each label's lines (it.lines, default 1) keep `gap` px per
+ * line, kept inside [lo, hi] (hi bounds the last line's baseline). */
 export function dodge(items, gap, lo, hi) {
   const s = [...items].sort((a, b) => a.y - b.y);
-  for (let i = 1; i < s.length; i++) if (s[i].y - s[i - 1].y < gap) s[i].y = s[i - 1].y + gap;
-  if (s.length && s[s.length - 1].y > hi) {
-    s[s.length - 1].y = hi;
-    for (let i = s.length - 2; i >= 0; i--) if (s[i + 1].y - s[i].y < gap) s[i].y = s[i + 1].y - gap;
+  const span = (it) => gap * ((it.lines || 1) - 1);
+  for (let i = 1; i < s.length; i++) { const min = s[i - 1].y + span(s[i - 1]) + gap; if (s[i].y < min) s[i].y = min; }
+  if (s.length && s[s.length - 1].y + span(s[s.length - 1]) > hi) {
+    s[s.length - 1].y = hi - span(s[s.length - 1]);
+    for (let i = s.length - 2; i >= 0; i--) { const max = s[i + 1].y - gap - span(s[i]); if (s[i].y > max) s[i].y = max; }
   }
   for (const it of s) it.y = Math.max(lo, it.y);
   return s;
+}
+
+/** Splits a direct label into at most two lines of `room` characters, at a word boundary; the value
+ * goes on the last line. A label that still does not fit is cut with an ellipsis. */
+export function wrapLabel(text, value, room) {
+  const one = `${text} ${value}`;
+  if (one.length <= room) return [one];
+  const words = text.split(' ');
+  let first = '';
+  while (words.length && (first ? first.length + 1 : 0) + words[0].length <= room) first = first ? `${first} ${words.shift()}` : words.shift();
+  if (!first) first = words.shift();
+  let rest = `${words.join(' ')} ${value}`.trim();
+  if (rest.length > room) { const keep = room - value.length - 2; rest = `${words.join(' ').slice(0, Math.max(1, keep)).trimEnd()}… ${value}`; }
+  return [first, rest];
 }
 
 /** SVG markup for a model at a given pixel width. Pure, so it can be tested and pre-rendered. */
@@ -147,10 +163,17 @@ export function chartSvg(model, { width = 720, toDate = null, title = '' } = {})
     const lastI = (() => { for (let i = n - 1; i >= 0; i--) if (model.years[i].total) return i; return -1; })();
     if (lastI >= 0) {
       const pick = model.series.filter((s) => s.variant !== 'unknown' && (s.accent || s.points[lastI].count > 0)).slice(0, 4);
-      const items = dodge(pick.map((s) => ({ s, y: Y(s.points[lastI].share) + 4 })), 15, m.t + 4, axisY + 4);
       const room = Math.floor((m.r - 12) / 5.6); // about 5.6px per character at 12px STIX
-      const fit = (t, keep) => (t.length > room - keep ? `${t.slice(0, room - keep - 1).trimEnd()}…` : t);
-      labels = items.map(({ s, y }) => `<text class="dl${s.accent ? ' accent' : ''}" x="${X(n - 1) + 10}" y="${y.toFixed(1)}">${esc(fit(s.label, pct(s.points[lastI].share).length + 1))} ${pct(s.points[lastI].share)}<title>${esc(s.label)}</title></text>`).join('');
+      const LH = 15;
+      // labels for shares near 0% are lifted above the baseline so they never sit on the axis line
+      const items = dodge(pick.map((s) => {
+        const lines = wrapLabel(s.label, pct(s.points[lastI].share), room);
+        return { s, lines: lines.length, text: lines, y: Y(s.points[lastI].share) + 4 };
+      }), LH + 2, m.t + 4, axisY - 4);
+      const x = X(n - 1) + 10;
+      labels = items.map(({ s, y, text }) => `<text class="dl${s.accent ? ' accent' : ''}" x="${x}" y="${y.toFixed(1)}">`
+        + text.map((t, i) => (i ? `<tspan x="${x}" dy="${LH + 2}">${esc(t)}</tspan>` : esc(t))).join('')
+        + `<title>${esc(s.label)}</title></text>`).join('');
     }
   }
   const hits = model.years.map((y, i) => {
@@ -161,7 +184,7 @@ export function chartSvg(model, { width = 720, toDate = null, title = '' } = {})
   }).join('');
   const acc = model.series.find((s) => s.accent);
   const desc = `${title}. ${acc ? `${acc.label}: ` + acc.points.filter((p) => p.total).map((p) => `${p.year} ${pct(p.share)} of ${p.total}`).join(', ') : ''}`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}">`
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${esc(desc)}">`
     + `<g class="grid-g">${gridLines}</g>${yaxis}<g class="xaxis">${nKey}${xaxis}</g>`
     + `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${axisY}" visibility="hidden"/>`
     + `${lines}${labels}<g class="hits">${hits}</g></svg>`;

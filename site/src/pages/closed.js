@@ -1,8 +1,10 @@
+import { sourceText } from '../lib/provenance.js';
+
 function sourceLink(url, escapeHtml) {
   try {
-    const { protocol, hostname } = new URL(url);
+    const { protocol } = new URL(url);
     if (protocol === 'https:' || protocol === 'http:') {
-      return `<a href="${escapeHtml(url)}">${escapeHtml(hostname.replace(/^www\./, ''))}</a>`;
+      return `<a href="${escapeHtml(url)}">${escapeHtml(sourceText(url))}</a>`;
     }
   } catch {
     // A missing or invalid source cannot be linked.
@@ -13,7 +15,7 @@ function sourceLink(url, escapeHtml) {
 function claimRow(claim, escapeHtml) {
   const text = (value) => escapeHtml(value?.trim() || 'unknown');
   return `<tr data-confidence="${text(claim.confidence)}">
-    <th scope="row">${text(claim.field)}</th>
+    <th scope="row">${text(claim.field).replaceAll('_', '_<wbr>')}</th>
     <td>${text(claim.value)} <span class="claim-confidence">${text(claim.confidence?.replaceAll('-', ' '))}</span></td>
     <td>${sourceLink(claim.source_url, escapeHtml)}
       <span class="claim-source-meta">${text(claim.source_type?.replaceAll('-', ' '))}, <span class="num">${text(claim.date)}</span></span>

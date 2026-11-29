@@ -219,6 +219,6 @@
 <circle cx="430.0" cy="72.9" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
 </g>
 <text x="440" y="76.9" textLength="104.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px;font-weight:700">hybrid models 71%<title>hybrid models</title></text>
-<text x="440" y="92.6" textLength="90.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">full attention 64%<title>full attention</title></text>
+<text x="440" y="93.9" textLength="90.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">full attention 64%<title>full attention</title></text>
 <text x="440" y="171.1" textLength="107.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">single layer type 29%<title>single layer type</title></text>
-<text x="440" y="186.9" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">sliding-window attention 21%<title>sliding-window attention</title></text></svg>
+<text x="440" y="188.1" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">sliding-window attention 21%<title>sliding-window attention</title></text></svg>

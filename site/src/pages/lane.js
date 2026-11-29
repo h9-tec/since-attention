@@ -5,6 +5,7 @@ import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { adoptionChart, chartTitle } from '../charts/adoption.js';
+import { sourceText } from '../lib/provenance.js';
 
 initShell();
 
@@ -32,7 +33,7 @@ export function topicTitle(slug) {
 
 export function sourceLink(src) {
   if (/^\d{4}\.\d{4,5}(v\d+)?$/.test(src)) return { href: `https://arxiv.org/abs/${src}`, text: `arXiv:${src}` };
-  try { const u = new URL(src); return { href: src, text: u.hostname.replace(/^www\./, '') }; } catch { return { href: null, text: String(src) }; }
+  try { new URL(src); return { href: src, text: sourceText(src) }; } catch { return { href: null, text: String(src) }; }
 }
 
 /** The lane's papers (own and also_lanes), grouped by topic; topics ordered by their first paper. */
@@ -63,8 +64,7 @@ function paperArticle(p, laneId, lanesById) {
   const details = el('details', {},
     el('summary', {},
       el('span', { class: 'date num', text: p.date }),
-      el('span', { class: 'pname' }, p.name, p.verified === true ? null : mark()),
-      also));
+      el('span', { class: 'pname' }, p.name, p.verified === true ? null : mark())));
   // The body is built on first open: a long lane stays a short list of titles until asked.
   const fill = () => {
     if (details.querySelector('.body')) return;
@@ -77,7 +77,7 @@ function paperArticle(p, laneId, lanesById) {
   };
   details.addEventListener('toggle', () => { if (details.open) fill(); });
   details._fill = fill;
-  return el('article', { id: p.id, class: 'paper' }, details);
+  return el('article', { id: p.id, class: 'paper' }, details, also); // links stay outside <summary>
 }
 
 async function copyText(text) {
@@ -132,6 +132,22 @@ function notFound(main, id, lanes) {
 function partsList(lanes, current) {
   return el('ul', { class: 'parts' }, lanes.map((l) => el('li', { style: `--lane: var(${l.color})` },
     l.id === current ? el('span', { 'aria-current': 'page', text: l.name }) : el('a', { href: `lane.html?l=${l.id}`, text: l.name }))));
+}
+
+// lane.html with no ?l: every part in the order of the map, each with a bar for how many papers it holds
+function partsIndex(main, lanes, papers) {
+  document.title = 'Parts of the block · Transformer evolution';
+  const count = (id) => papers.filter((p) => p.lane === id || (p.also_lanes || []).includes(id)).length;
+  const counts = lanes.map((l) => count(l.id));
+  const max = Math.max(1, ...counts);
+  main.replaceChildren(
+    el('header', { class: 'lane-head index-head' },
+      el('h1', { text: 'Parts of the block' }),
+      el('p', { class: 'lead', text: 'One page per part: each paper’s problem and fix, and how often open releases ship each variant.' })),
+    el('ol', { class: 'parts-index' }, lanes.map((l, i) => el('li', { style: `--lane: var(${l.color}); --share: ${(counts[i] / max).toFixed(3)}` },
+      el('a', { href: `lane.html?l=${l.id}`, title: l.lead, text: l.name }),
+      el('span', { class: 'pi-bar', 'aria-hidden': 'true' }),
+      el('span', { class: 'pi-n num', text: `${counts[i]} papers` })))));
 }
 
 function adoptionSection(lane, adoption, labels, toDate) {
@@ -191,9 +207,10 @@ function openHash() {
 
 async function main() {
   const main = document.getElementById('lane');
-  const id = new URLSearchParams(location.search).get('l') || 'attention';
+  const id = new URLSearchParams(location.search).get('l');
   const [lanesJson, papers, adoption, meta] = await Promise.all([loadData('lanes'), loadData('papers'), loadData('adoption'), loadData('meta').catch(() => null)]);
   const lanes = lanesJson.lanes;
+  if (!id) { partsIndex(main, lanes, papers); main.dataset.ready = ''; return; }
   const lane = lanes.find((l) => l.id === id);
   if (!lane) { notFound(main, id, lanes); main.dataset.ready = ''; return; }
   const lanesById = new Map(lanes.map((l) => [l.id, l]));
@@ -217,7 +234,8 @@ async function main() {
 
   const table = el('section', { class: 'lane-sec', id: 'papers', 'aria-labelledby': 'h-papers' },
     el('h2', { id: 'h-papers', text: 'Every paper' }),
-    el('p', { class: 'sec-note' }, 'Sort by date or name. ', el('a', { href: 'data/papers.bib', text: 'All BibTeX' }), ' in one file.'),
+    el('p', { class: 'sec-note' }, 'Sort by date or name. ', el('a', { href: 'data/papers.bib', text: 'All BibTeX' }), ' in one file.',
+      unchecked ? el('span', { class: 'dagger-key' }, ' ', mark(), ` ${UNCHECKED}.`) : null),
     el('div', { class: 'table-wrap' }, paperTable(all)));
 
   const others = el('nav', { class: 'lane-sec other-parts', 'aria-label': 'Parts' }, el('h2', { text: 'Other parts' }), partsList(lanes, lane.id));

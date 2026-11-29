@@ -5,6 +5,7 @@ import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { mountFigure } from '../hero/figure.js';
+import { sourceText } from '../lib/provenance.js';
 import { blockFromArch } from '../model/blockFromArch.js';
 import { fieldRows, diffRows, closedMeta, allModels, NOT_FETCHED, safeHref } from '../model/sheet.js';
 
@@ -28,7 +29,6 @@ const month = (ym) => {
   const m = /^(\d{4})-(\d{2})/.exec(ym || '');
   return m ? `${MONTHS[+m[2] - 1]} ${m[1]}` : 'date not recorded';
 };
-const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 const CONF = { confirmed: 'confirmed', 'strongly-reported': 'strongly reported', speculative: 'speculative' };
 
 // One model, resolved from the data: {kind: ok|refused|missing|closed, id, name, org, rec?, claims}.
@@ -54,6 +54,8 @@ let figN = 0;
 function figureFor(m, data, { small } = {}) {
   const id = `fig-${++figN}`;
   const st = stateOf(m, data);
+  // only a full attention box draws the head squares; a parallel pair (Falcon-H1) names its attention instead
+  const heads = st.rows.enc.concat(st.rows.dec).some((r) => r.kind === 'attn');
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'block');
   svg.setAttribute('id', id);
@@ -62,7 +64,7 @@ function figureFor(m, data, { small } = {}) {
   svg.setAttribute('aria-label', `${m.name}: one Transformer block, drawn from its config.json`);
   const fig = h('figure', { class: `fig sheet-fig${small ? ' small' : ''}` }, svg,
     h('figcaption', {}, h('span', { class: 'fig-n', text: small ? m.name : 'Figure.' }), ' ',
-      small ? '' : `${st.caption} Squares: query heads; bars: shared KV heads.`));
+      small ? '' : `${st.caption}${heads ? ' Squares: query heads; bars: shared KV heads.' : ''}`));
   queueMicrotask(() => mountFigure(svg, [], { markerId: `arr-${id}`, fit: true }).render(st));
   return fig;
 }
@@ -112,7 +114,7 @@ function reportedSection(m) {
       h('th', { scope: 'row', text: c.field.replace(/_/g, ' ') }),
       h('td', { class: 'rv' }, h('span', { text: c.value })),
       h('td', {}, h('span', { class: `conf conf-${c.confidence}`, text: CONF[c.confidence] ?? c.confidence })),
-      h('td', { class: 'src' }, link(c.source_url, host(c.source_url)), h('span', { class: 'src-t', text: ` ${c.source_type.replace(/-/g, ' ')}, ${c.date}` })))))));
+      h('td', { class: 'src' }, link(c.source_url, sourceText(c.source_url)), h('span', { class: 'src-t', text: ` ${c.source_type.replace(/-/g, ' ')}, ${c.date}` })))))));
   return sec;
 }
 

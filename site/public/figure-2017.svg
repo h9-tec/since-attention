@@ -1,5 +1,5 @@
-<svg viewBox="0 0 570 900" xmlns="http://www.w3.org/2000/svg" width="570" height="900" role="img" aria-labelledby="title desc" style="background:#fbfaf6;color:#15140f"><title id="title">Figure 1 as of 2017: Transformer (base)</title><desc id="desc">The Transformer block redrawn for Transformer (base) (Vaswani et al., 2017). Changes marked: Attention replaces recurrence; Sinusoidal positions; LayerNorm after each residual add.</desc>
-<rect x="0" y="0" width="570" height="900" fill="#fbfaf6"></rect>
+<svg viewBox="-8 0 578 900" xmlns="http://www.w3.org/2000/svg" width="578" height="900" role="img" aria-labelledby="title desc" style="background:#fbfaf6;color:#15140f"><title id="title">Figure 1 as of 2017: Transformer (base)</title><desc id="desc">The Transformer block redrawn for Transformer (base) (Vaswani et al., 2017). Changes marked: Attention replaces recurrence; Sinusoidal positions; LayerNorm after each residual add.</desc>
+<rect x="-8" y="0" width="578" height="900" fill="#fbfaf6"></rect>
           
         <defs>
 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -16,7 +16,7 @@
 </g>
 <g>
 <rect x="32" y="450" width="236" height="250" rx="14" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></rect>
-<text x="8" y="575" textLength="25.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px">N×</text>
+<text x="26" y="575" textLength="25.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px;text-anchor:end">N×</text>
 </g>
 </g>
 <g>
@@ -30,6 +30,7 @@
 <g transform="matrix(1, 0, 0, 1, 50, 624)">
 <g>
 <rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<g>
 <text x="100" y="15" textLength="137.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Multi-Head Attention</text>
 <rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
 <rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
@@ -65,6 +66,7 @@
 <rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
 <text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
 </g>
+</g>
 <text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">1</text>
 </g>
 <g transform="matrix(1, 0, 0, 1, 50, 576)">
@@ -89,6 +91,7 @@
 <g transform="matrix(1, 0, 0, 1, 310, 624)">
 <g>
 <rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<g>
 <text x="100" y="15" textLength="171.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:13.5px;text-anchor:middle;dominant-baseline:central">Masked Multi-Head Attention</text>
 <rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
 <rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
@@ -124,6 +127,7 @@
 <rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
 <text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
 </g>
+</g>
 <text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">1</text>
 </g>
 <g transform="matrix(1, 0, 0, 1, 310, 576)">
@@ -136,6 +140,7 @@
 <g transform="matrix(1, 0, 0, 1, 310, 498)">
 <g>
 <rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<g>
 <text x="100" y="15" textLength="137.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Multi-Head Attention</text>
 <rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
 <rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
@@ -170,6 +175,7 @@
 <rect x="155.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
 <rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
 <text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
+</g>
 </g>
 </g>
 <g transform="matrix(1, 0, 0, 1, 310, 450)">

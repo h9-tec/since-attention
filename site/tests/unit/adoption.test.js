@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { chartModel, chartTitle } from '../../src/charts/adoption.js';
+import { chartModel, chartTitle, dodge, wrapLabel } from '../../src/charts/adoption.js';
 import { headlineSeries } from '../../src/charts/sparkline.js';
 
 const pt = (period, variant, count, total, ids = []) => ({ period, variant, count, total, share: count / total, model_ids: ids });
@@ -43,5 +43,17 @@ describe('chartTitle', () => {
     expect(chartTitle('moe', labels)).toBe('Mixture of experts');
     expect(chartTitle('qk_norm', labels)).toBe('QK-norm');
     expect(chartTitle('attention', labels)).toBe('Attention type');
+  });
+});
+
+describe('direct labels', () => {
+  it('wrapLabel keeps short labels on one line and wraps long ones at a word', () => {
+    expect(wrapLabel('RoPE (rotary)', '71%', 32)).toEqual(['RoPE (rotary) 71%']);
+    expect(wrapLabel('RoPE in some layers, none in others', '14%', 32)).toEqual(['RoPE in some layers, none in', 'others 14%']);
+  });
+  it('dodge keeps two equal shares apart and above the bound, counting wrapped lines', () => {
+    const [a, b] = dodge([{ y: 200 }, { y: 200, lines: 2 }], 17, 10, 230);
+    expect(b.y - a.y).toBeGreaterThanOrEqual(17);
+    expect(b.y + 17).toBeLessThanOrEqual(230);
   });
 });

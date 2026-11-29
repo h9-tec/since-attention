@@ -111,5 +111,5 @@
 <circle cx="430.0" cy="72.9" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
 </g>
 <text x="440" y="76.9" textLength="103.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px;font-weight:700">RoPE (rotary) 71%<title>RoPE (rotary)</title></text>
-<text x="440" y="202.6" textLength="137.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">no positional encoding 14%<title>no positional encoding</title></text>
-<text x="440" y="217.6" textLength="178.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">RoPE in some layers, none i… 14%<title>RoPE in some layers, none in others</title></text></svg>
+<text x="440" y="192.0" textLength="137.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">no positional encoding 14%<title>no positional encoding</title></text>
+<text x="440" y="209.0" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">RoPE in some layers, none in<tspan x="440" dy="17" style="fill:#393832;font-size:12px">others 14%</tspan><title>RoPE in some layers, none in others</title></text></svg>

@@ -12,7 +12,7 @@ import { sections, inline } from './src/lib/method-md.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
-const NAV = [['lane', 'lane.html?l=attention', 'Parts'], ['model', 'model.html', 'Models'], ['closed', 'closed.html', 'Closed models'], ['trends', 'trends.html', 'Trends'], ['data', 'data.html', 'Data']];
+const NAV = [['lane', 'lane.html', 'Parts'], ['model', 'model.html', 'Models'], ['closed', 'closed.html', 'Closed models'], ['trends', 'trends.html', 'Trends'], ['data', 'data.html', 'Data']];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const readData = (name) => {

@@ -82,7 +82,7 @@ test('spec facts show their basis', async ({ page }) => {
 test('nav and footer provenance', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link', { name: 'Parts' })).toHaveAttribute('href', 'lane.html?l=attention');
+  await expect(nav.getByRole('link', { name: 'Parts' })).toHaveAttribute('href', 'lane.html');
   for (const n of ['Models', 'Closed models', 'Trends', 'Data']) await expect(nav.getByRole('link', { name: n, exact: true })).toBeVisible();
   await expect(page.locator('footer')).toContainText(/Built \d{4}-\d{2}-\d{2} from \d+ papers and \d+ model configs/);
 });
