@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { blockFromArch } from '../../src/model/blockFromArch.js';
-import { fieldRows, summaryLine, diffRows, closedMeta, allModels } from '../../src/model/sheet.js';
+import { fieldRows, summaryLine, diffRows, closedMeta, allModels, safeHref } from '../../src/model/sheet.js';
 
 // Arch rows as shipped.json writes them (copied from the pinned configs).
 const LLAMA2 = {
@@ -131,5 +131,49 @@ describe('closed models', () => {
     expect(closedMeta('gpt-4', reported)).toEqual({ id: 'gpt-4', name: 'GPT-4', org: 'OpenAI', date: '2023-03' });
     expect(closedMeta('x', reported).org).toBe('maker not recorded');
     expect(allModels({ records: [] }, reported).map((m) => m.id)).toEqual(['gpt-4', 'x']);
+  });
+});
+
+describe('review round: parallel hybrids, FFN-only layers, provenance', () => {
+  const FALCON_H1 = { ...LLAMA2, layers: 72, layer_mix: { full: 72, mamba2: 72 } };
+  it('falcon-h1 (mix sums to 2x layers) is one parallel block, no inner frame', () => {
+    const s = blockFromArch(FALCON_H1);
+    expect(s.inner).toBeNull();
+    expect(s.fig.hybrid).toBeFalsy();
+    expect(keys(s)).toEqual(['d-n1', 'd-pair', 'd-n2', 'd-ffn']);
+    const pair = s.rows.dec.find((r) => r.key === 'd-pair');
+    expect(pair.pair.map((p) => p[0])).toEqual(['Attention', 'Mamba-2']);
+    expect(s.fig.nLabel).toBe('72×');
+    expect(s.spec.find((f) => f.key === 'layers').display).toBe('72 layers, each attention + Mamba-2 in parallel');
+    expect(fieldRows(FALCON_H1, []).find((r) => r.key === 'layer_mix').value).toBe('72 layers, each attention + Mamba-2 in parallel');
+  });
+
+  it('nemotron-3: FFN-only layers mean the attention block has no FFN of its own; Mamba-2 keeps its subtitle', () => {
+    const s = blockFromArch({ ...LLAMA2, layers: 52, layer_mix: { mamba2: 23, ffn_only: 23, full: 6 } });
+    expect(keys(s)).not.toContain('d-ffn');
+    expect(keys(s)).toContain('l-ffn');
+    const lin = s.rows.dec.find((r) => r.key === 'l-lin');
+    expect(lin.label).toBe('Mamba-2');
+    expect(lin.sub).toBe('state-space layer, fixed state');
+  });
+
+  it('caption names the reference-list features that do not come from the config', () => {
+    const s = blockFromArch(LLAMA2, { label: 'DeepSeek-V3', figure: { nLabel: '58×', moeNote: 'layers 4 to 61; first 3 dense', mtp: true, ropeTag: 'decoupled RoPE' } });
+    expect(s.caption).toMatch(/58×/);
+    expect(s.caption).toMatch(/first 3 dense/);
+    expect(s.caption).toMatch(/MTP/);
+    expect(s.caption).toMatch(/decoupled RoPE/);
+    expect(s.caption).toMatch(/reports, not the config/);
+    expect(blockFromArch(LLAMA2, { label: 'X' }).caption).not.toMatch(/reports/);
+  });
+});
+
+describe('safeHref', () => {
+  it('keeps http(s) and drops other schemes', () => {
+    expect(safeHref('https://huggingface.co/x')).toBe('https://huggingface.co/x');
+    expect(safeHref('http://e.org')).toBe('http://e.org');
+    expect(safeHref('javascript:alert(1)')).toBeNull();
+    expect(safeHref('data:text/html,x')).toBeNull();
+    expect(safeHref(null)).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { mountFigure } from '../hero/figure.js';
 import { blockFromArch } from '../model/blockFromArch.js';
-import { fieldRows, diffRows, closedMeta, allModels, NOT_FETCHED } from '../model/sheet.js';
+import { fieldRows, diffRows, closedMeta, allModels, NOT_FETCHED, safeHref } from '../model/sheet.js';
 
 initShell();
 
@@ -21,7 +21,8 @@ function h(tag, attrs = {}, ...kids) {
   e.append(...kids.flat().filter((k) => k != null && k !== false));
   return e;
 }
-const link = (href, text, cls) => (href ? h('a', { href, class: cls }, text) : h('span', { class: cls }, text));
+// every href here comes from the data, so only http(s) is linked (site-internal links are built with h('a') directly)
+const link = (href, text, cls) => (safeHref(href) ? h('a', { href: safeHref(href), class: cls }, text) : h('span', { class: cls }, text));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const month = (ym) => {
   const m = /^(\d{4})-(\d{2})/.exec(ym || '');
@@ -61,7 +62,7 @@ function figureFor(m, data, { small } = {}) {
   svg.setAttribute('aria-label', `${m.name}: one Transformer block, drawn from its config.json`);
   const fig = h('figure', { class: `fig sheet-fig${small ? ' small' : ''}` }, svg,
     h('figcaption', {}, h('span', { class: 'fig-n', text: small ? m.name : 'Figure.' }), ' ',
-      small ? '' : `${st.caption} The small squares sketch how heads share keys and values; the counts are in the table.`));
+      small ? '' : `${st.caption} Squares: query heads; bars: shared KV heads.`));
   queueMicrotask(() => mountFigure(svg, [], { markerId: `arr-${id}`, fit: true }).render(st));
   return fig;
 }

@@ -5,9 +5,11 @@
 //   year, model, label, cite, access, basis, configUrl,
 //   fig:     the figure fields (encdec, norm (post|pre|sandwich|post-sublayer), normName, attn,
 //            attnName?, q, kv, ffn, moe, moeNote, nLabel, shared, pos, ropeTag, parallel, hybrid,
-//            encoderOnly?, mtp, qk, gated, tag),
+//            encoderOnly?, parMix? + parPair? ([[label, sub, class] x2], kinds side by side in every
+//            layer), noAttnFfn? (hybrid whose attention layers have no FFN), mtp, qk, gated, tag),
 //   rows:    {enc: [row], dec: [row]}, row = {key, kind: norm|attn|ffn|pair|lin, h, s, masked?, cross?,
-//            label? (norm and lin rows), sub? (lin rows), post? (norm on a sublayer output)}
+//            label? (norm and lin rows), sub? (lin rows), post? (norm on a sublayer output),
+//            pair? (pair rows: [[label, sub, class] x2])}
 //            listed bottom to top,
 //   spec:    [{key, name, display, basis, href, confidence}] for context, vocab, layers, experts,
 //   changes: [{n, text, paperId, lane, href, boxes}],
@@ -41,7 +43,8 @@ export function rowsFor(s) {
     dec = [...sub(a('d-attn', true), 'd-n1'), ...sub({ key: 'd-cross', kind: 'attn', h: 60, s: { attn: 'mha' }, cross: true }, 'd-n2'), ...sub(f('d-ffn'), 'd-n3')];
   } else if (s.norm === 'post') dec = [a('d-attn', masked), n('d-n1'), f('d-ffn'), n('d-n2')];
   else if (s.parallel) dec = [n('d-n1'), { key: 'd-pair', kind: 'pair', h: 60, s }];
-  else if (s.hybrid) dec = [...sub({ key: 'l-lin', kind: 'lin', h: 50, s, label: s.linName ?? LIN.name, sub: s.linSub ?? LIN.sub }, 'l-n1'), ...sub(f('l-ffn'), 'l-n2'), ...sub(a('d-attn', masked), 'd-n1'), ...sub(f('d-ffn'), 'd-n2')];
+  else if (s.parMix) dec = [...sub({ key: 'd-pair', kind: 'pair', h: 60, s, pair: s.parPair }, 'd-n1'), ...sub(f('d-ffn'), 'd-n2')]; // every layer runs both kinds side by side
+  else if (s.hybrid) dec = [...sub({ key: 'l-lin', kind: 'lin', h: 50, s, label: s.linName ?? LIN.name, sub: s.linSub ?? LIN.sub }, 'l-n1'), ...sub(f('l-ffn'), 'l-n2'), ...sub(a('d-attn', masked), 'd-n1'), ...(s.noAttnFfn ? [] : sub(f('d-ffn'), 'd-n2'))];
   else dec = [...sub(a('d-attn', masked), 'd-n1'), ...sub(f('d-ffn'), 'd-n2')];
   return { enc, dec };
 }

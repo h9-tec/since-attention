@@ -81,7 +81,8 @@ function drawRow(g, d, mark) {
   g.classed('changed', !!mark);
   if (d.kind === 'pair') {
     const bw = (W - 8) / 2, s = d.s;
-    [['Attention', String(s.attn || '').toUpperCase(), 'f-attn', 0], ['Feed Forward', FFN_SUB[s.ffn] || s.ffn, 'f-ffn', bw + 8]].forEach(([lab, sub, cls, x]) => {
+    const two = d.pair ?? [['Attention', String(s.attn || '').toUpperCase(), 'f-attn'], ['Feed Forward', FFN_SUB[s.ffn] || s.ffn, 'f-ffn']];
+    two.map(([lab, sub, cls], i) => [lab, sub, cls, i ? bw + 8 : 0]).forEach(([lab, sub, cls, x]) => {
       const b = g.append('g').attr('class', 'bx').attr('transform', `translate(${x},0)`);
       b.append('rect').attr('width', bw).attr('height', d.h).attr('class', cls);
       b.append('text').attr('x', bw / 2).attr('y', 22).style('font-size', '13.5px').text(lab);

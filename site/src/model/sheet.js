@@ -1,6 +1,6 @@
 // Pure helpers for the spec sheet: field rows, one-line summaries, diffs, and the model index (the index
 // HTML is also written into model.html at build time, so it reads without JS).
-import { MIX_BOX, moeText } from './blockFromArch.js';
+import { MIX_BOX, moeText, parallelMix } from './blockFromArch.js';
 
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
 const NS = 'not stated';
@@ -26,7 +26,7 @@ const FIELDS = [
     if (a.attention === 'MQA') return `${base}${a.heads ? `, ${a.heads} query heads` : ''}, 1 KV head`;
     return `${base}${a.heads ? `, ${a.heads} heads` : ''}`;
   }],
-  ['layer_mix', 'Layer types', ['layer_mix'], (a) => (a.layer_mix && Object.keys(a.layer_mix).length > 1
+  ['layer_mix', 'Layer types', ['layer_mix'], (a) => (parallelMix(a) ? parallelMix(a).text : a.layer_mix && Object.keys(a.layer_mix).length > 1
     ? Object.entries(a.layer_mix).sort((x, y) => y[1] - x[1]).map(([k, c]) => `${c} ${lab('mix', k)}`).join(', ')
     : 'single layer type'), { nullOk: true }],
   ['layers', 'Layers', ['layers'], (a) => fmt(a.layers)],
@@ -80,6 +80,11 @@ export function summaryParts(arch, unknownFields = []) {
 
 /** "GQA · RoPE · dense" (attention, positions, MoE, and "hybrid" when layers are not all one kind). */
 export const summaryLine = (arch, unknownFields) => summaryParts(arch, unknownFields).join(' · ');
+
+/** The URL when it is http(s), else null: data-supplied links never get another scheme. */
+export function safeHref(u) {
+  return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null;
+}
 
 export const NOT_FETCHED = {
   refused: 'Config not fetched: gated (licence not accepted)',

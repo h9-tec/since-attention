@@ -156,3 +156,21 @@ test('Qwen3.5 attention tags do not overlap on its spec sheet', async ({ page })
   expect(r.n).toBe(3);
   expect(r.hits).toEqual([]);
 });
+
+test('falcon-h1 draws attention and Mamba-2 side by side', async ({ page }) => {
+  await page.goto('./model.html?m=falcon-h1');
+  await ready(page);
+  const pair = page.locator('svg.block g.row[data-key="d-pair"]');
+  await expect(pair).toContainText('Attention');
+  await expect(pair).toContainText('Mamba-2');
+  await expect(page.locator('svg.block rect.frame.inner')).toHaveCount(0);
+});
+
+test('data hrefs are http(s) only', async ({ page }) => {
+  for (const q of ['?m=llama-2', '?m=gpt-4', '?m=llama-3-1', '?m=llama-2&vs=qwen-3-5']) {
+    await page.goto(`./model.html${q}`);
+    await ready(page);
+    const bad = await page.$$eval('main a[href]', (as) => as.map((a) => a.getAttribute('href')).filter((h) => /^[a-z][a-z0-9+.-]*:/i.test(h) && !/^https?:/i.test(h)));
+    expect(bad).toEqual([]);
+  }
+});

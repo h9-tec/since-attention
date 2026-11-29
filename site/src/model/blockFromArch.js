@@ -67,6 +67,17 @@ function norms(a) {
   return { norm: 'pre', normName: `${base}, position unknown` }; // drawn in pre order, labelled as unknown
 }
 
+/** Kinds that run side by side in every layer (layer_mix sums past the layer count), else null. */
+export function parallelMix(a) {
+  const mix = a.layer_mix;
+  if (!mix || !a.layers) return null;
+  const total = Object.values(mix).reduce((x, y) => x + y, 0);
+  if (total <= a.layers) return null;
+  const kinds = Object.keys(mix).sort((x, y) => (x === 'full' ? -1 : y === 'full' ? 1 : 0));
+  const words = kinds.map((k) => (k === 'full' ? 'attention' : MIX_BOX[k]?.[0] ?? k));
+  return { kinds, text: `${a.layers} layers, each ${words.join(' + ')} in parallel` };
+}
+
 // The hybrid inner frame: the most common non-attention kind repeats `ratio` times per attention layer.
 function hybrid(a) {
   const mix = a.layer_mix;
@@ -79,8 +90,8 @@ function hybrid(a) {
   const label = Number.isInteger(r) ? `${r}×` : `≈${Math.max(1, Math.round(r))}×`;
   let [linName, linSub] = MIX_BOX[lin[0]] ?? [lin[0], ''];
   if (lin[0] === 'sliding' && a.sliding_window) linSub = `window ${fmt(a.sliding_window)} tokens`;
-  if (mix.ffn_only) linSub = `+ ${mix.ffn_only} FFN-only layers`;
   const out = { hybrid: true, linName, linSub, innerLabel: label, nLabel: `${att[1]}×`, attnCount: att[1] };
+  if (mix.ffn_only) out.noAttnFfn = true; // the FFNs are their own layers: the attention block gets none
   if (att[0] !== 'full') out.attnName = MIX_BOX[att[0]]?.[0] ?? att[0];
   return out;
 }
@@ -98,13 +109,32 @@ function figFor(a, archFamily) {
   if (fig.ffn === 'moe') { fig.moe = moeText(a); if (a.moe_shared > 0) fig.shared = true; }
   if (a.qk_norm === true) fig.qk = true;
   if (a.sliding_window && !a.layer_mix) fig.tag = `window ${fmt(a.sliding_window)}`;
-  const h = !fig.encdec && hybrid(a);
+  const par = !fig.encdec && parallelMix(a);
+  if (par) {
+    fig.parMix = true;
+    fig.parPair = par.kinds.slice(0, 2).map((k) => (k === 'full'
+      ? ['Attention', att.toUpperCase(), 'f-attn']
+      : [MIX_BOX[k]?.[0] ?? k, 'fixed state', 'f-attn hatch']));
+  }
+  const h = !fig.encdec && !par && hybrid(a);
   if (h) {
     const { attnCount, ...rest } = h;
     Object.assign(fig, rest);
   }
   for (const k of Object.keys(fig)) if (fig[k] === undefined) delete fig[k];
   return fig;
+}
+
+// Reference-list features the config cannot show (reports, not the config), named in the caption.
+function fromReports(ref, derived) {
+  if (!ref) return '';
+  const out = [];
+  if (ref.nLabel && ref.nLabel !== derived.nLabel) out.push(ref.nLabel);
+  if (ref.moeNote) out.push(ref.moeNote);
+  if (ref.mtp) out.push('the MTP head');
+  if (ref.gated) out.push('the output gate');
+  if (ref.ropeTag && ref.ropeTag !== derived.ropeTag) out.push(ref.ropeTag);
+  return out.length ? `; from reports, not the config: ${out.join(', ')}` : '';
 }
 
 /**
@@ -131,7 +161,8 @@ export function blockFromArch(arch, opts = {}) {
     const v = val[key];
     const unk = opts.unknown || [];
     let display = fmt(v) ?? (key === 'experts' && !unk.includes('moe_experts') ? 'dense' : 'unknown');
-    if (key === 'layers' && v != null && a.layer_mix && Object.keys(a.layer_mix).length > 1) {
+    if (key === 'layers' && parallelMix(a)) display = parallelMix(a).text;
+    else if (key === 'layers' && v != null && a.layer_mix && Object.keys(a.layer_mix).length > 1) {
       display = `${fmt(v)}: ${Object.entries(a.layer_mix).sort((x, y) => y[1] - x[1]).map(([k, c]) => `${c} ${(MIX_BOX[k]?.[0] ?? k).replace(/ attention$/, '')}`).join(', ')}`;
     }
     return { key, name, display, basis: v != null || display === 'dense' ? 'config' : 'unknown', href: v != null ? href : null, confidence: null };
@@ -142,6 +173,6 @@ export function blockFromArch(arch, opts = {}) {
     basis: 'config', configUrl: href, fig, rows: rowsFor(fig), spec, changes: [], marks: {},
     inner: fig.hybrid ? { label: fig.innerLabel, top: fig.innerTop } : null,
     mtp: fig.mtp ? { name: fig.mtpName ?? 'MTP module', sub: fig.mtpSub ?? 'predicts token t+2' } : null,
-    caption: `${label}: one block, drawn from its config.json.`,
+    caption: `${label}, drawn from its config.json${fromReports(opts.figure, figFor(a, opts.archFamily))}.`,
   };
 }
