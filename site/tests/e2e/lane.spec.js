@@ -37,8 +37,8 @@ test('tooltip lists model ids linking to their spec sheets', async ({ page }) =>
   await chart.locator('.hit[data-year="2024"]').click();
   const tip = chart.locator('.tip');
   await expect(tip).toBeVisible();
-  await expect(tip).toContainText('n=18');
   const ids = adoption.attention.attention.decoder.year.filter((r) => r.period === '2024').flatMap((r) => r.model_ids);
+  await expect(tip).toContainText(`n=${new Set(ids).size}`); // attention is single-label
   await expect(tip.locator('a')).toHaveCount(ids.length);
   await expect(tip.locator(`a[href="model.html?m=${ids[0]}"]`)).toHaveText(ids[0]);
   await page.keyboard.press('Escape');

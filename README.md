@@ -44,12 +44,12 @@ The other 7 lanes (Long context and memory, Tokens and embeddings, Training reci
 |---|---:|---:|---:|---:|---:|---:|
 | Grouped-query attention (GQA) | 0% | 0% | 60% | 55% | 83% | 50% |
 | Multi-head latent attention (MLA) | 0% | 0% | 0% | 10% | 17% | 36% |
-| Rotary positions (RoPE) | 100% | 33% | 100% | 90% | 83% | 71% |
+| Rotary positions (RoPE) | 100% | 33% | 100% | 90% | 78% | 71% |
 | RMSNorm | 0% | 0% | 60% | 90% | 96% | 93% |
 | QK-norm | 0% | 0% | 0% | 5% | 35% | 64% |
 | Gated feed-forward (GLU family) | 0% | 0% | 60% | 100% | 91% | 100% |
 | Mixture of experts | 0% | 0% | 10% | 30% | 74% | 86% |
-| Hybrid layer stack (not all one layer type) | 0% | 0% | 0% | 15% | 52% | 71% |
+| Hybrid layer stack (not all one layer type) | 0% | 0% | 0% | 15% | 57% | 71% |
 | n (releases) | 1 | 3 | 10 | 20 | 23 | 14 |
 
 Each cell is the share of that year's open decoder releases whose pinned `config.json` shows the variant. A release with a field that cannot be read counts as "unknown" for it, which stays in n. Where n is small, one model moves a cell a long way; read n before the share. The latest release counted is from 2026-09.
