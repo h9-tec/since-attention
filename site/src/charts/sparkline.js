@@ -1,6 +1,8 @@
 // The adoption strip under Figure 2: one sparkline per lane whose config.json shows it, for the
 // lane's headline variant (lanes.json `headline`), from adoption.json's decoder yearly points.
 // Pure string builders, so the build writes the strip into index.html and it reads without JS.
+import { zerofill, yearSpan } from './zerofill.js';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -13,23 +15,13 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 export function headlineSeries(adoption, lane, family = 'decoder') {
   const h = lane.headline;
   const rows = adoption?.[lane.id]?.[h.field]?.[family]?.year || [];
-  const byYear = new Map();
-  for (const r of rows) {
-    const y = Number(r.period);
-    if (!byYear.has(y)) byYear.set(y, { total: r.total, v: 0, unknown: 0 });
-    const e = byYear.get(y);
-    if (String(r.variant) === String(h.variant)) e.v += r.count;
-    if (String(r.variant) === 'unknown') e.unknown += r.count;
-  }
-  const years = [...byYear.keys()];
+  const filled = zerofill(rows, yearSpan(rows), [h.variant, 'unknown']);
   const points = [];
-  if (years.length) {
-    for (let y = Math.min(...years); y <= Math.max(...years); y++) {
-      const e = byYear.get(y);
-      if (!e || !e.total) { points.push({ year: y, count: 0, total: 0, share: null }); continue; }
-      const count = h.show_as === 'inverse' ? e.total - e.v - e.unknown : e.v;
-      points.push({ year: y, count, total: e.total, share: count / e.total });
-    }
+  for (let i = 0; i < filled.length; i += 2) {
+    const v = filled[i], unknown = filled[i + 1], y = Number(v.period);
+    if (!v.total) { points.push({ year: y, count: 0, total: 0, share: null }); continue; }
+    const count = h.show_as === 'inverse' ? v.total - v.count - unknown.count : v.count;
+    points.push({ year: y, count, total: v.total, share: count / v.total });
   }
   const last = [...points].reverse().find((p) => p.total > 0) || null;
   return { label: h.show_as === 'inverse' ? 'hybrid models' : h.label, points, last };
