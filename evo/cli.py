@@ -1,4 +1,4 @@
-"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo fetch`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo fetch`, `evo build`."""
 from __future__ import annotations
 
 import argparse
@@ -80,6 +80,22 @@ def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
     return 0
 
 
+def cmd_build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path, report: Path) -> int:
+    from evo.build import build
+
+    try:
+        s = build(models_file, raw_dir, papers_dir, dist, report)
+    except (ValidationError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    for w in s["warnings"]:
+        print(f"warning: {w}", file=sys.stderr)
+    print(f"built {dist}/: {s['records']} releases {s['access']} (access from {s['access_source']}), "
+          f"{s['papers']} papers, variant join {s['variant_matched']} matched / "
+          f"{s['variant_mismatched']} mismatched")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evo")
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
@@ -93,7 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     ip.add_argument("src", type=Path)
     ip.add_argument("dst", type=Path)
     sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
+    sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     args = ap.parse_args(argv)
+    if args.cmd == "build":
+        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, REPORT.parent, REPORT)
     if args.cmd == "import-models":
         return cmd_import_models(args.src, args.dst)
     if args.cmd == "import-papers":
