@@ -4,17 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trends · Transformer evolution</title>
-<meta name="description" content="Which variants are rising and which are fading across recent open releases.">
+<meta name="description" content="Which variants are rising and which are fading across recent open releases, with the number of releases behind every share.">
 <!--head-->
-<script type="module" src="/src/pages/shell-page.js"></script>
+<script type="module" src="/src/pages/trends.js"></script>
 </head>
 <body>
 <!--nav-->
 
-<main id="top" class="page container">
-  <h1>Trends</h1>
-  <p class="lead">Which variants are rising and which are fading across recent open releases.</p>
-  <p>This page is not built yet. <a href="./">Back to Figure 1</a>.</p>
+<main id="top" class="page trends-page container">
+  <header class="t-head">
+    <h1>Trends</h1>
+    <p class="lead">Which variants gained or lost share: the latest twelve months against the twelve before.</p>
+  </header>
+
+  <section class="t-method" id="method" aria-label="How to read this page">
+    <!--trends:method-->
+  </section>
+
+  <section class="t-sec" id="rising" aria-labelledby="h-rising">
+    <h2 id="h-rising">Rising</h2>
+    <!--trends:rising-->
+  </section>
+
+  <section class="t-sec" id="fading" aria-labelledby="h-fading">
+    <h2 id="h-fading">Fading</h2>
+    <!--trends:fading-->
+  </section>
+
+  <section class="t-sec t-reading" id="analysis" aria-labelledby="h-analysis">
+    <h2 id="h-analysis">What the numbers say</h2>
+    <p class="t-intro">Short readings of the shares above and the papers behind them. Every number comes from the same data; a count after a share is its n.</p>
+    <!--trends:analysis-->
+  </section>
+
+  <section class="t-sec" id="thin" aria-labelledby="h-thin">
+    <h2 id="h-thin">Too few to rank</h2>
+    <p class="t-intro">Under the minimum in either window, so listed with their counts, not ranked. Some are the newest ideas. “Not stated” is never ranked.</p>
+    <!--trends:thin-->
+  </section>
+
+  <section class="t-sec" id="papers" aria-labelledby="h-papers">
+    <h2 id="h-papers">Newest papers per part</h2>
+    <p class="t-intro">Counted in the same two windows. They show what this site has catalogued, not how much work each part saw.</p>
+    <!--trends:papers-->
+  </section>
 </main>
 
 <!--footer-->
