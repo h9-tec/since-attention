@@ -502,6 +502,12 @@ def _chatglm(c: dict) -> dict:
 
 # ------------------------------------------------------------------ adapters: modern
 
+def _mix_from_pattern(n: int, pattern: int) -> dict[str, int] | None:
+    # Every pattern-th layer is global, the rest slide (Gemma 3 / Cohere2 configs
+    # build layer_types this way from sliding_window_pattern).
+    return _mix(["sliding" if (i + 1) % pattern else "full" for i in range(n)])
+
+
 def _gemma(c: dict) -> dict:
     # Gemma 1: pre-norm RMSNorm (modeling_gemma.py). A legacy hidden_act "gelu" is
     # rewritten to gelu_pytorch_tanh by configuration_gemma.py.
@@ -516,8 +522,7 @@ def _gemma2(c: dict) -> dict:
     # global layers alternate starting with sliding (configuration_gemma2.py layer_types).
     out = _llama_like(norm_position="sandwich", tied_default=True)(c)
     n = out["layers"] or 0
-    out["layer_mix"] = _mix_from_layer_types(c) or _mix(
-        ["sliding" if (i + 1) % 2 else "full" for i in range(n)])
+    out["layer_mix"] = _mix_from_layer_types(c) or _mix_from_pattern(n, 2)
     out["sliding_window"] = _sliding(c, "sliding_window", "sliding_window_size")
     return out
 
@@ -534,8 +539,7 @@ def _gemma3(c: dict) -> dict:
     out["rope_theta"] = out["rope_theta"] or 1_000_000.0
     n = out["layers"] or 0
     pattern = _int(_first(c, "sliding_window_pattern", "_sliding_window_pattern")) or 6
-    out["layer_mix"] = _mix_from_layer_types(c) or _mix(
-        ["sliding" if (i + 1) % pattern else "full" for i in range(n)])
+    out["layer_mix"] = _mix_from_layer_types(c) or _mix_from_pattern(n, pattern)
     out["sliding_window"] = _int(c.get("sliding_window")) or 4096
     return out
 
@@ -570,13 +574,24 @@ def _gemma4(c: dict) -> dict:
     return out
 
 
+def _cohere(c: dict) -> dict:
+    # Command R (cohere): parallel attn+MLP from one input LayerNorm without bias
+    # (modeling_cohere.py CohereDecoderLayer), SwiGLU MLP (CohereMLP), RoPE on every layer,
+    # optional per-head QK LayerNorm via use_qk_norm (CohereAttention); logit_scale ignored.
+    return _llama_like(norm="layernorm", tied_default=True)(c)
+
+
 def _cohere2(c: dict) -> dict:
     # Command A (cohere2 / cohere2_moe): parallel attn+MLP from one input norm; LayerNorm
     # when rms_norm_eps is null; RoPE only on sliding layers, global layers have none
     # unless they are dense prefix layers (modeling_cohere2_moe.py Cohere2MoeAttention).
     out = _llama_like(norm="rmsnorm" if c.get("rms_norm_eps") is not None else "layernorm",
                       tied_default=True)(c)
-    out["layer_mix"] = _mix_from_layer_types(c)
+    # Command A (03-2025) has no layer_types, only sliding_window_pattern
+    # (configuration_cohere2.py derives layer_types from it).
+    pattern = _int(c.get("sliding_window_pattern"))
+    out["layer_mix"] = _mix_from_layer_types(c) or (
+        _mix_from_pattern(out["layers"] or 0, pattern) if pattern else None)
     out["positional"] = "nope-mixed" if out["layer_mix"] else "rope"
     if isinstance(c.get("use_gated_activation"), bool):
         out["ffn_gated"] = c["use_gated_activation"]
@@ -936,7 +951,7 @@ ADAPTERS: dict[str, Adapter] = {
     "gemma": _gemma, "gemma2": _gemma2, "gemma3_text": _gemma3, "gemma3": _gemma3,
     "gemma3n_text": _gemma3n, "gemma3n": _gemma3n, "gemma4_text": _gemma4, "gemma4": _gemma4,
     # Cohere
-    "cohere2_moe": _cohere2, "cohere2": _cohere2, "cohere2_vision": _cohere2,
+    "cohere": _cohere, "cohere2_moe": _cohere2, "cohere2": _cohere2, "cohere2_vision": _cohere2,
     # DeepSeek / MLA family
     "deepseek": _deepseek_v1, "deepseek_v2": _deepseek_mla, "deepseek_v3": _deepseek_mla,
     "deepseek_v32": _deepseek_mla, "deepseek_v4": _deepseek_v4, "kimi_k2": _deepseek_mla,

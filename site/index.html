@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every part of the Transformer, since 2017</title>
+<meta name="description" content="How each part of the 2017 Transformer changed, year by year, with the paper behind every change.">
+<!--head-->
+<noscript><style>.year-ctl, .map-tools, .map-wrap, .map-cap, .detail, #block { display: none !important; }</style></noscript>
+<script type="module" src="/src/pages/home.js"></script>
+</head>
+<body>
+<!--nav-->
+
+<main id="top">
+  <section class="scrolly" id="figure" aria-labelledby="h-hero">
+    <div class="sticky container">
+      <div class="hero-text">
+        <h1 id="h-hero">Every part of the Transformer, since&nbsp;2017</h1>
+        <p class="lead">Drag the year. Figure 1 becomes the block models ship today.</p>
+        <a class="primary" href="#lanes">Explore all {{papers}} papers</a>
+        <div class="year-ctl">
+          <output class="year num" id="year-out" for="year">2017</output>
+          <label class="visually-hidden" for="year">Year</label>
+          <input type="range" id="year" min="2017" max="2026" step="1" value="2017" aria-describedby="changes-h">
+          <div class="ticks num" aria-hidden="true"><span>2017</span><span>2020</span><span>2023</span><span>2026</span></div>
+        </div>
+        <h2 class="changes-h" id="changes-h"><span id="ref-model"><!--hero:model--></span></h2>
+        <p class="ref-cite" id="ref-cite"><!--hero:cite--></p>
+        <ol class="changes" id="changes" aria-live="polite"><!--hero:changes--></ol>
+      </div>
+      <figure class="fig">
+        <svg id="block" viewBox="0 0 560 900" role="img" aria-labelledby="fig-cap">
+          <title>The Transformer block as drawn in Figure 1 of the 2017 paper, redrawn for the selected year</title>
+        </svg>
+        <noscript><img class="noscript noscript-fig" src="figure-2017.svg" width="468" height="831" alt="Figure 1 as drawn in 2017: the encoder-decoder Transformer block. Its changes and facts are listed beside it."></noscript>
+        <p class="fig-error" id="fig-error" hidden></p>
+        <dl class="spec" id="spec"><!--hero:spec--></dl>
+        <figcaption id="fig-cap"><span class="fig-n">Figure 1.</span> <span id="fig-cap-text"><!--hero:caption--></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lanes container" id="lanes" aria-labelledby="h-lanes">
+    <div class="lanes-head">
+      <h2 id="h-lanes">{{papers}} papers, {{lanes}} parts of the block</h2>
+      <p>One line per part. Filled stations shipped in a flagship model. Zoom in and smaller papers get their names.</p>
+    </div>
+    <div class="map-tools">
+      <button type="button" id="zoom-in" aria-label="Zoom in">Zoom in</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">Zoom out</button>
+      <button type="button" id="zoom-reset">Show all years</button>
+      <label class="find"><span class="visually-hidden">Find a paper</span><input id="find" list="find-list" type="search" placeholder="Find a paper, e.g. YaRN" autocomplete="off"></label>
+      <datalist id="find-list"></datalist>
+      <span class="hint"><span class="hint-desk">Drag to pan, Ctrl and scroll to zoom.</span><span class="hint-touch">Swipe the map sideways for more years <span aria-hidden="true">→</span></span></span>
+    </div>
+    <div class="map-wrap" id="map-wrap">
+      <svg id="map" viewBox="0 0 1640 {{mapH}}" role="group" aria-label="Subway map of papers by part of the block and year"></svg>
+    </div>
+    <p class="map-error" id="map-error" hidden></p>
+    <noscript>
+      <p class="map-noscript">The map is drawn with JavaScript. Each part of the block has its own page with its papers:</p>
+      <ol class="toc">
+        <!--parts-->
+      </ol>
+    </noscript>
+    <p class="map-cap"><span class="fig-n">Figure 2.</span> Every tracked paper at or near its arXiv v1 month; papers older than the 2017 paper share the shaded band.</p>
+    <aside class="detail" id="detail" aria-live="polite" data-empty hidden>
+      <p class="d-empty">Select a station to see its problem, fix and lineage.</p>
+      <div class="d-head">
+        <h3 id="d-name"></h3>
+        <p class="d-cite" id="d-cite"></p>
+        <p><a class="d-open" id="d-open" href="lane.html?l=attention">Open part</a></p>
+      </div>
+      <dl>
+        <dt>Problem</dt><dd id="d-problem"></dd>
+        <dt>Fix</dt><dd id="d-fix"></dd>
+        <dt>Builds on</dt><dd id="d-builds"></dd>
+        <dt>Built upon by</dt><dd id="d-kids"></dd>
+        <dt>Shipped in</dt><dd id="d-shipped"></dd>
+      </dl>
+    </aside>
+  </section>
+  <section class="adoption container" id="adoption" aria-labelledby="h-adoption">
+    <h2 class="strip-h" id="h-adoption">Share of open decoder releases, by year</h2>
+    <p class="strip-note">Under each year, n: open releases whose config.json was read. Closed models are not counted.</p>
+    <ol class="strip">
+      <!--strip-->
+    </ol>
+  </section>
+</main>
+
+<!--footer-->
+</body>
+</html>

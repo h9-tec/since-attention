@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -12,7 +13,7 @@ import requests
 
 from evo.schema import Paper
 
-NS = {"a": "http://www.w3.org/2005/Atom"}
+NS = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
 USER_AGENT = "transformer-evolution/0.1"
 API = "https://export.arxiv.org/api/query"
 _ID_RE = re.compile(r"^\d{4}\.\d{4,5}$")
@@ -24,6 +25,7 @@ class ArxivMeta:
     title: str
     v1_date: str
     authors: list[str]
+    primary_category: str | None = None
 
 
 def _norm(s: str) -> str:
@@ -42,6 +44,8 @@ def parse_arxiv_atom(xml: str) -> dict[str, ArxivMeta]:
             v1_date=(e.findtext("a:published", "", NS) or "")[:10],
             authors=[" ".join((a.findtext("a:name", "", NS) or "").split())
                      for a in e.findall("a:author", NS)],
+            primary_category=(e.find("x:primary_category", NS).get("term")
+                              if e.find("x:primary_category", NS) is not None else None),
         )
     return out
 
@@ -78,17 +82,87 @@ def check_arxiv(papers: list[Paper], fetch: Callable[[list[str]], str]) -> list[
     return errors
 
 
-def bibtex(paper: Paper, meta: ArxivMeta) -> str:
-    authors = " and ".join(meta.authors)
-    return (
-        f"@article{{{paper.id.replace('-', '_')},\n"
-        f"  title = {{{meta.title}}},\n"
-        f"  author = {{{authors}}},\n"
-        f"  year = {{{meta.v1_date[:4]}}},\n"
-        f"  eprint = {{{paper.source}}},\n"
-        f"  archivePrefix = {{arXiv}}\n"
-        f"}}"
-    )
+_STOP = {"a", "an", "the", "on", "of", "in", "for", "to", "and", "with", "is", "are"}
+
+
+def _ascii(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", s).encode(
+        "ascii", "ignore").decode().lower())
+
+
+def _lastname(author: str) -> str:
+    author = re.sub(r"\bet al\.?", "", author).strip()
+    return _ascii(author.split()[-1]) if author.split() else "anon"
+
+
+def _first_word(title: str) -> str:
+    words = re.findall(r"[A-Za-z0-9]+", unicodedata.normalize("NFKD", title))
+    for w in words:
+        if w.lower() not in _STOP:
+            return w.lower()
+    return words[0].lower() if words else "untitled"
+
+
+def _fields(paper: Paper, meta: ArxivMeta | None) -> tuple[str, list[str], str]:
+    """(title, authors, year); falls back to the paper's own fields without metadata."""
+    if meta is not None:
+        return meta.title, meta.authors, meta.v1_date[:4]
+    return (paper.title or paper.name), [paper.authors_short], str(paper.date)[:4]
+
+
+def bibkey(paper: Paper, meta: ArxivMeta | None) -> str:
+    """{firstauthorlastname}{year}{firsttitleword}, ASCII-folded and lowercase."""
+    title, authors, year = _fields(paper, meta)
+    return f"{_lastname(authors[0]) if authors else 'anon'}{year}{_first_word(title)}"
+
+
+_MATH = re.compile(r"(\$[^$]*\$)")
+_SPECIAL = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "&": r"\&", "%": r"\%",
+            "#": r"\#", "_": r"\_", "$": r"\$"}
+
+
+def _esc(s: str) -> str:
+    """Escape LaTeX specials outside $...$ spans; math spans are kept raw."""
+    return "".join(part if i % 2 else re.sub(r"[\\{}&%#_$]", lambda m: _SPECIAL[m.group()], part)
+                   for i, part in enumerate(_MATH.split(s)))
+
+
+def bibtex(paper: Paper, meta: ArxivMeta | None, key: str | None = None) -> str:
+    """One BibTeX entry. Non-ASCII names stay UTF-8 (for biber/biblatex)."""
+    title, authors, year = _fields(paper, meta)
+    key = key or bibkey(paper, meta)
+    head = [f"  title = {{{_esc(title)}}},", f"  author = {{{' and '.join(_esc(a) for a in authors)}}},",
+            f"  year = {{{year}}},"]
+    if _ID_RE.match(paper.source):
+        tail = [f"  eprint = {{{paper.source}}},", "  archivePrefix = {arXiv},"]
+        if meta is not None and meta.primary_category:
+            tail.append(f"  primaryClass = {{{meta.primary_category}}},")
+        kind = "article"
+    else:
+        tail = [f"  howpublished = {{\\url{{{paper.source}}}}},"]
+        kind = "misc"
+    body = "\n".join(head + tail).rstrip(",")
+    return f"@{kind}{{{key},\n{body}\n}}"
+
+
+def write_cache(papers: list[Paper], fetch: Callable[[list[str]], str]) -> dict[str, dict]:
+    """{arxiv id: {title, authors, v1_date, primary_category}} for every arXiv-sourced paper."""
+    ids = sorted({p.source for p in papers if _ID_RE.match(p.source)})
+    out: dict[str, dict] = {}
+    for i in range(0, len(ids), 50):
+        for k, m in parse_arxiv_atom(fetch(ids[i:i + 50])).items():
+            out[k] = {"title": m.title, "authors": m.authors, "v1_date": m.v1_date,
+                      "primary_category": m.primary_category}
+    return dict(sorted(out.items()))
+
+
+def load_cache(path) -> dict[str, ArxivMeta]:
+    import json
+    from pathlib import Path
+    path = Path(path)
+    if not path.exists():
+        return {}
+    return {k: ArxivMeta(**v) for k, v in json.loads(path.read_text()).items()}
 
 
 def http_fetch(ids: list[str]) -> str:

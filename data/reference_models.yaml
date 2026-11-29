@@ -1,0 +1,160 @@
+# Reference models for the home-page figure: one real model per year, 2017-2026.
+# Hand-maintained. `evo export-site` writes data/reference.json from this file.
+#
+#   model        release id in data/models.yaml or data/reported/ (or transformer-2017)
+#   label, cite  display strings
+#   paper_facts  fallback spec facts used only when neither the pinned config nor a
+#                reported claim gives the fact; `source` is the paper (arXiv id or URL)
+#   notes        appended in brackets to a fact's display, e.g. layers "61 (3 dense, 58 MoE)"
+#   short_display  replaces a fact's display (must start with the fact's value), for the
+#                figure's narrow spec columns
+#   caption      figure caption; omitted means "<label>. Numbers mark what changed in <year>."
+#   figure       the figure state the site draws (field names match the figure code)
+#   changes      what changed this year: text, paper_id (data/papers/), boxes (figure keys)
+- year: 2017
+  model: transformer-2017
+  label: Transformer (base)
+  cite: Vaswani et al., 2017
+  caption: The Transformer, model architecture (2017).
+  paper_facts:
+    source: '1706.03762'
+    context: n/a (sentence-level translation)
+    vocab: ≈37,000 shared BPE
+    layers: 6 encoder, 6 decoder
+    experts: none
+  figure: {encdec: true, norm: post, normName: Add & Norm, attn: mha, ffn: relu, pos: sinusoid}
+  changes:
+  - {text: Attention replaces recurrence, paper_id: mha, boxes: [d-attn, e-attn]}
+  - {text: Sinusoidal positions, paper_id: sinusoid, boxes: [pe]}
+  - {text: LayerNorm after each residual add, paper_id: postln, boxes: [d-n1]}
+- year: 2018
+  model: gpt-1
+  label: GPT-1, 117M
+  cite: Radford et al., 2018
+  figure: {norm: post, normName: Add & Norm, attn: mha, ffn: gelu, pos: learned}
+  changes:
+  - {text: "Decoder only, no encoder", paper_id: gpt1, boxes: [d-attn]}
+  - {text: Learned positions, paper_id: learned-absolute-convs2s, boxes: [pe]}
+  - {text: GELU activation, paper_id: gelu, boxes: [d-ffn]}
+- year: 2019
+  model: gpt-2
+  label: GPT-2, 1.5B
+  cite: Radford et al., 2019
+  figure: {norm: pre, normName: LayerNorm, attn: mha, ffn: gelu, pos: learned}
+  changes:
+  - {text: Norm moved before each sublayer, paper_id: gpt2, boxes: [d-n1, d-n2]}
+  - {text: Byte-level BPE vocabulary, paper_id: byte-level-bpe-gpt2, boxes: [emb]}
+- year: 2020
+  model: gpt-3
+  label: GPT-3, 175B
+  cite: Brown et al., 2020
+  paper_facts:
+    source: '2005.14165'
+    layers: 96
+    experts: none
+  figure: {norm: pre, normName: LayerNorm, attn: mha, ffn: gelu, pos: learned, tag: banded sparse}
+  changes:
+  - {text: 'Dense and banded sparse attention, alternating', paper_id: sparse-transformer, boxes: [d-attn]}
+  - {text: 'Scale: 175B parameters', paper_id: gpt3, boxes: []}
+- year: 2021
+  model: gpt-j
+  label: GPT-J, 6B
+  cite: Wang and Komatsuzaki, 2021
+  figure: {norm: pre, normName: LayerNorm, attn: mha, ffn: gelu, pos: rope, ropeTag: 'RoPE, 64 dims', parallel: true}
+  changes:
+  - {text: Rotary positions inside attention, paper_id: rope, boxes: [d-pair]}
+  - {text: Attention and FFN in parallel, paper_id: gpt-j-parallel, boxes: [d-pair]}
+- year: 2022
+  model: palm
+  label: PaLM, 540B
+  cite: Chowdhery et al., 2022
+  paper_facts:
+    source: '2204.02311'
+    layers: 118
+    experts: none
+  figure: {norm: pre, normName: LayerNorm, attn: mqa, ffn: swiglu, pos: rope, ropeTag: RoPE, parallel: true}
+  changes:
+  - {text: SwiGLU feed-forward, paper_id: swiglu, boxes: [d-pair]}
+  - {text: Multi-query attention, paper_id: mqa, boxes: [d-pair]}
+  - {text: No biases anywhere, paper_id: palm-mqa-parallel, boxes: []}
+- year: 2023
+  model: llama-2
+  label: Llama 2, 70B
+  cite: Touvron et al., 2023
+  figure: {norm: pre, normName: RMSNorm, attn: gqa, q: 64, kv: 8, ffn: swiglu, pos: rope, ropeTag: RoPE}
+  changes:
+  - {text: RMSNorm, paper_id: rmsnorm, boxes: [d-n1, d-n2]}
+  - {text: 'Grouped-query attention, 64 Q to 8 KV', paper_id: gqa, boxes: [d-attn]}
+  - {text: Back to sequential sublayers, paper_id: llama-recipe, boxes: [d-ffn]}
+- year: 2024
+  model: deepseek-v3
+  label: DeepSeek-V3, 671B
+  cite: DeepSeek-AI, 2024
+  notes:
+    layers: 3 dense, 58 MoE
+  figure:
+    norm: pre
+    normName: RMSNorm
+    attn: mla
+    ffn: moe
+    moe: 256 routed + 1 shared, 8 active
+    moeNote: layers 4 to 61; first 3 dense
+    nLabel: 58×
+    shared: true
+    pos: rope
+    ropeTag: decoupled RoPE
+    mtp: true
+    mtpName: MTP module
+    mtpSub: predicts token t+2
+  changes:
+  - {text: Multi-head latent attention, paper_id: mla, boxes: [d-attn]}
+  - {text: Fine-grained experts plus a shared one, paper_id: deepseekmoe, boxes: [d-ffn]}
+  - {text: Load balancing without an aux loss, paper_id: aux-loss-free, boxes: [d-ffn]}
+  - {text: Multi-token prediction head, paper_id: deepseek-v3-mtp, boxes: [mtp]}
+- year: 2025
+  model: qwen-3
+  label: Qwen3, 235B
+  cite: Qwen Team, 2025
+  figure:
+    norm: pre
+    normName: RMSNorm
+    attn: gqa
+    q: 64
+    kv: 4
+    ffn: moe
+    moe: 128 experts, 8 active, no shared
+    pos: rope
+    ropeTag: RoPE
+    qk: true
+  changes:
+  - {text: QK-norm, paper_id: qwen3-qknorm, boxes: [d-attn]}
+  - {text: 'Grouped-query attention, 64 Q to 4 KV', paper_id: gqa, boxes: [d-attn]}
+  - {text: Experts without a shared one, paper_id: qwen3-moe, boxes: [d-ffn]}
+  - {text: YaRN context extension, paper_id: yarn, boxes: []}
+- year: 2026
+  model: qwen-3-5
+  label: Qwen3.5, 397B
+  cite: Qwen Team, 2026
+  short_display:
+    layers: '60: 45 Gated DeltaNet, 15 full'
+  figure:
+    norm: pre
+    normName: RMSNorm
+    attn: gqa
+    q: 32
+    kv: 2
+    gated: true
+    ffn: moe
+    moe: 512 routed + 1 shared, 10 active
+    shared: true
+    pos: rope
+    ropeTag: partial RoPE
+    hybrid: true
+    linName: Gated DeltaNet
+    linSub: linear attention, fixed state
+    innerLabel: 3×
+    innerTop: l-ffn
+  changes:
+  - {text: Gated DeltaNet in 3 of every 4 layers, paper_id: gated-deltanet, boxes: [l-lin]}
+  - {text: Output-gated full attention, paper_id: gated-attention-qwen, boxes: [d-attn]}
+  - {text: 512 routed experts plus a shared one, paper_id: deepseekmoe, boxes: [d-ffn, l-ffn]}

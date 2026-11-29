@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models · Since Attention</title>
+<meta name="description" content="Spec sheets for every tracked release: the block drawn from its pinned config.json, each field linked to the commit it was read at, and reported facts for closed models.">
+<!--head-->
+<script type="module" src="/src/pages/model.js"></script>
+</head>
+<body>
+<!--nav-->
+
+<main id="top" class="page container model-page">
+  <header class="sheet-head" id="head">
+    <h1>Models</h1>
+    <p class="lead">Every tracked release by year: open ones drawn from a pinned config.json, closed ones from reports.</p>
+  </header>
+  <div id="sheet" hidden></div>
+  <div id="index" class="index">
+    <p class="idx-key">Each row: attention, positions, experts (×count), and “hybrid” when layers mix kinds.</p>
+    <!--models-->
+  </div>
+  <noscript><p class="noscript-l">A single spec sheet and the compare view need JavaScript. Each link above still names the model, its maker and its architecture in one line.</p></noscript>
+</main>
+
+<!--footer-->
+</body>
+</html>

@@ -1,0 +1,41 @@
+import { safeHref, sourceText, sourceTypeText } from '../lib/provenance.js';
+
+function sourceLink(url, escapeHtml) {
+  const href = safeHref(url); // a missing or non-http(s) source cannot be linked
+  return href ? `<a href="${escapeHtml(href)}">${escapeHtml(sourceText(href))}</a>` : 'unknown';
+}
+
+function claimRow(claim, escapeHtml) {
+  const text = (value) => escapeHtml(value?.trim() || 'unknown');
+  return `<tr data-confidence="${text(claim.confidence)}">
+    <th scope="row">${text(claim.field).replaceAll('_', '_<wbr>')}</th>
+    <td>${text(claim.value)} <span class="claim-confidence">${text(claim.confidence?.replaceAll('-', ' '))}</span></td>
+    <td><span class="num">${text(claim.date)}</span>${claim.date_basis === 'model-release' ? '\n      <span class="claim-date-basis">(model release)</span>' : ''}</td>
+    <td>${sourceLink(claim.source_url, escapeHtml)}
+      <span class="claim-source-meta">${text(sourceTypeText(claim.source_type))}</span>
+    </td>
+  </tr>`;
+}
+
+// Built from reported.json so the claims and their citations are readable without JavaScript.
+export function renderClosedModels(reported, escapeHtml) {
+  if (!reported) return '<p>Reported claims have not been exported.</p>';
+  const claimsById = reported.claims ?? reported;
+  const models = reported.models ?? {};
+  const entries = Object.entries(claimsById);
+  if (!entries.length) return '<p>No closed-model claims were exported.</p>';
+
+  return entries.map(([id, claims]) => {
+    const m = models[id] ?? {};
+    const name = m.family ?? id;
+    const sub = [m.org, m.released].filter(Boolean).join(', ');
+    const anchor = escapeHtml(id);
+    return `<section class="reported-model" id="${anchor}">
+  <h2 id="${anchor}-name">${escapeHtml(name)}</h2>${sub ? `\n  <p class="reported-model-meta">${escapeHtml(sub)}</p>` : ''}
+  <table class="claim-table" aria-labelledby="${anchor}-name">
+    <thead><tr><th scope="col">Field</th><th scope="col">Reported value</th><th scope="col">Date</th><th scope="col">Source</th></tr></thead>
+    <tbody>${claims.map((claim) => claimRow(claim, escapeHtml)).join('\n')}</tbody>
+  </table>
+</section>`;
+  }).join('\n');
+}
