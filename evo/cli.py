@@ -1,4 +1,4 @@
-"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo import-reported`, `evo fetch`, `evo build`, `evo export-site`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo import-reported`, `evo fetch`, `evo build`, `evo export-site`, `evo candidates`."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from evo.papers import check_graph, load_papers
+from evo.schema import PartialDate
 
 PAPERS_DIR = Path("data/papers")
 MODELS_FILE = Path("data/models.yaml")
@@ -166,6 +167,25 @@ def cmd_export_site(out_dir: Path) -> int:
     return 0
 
 
+def cmd_candidates(models_file: Path, since: PartialDate, out: Path) -> int:
+    import requests
+
+    from evo.candidates import candidates, write_report
+    from evo.fetch import load_models
+
+    try:
+        models = load_models(models_file)
+        orgs = sorted({model.hf_repo.split("/", 1)[0] for model in models if "/" in model.hf_repo})
+        with requests.Session() as session:
+            rows = candidates(models, session, orgs, since)
+        write_report(rows, out, since)
+    except (OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"wrote {len(rows)} candidates to {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evo")
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
@@ -187,7 +207,13 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     ex = sub.add_parser("export-site", help="write the site's JSON data files (offline)")
     ex.add_argument("out_dir", type=Path, nargs="?", default=Path("site/public/data"))
+    cand = sub.add_parser("candidates", help="write new Hugging Face release candidates (network)")
+    cand.add_argument("--since", required=True, type=PartialDate, metavar="YYYY-MM[-DD]",
+                      help="inclusive repository creation date cutoff")
+    cand.add_argument("out", type=Path, nargs="?", default=DIST / "candidates.md")
     args = ap.parse_args(argv)
+    if args.cmd == "candidates":
+        return cmd_candidates(MODELS_FILE, args.since, args.out)
     if args.cmd == "export-site":
         return cmd_export_site(args.out_dir)
     if args.cmd == "build":
