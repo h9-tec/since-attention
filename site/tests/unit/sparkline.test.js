@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { dataYear } from '../../src/lib/provenance.js';
 import { headlineSeries, sparklineSvg, stripHtml } from '../../src/charts/sparkline.js';
 
 const pt = (period, variant, count, total) => ({ period, variant, count, total, share: count / total, model_ids: [] });
@@ -62,5 +63,19 @@ describe('sparklineSvg and stripHtml', () => {
     expect(html).toContain('hybrid models');
     expect(html).toMatch(/56%<\/span> <span class="last-n">n=18<\/span>/);
     expect(html).not.toContain('Pretraining data');
+  });
+});
+
+describe('partial year', () => {
+  it('comes from the data, never the build clock', () => {
+    expect(dataYear({ data_as_of: '2025-07', build_date: '2026-11-29T00:00:00+00:00' })).toBe(2025);
+    expect(dataYear({ build_date: '2026-11-29T00:00:00+00:00' })).toBeNull();
+    expect(dataYear(null)).toBeNull();
+    // without an as-of year no year is called partial, whatever today is
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2024-06-01T00:00:00Z'));
+    try {
+      expect(sparklineSvg(headlineSeries(adoption, lanes.lanes[0]))).not.toContain('to date');
+      expect(stripHtml(lanes, adoption)).not.toContain('to date');
+    } finally { vi.useRealTimers(); }
   });
 });

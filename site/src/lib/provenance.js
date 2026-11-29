@@ -46,3 +46,7 @@ export const sourceTypeText = (t) => SOURCE_TYPE[t] ?? String(t ?? 'unknown').re
 
 /** A claim's date, marked when the source gave none and the model's release month stands in. */
 export const claimDateText = (c) => `${c.date}${c.date_basis === 'model-release' ? ' (model release)' : ''}`;
+
+/** The year the data reaches, from meta.json data_as_of (YYYY-MM): charts mark it "to date".
+ * null when meta has no data_as_of, so no year is called partial from the build clock. */
+export const dataYear = (meta) => (meta?.data_as_of ? Number(String(meta.data_as_of).slice(0, 4)) : null);

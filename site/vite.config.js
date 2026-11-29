@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
-import { provenanceLine } from './src/lib/provenance.js';
+import { dataYear, provenanceLine } from './src/lib/provenance.js';
 import { stateFor } from './src/hero/state.js';
 import { stripHtml } from './src/charts/sparkline.js';
 import { GEOM } from './src/map/layout.js';
@@ -103,7 +103,7 @@ function pagesPlugin() {
         [/<!--trends:(\w+)-->/g, (_, k) => t[k] ?? ''],
         ['<!--parts-->', partsToc(lanes)],
         ['<!--models-->', models],
-        ['<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>'],
+        ['<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption, { asOfYear: dataYear(meta) }) : '<li>Adoption data not exported yet.</li>'],
         ['{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10)],
         ['<!--closed-models-->', () => renderClosedModels(readData('reported'), esc)],
         ['<!--hero:model-->', h.model], ['<!--hero:cite-->', h.cite],

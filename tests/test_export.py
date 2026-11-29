@@ -103,6 +103,8 @@ def test_export_writes_all_files(tmp_path):
     assert meta["counts"]["reference_years"] == 10
     assert meta["counts"]["papers"] == len(papers)
     assert set(meta) >= {"build_date", "git_sha", "counts"}
+    trends = json.loads((out / "trends.json").read_text())
+    assert meta["data_as_of"] == trends["as_of"]  # the data's own month, not the build clock
     assert len(json.loads((out / "lanes.json").read_text())["lanes"]) == len(LANES)
     reported = json.loads((out / "reported.json").read_text())
     assert set(reported) == {"models", "claims"}

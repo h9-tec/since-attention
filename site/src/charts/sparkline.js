@@ -28,7 +28,7 @@ export function headlineSeries(adoption, lane, family = 'decoder') {
 }
 
 /** Inline SVG: the share line (gaps where a year had no releases), a dot per year and its n below. */
-export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor', asOfYear = new Date().getUTCFullYear() } = {}) {
+export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor', asOfYear = null } = {}) {
   const pts = series.points;
   const padX = 8, top = 6, plotH = h - 36;
   const X = (i) => padX + (pts.length > 1 ? (i * (w - 2 * padX)) / (pts.length - 1) : (w - 2 * padX) / 2);

@@ -5,7 +5,7 @@ import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { adoptionChart, chartTitle } from '../charts/adoption.js';
-import { isUnchecked, sourceLink } from '../lib/provenance.js';
+import { dataYear, isUnchecked, sourceLink } from '../lib/provenance.js';
 
 initShell();
 
@@ -210,7 +210,7 @@ async function main() {
   if (!lane) { notFound(main, id, lanes); main.dataset.ready = ''; return; }
   const lanesById = new Map(lanes.map((l) => [l.id, l]));
   document.title = `${lane.name} · Transformer evolution`;
-  const toDate = meta?.build_date ? Number(meta.build_date.slice(0, 4)) : null;
+  const toDate = dataYear(meta);
   const groups = storyGroups(papers, lane.id);
   const all = groups.flatMap((g) => g.papers);
   const unchecked = all.filter(isUnchecked).length;

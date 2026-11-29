@@ -50,7 +50,8 @@ lanes.json      {lanes: [{id, name, color (CSS custom property name), lead (one 
                  labels: {field: {variant value: human label}}}. Site order = list order.
                  show_as "inverse" (block lane) means plot 1 - share(variant) - share
                  ("unknown") and call it `label`. A value missing from `labels` displays as is.
-meta.json       {build_date (UTC ISO 8601), git_sha | null, git_dirty, counts: {releases,
+meta.json       {build_date (UTC ISO 8601), git_sha | null, git_dirty, data_as_of (YYYY-MM:
+                 trends as_of, else the latest release month), counts: {releases,
                  access: {ok, refused, missing}, papers, reported_models, reported_claims,
                  reference_years}, files: [file names]}.
 """
@@ -386,8 +387,12 @@ def export_site(out_dir: Path = SITE_DATA, data: Path = Path("data")) -> dict:
     _dump(out / "reference.json", ref)
     _dump(out / "lanes.json", lanes_json())
     sha, dirty = _git()
+    released = [str(r["release"].get("released") or "")[:7] for r in rows]
     meta = {"build_date": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             "git_sha": sha, "git_dirty": dirty,
+            # the month the data reaches (trends as_of, else the latest release): the site calls
+            # that year partial ("to date"), never the build machine's clock year
+            "data_as_of": tr.get("as_of") or max(filter(None, released), default=None),
             "counts": {"releases": s["records"], "access": s["access"], "papers": s["papers"],
                        "reported_models": len(reported),
                        "reported_claims": sum(len(v) for v in reported.values()),
