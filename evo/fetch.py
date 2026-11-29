@@ -1,6 +1,7 @@
 """Fetch each open release's config.json from Hugging Face, pinned to a commit SHA."""
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -38,19 +39,23 @@ def load_models(path: Path) -> list[ModelRelease]:
     return models
 
 
-def _get(session: requests.Session, url: str, headers: dict) -> requests.Response | None:
+def _get(session: requests.Session, url: str, headers: dict
+         ) -> tuple[requests.Response | None, int | None]:
     """GET with timeout; retry 5xx/429 and connection errors with backoff.
-    Returns None when every attempt failed."""
+    Returns (response, None) on a usable response, (None, last status) when every attempt
+    failed (last status None when the last attempt was a network error)."""
+    last: int | None = None
     for attempt in range(RETRIES + 1):
         try:
             r = session.get(url, headers=headers, timeout=TIMEOUT)
             if r.status_code < 500 and r.status_code != 429:
-                return r
+                return r, None
+            last = r.status_code
         except requests.RequestException:
-            pass
+            last = None
         if attempt < RETRIES:
             time.sleep(2 ** attempt)
-    return None
+    return None, last
 
 
 Reason = Literal["gated", "not_found", "no_config", "retries_exhausted", "malformed"]
@@ -62,6 +67,8 @@ NOTES: dict[str, str] = {
     "retries_exhausted": "5xx/429 or network error on every attempt; no mirror used",
     "malformed": "response was not the expected JSON shape (object / 40-hex sha)",
 }
+# Failures that say nothing about the repo itself: the last known ok row is kept (stale).
+TRANSIENT: frozenset[str] = frozenset({"retries_exhausted", "malformed"})
 
 
 def _status(code: int, missing: Reason) -> tuple[Access, Reason] | None:
@@ -86,33 +93,35 @@ def _json_object(r: requests.Response) -> dict | None:
 def fetch_config_detail(
     repo: str, session: requests.Session, token: str | None,
     *, cached: Callable[[str], dict | None] | None = None,
-) -> tuple[dict | None, str | None, Access, Reason | None]:
-    """Return (config, sha, access, reason). `sha` is kept whenever the metadata call
-    resolved one, even if the config download then failed. `reason` is None only for
-    "ok". `cached(sha)` may return a config dict to skip the download (cache keyed by SHA)."""
+) -> tuple[dict | None, str | None, Access, Reason | None, int | None]:
+    """Return (config, sha, access, reason, http_status). `sha` is kept whenever the
+    metadata call resolved one, even if the config download then failed. `reason` is None
+    only for "ok"; `http_status` is the failing response's status (None for "ok", network
+    errors and malformed bodies). `cached(sha)` may return a config dict to skip the
+    download (cache keyed by SHA)."""
     headers = {"User-Agent": USER_AGENT}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    r = _get(session, f"{HF}/api/models/{repo}", headers)
+    r, last = _get(session, f"{HF}/api/models/{repo}", headers)
     if r is None:
-        return None, None, "missing", "retries_exhausted"
+        return None, None, "missing", "retries_exhausted", last
     if (st := _status(r.status_code, "not_found")):
-        return None, None, *st
+        return None, None, *st, r.status_code
     meta = _json_object(r)
     sha = meta.get("sha") if meta is not None else None
     if not isinstance(sha, str) or not _SHA_RE.fullmatch(sha):
-        return None, None, "missing", "malformed"
+        return None, None, "missing", "malformed", None
     if cached is not None and (hit := cached(sha)) is not None:
-        return hit, sha, "ok", None
-    r = _get(session, f"{HF}/{repo}/resolve/{sha}/config.json", headers)
+        return hit, sha, "ok", None, None
+    r, last = _get(session, f"{HF}/{repo}/resolve/{sha}/config.json", headers)
     if r is None:
-        return None, sha, "missing", "retries_exhausted"
+        return None, sha, "missing", "retries_exhausted", last
     if (st := _status(r.status_code, "no_config")):
-        return None, sha, *st
+        return None, sha, *st, r.status_code
     cfg = _json_object(r)
     if cfg is None:
-        return None, sha, "missing", "malformed"
-    return cfg, sha, "ok", None
+        return None, sha, "missing", "malformed", None
+    return cfg, sha, "ok", None, None
 
 
 def fetch_config(
@@ -127,9 +136,24 @@ def raw_path(raw_dir: Path, repo: str, sha: str) -> Path:
     return Path(raw_dir) / f"{repo.replace('/', '__')}@{sha}.json"
 
 
-def fetch_all(models: list[ModelRelease], raw_dir: Path, token: str | None) -> list[dict]:
+def _prune(raw_dir: Path, repo: str, keep_sha: str) -> None:
+    """Delete raw files of `repo` pinned to any SHA other than `keep_sha`."""
+    prefix = repo.replace("/", "__") + "@"
+    keep = raw_path(raw_dir, repo, keep_sha).name
+    for p in Path(raw_dir).glob(glob.escape(prefix) + "*.json"):
+        if p.name != keep:
+            p.unlink()
+
+
+def fetch_all(models: list[ModelRelease], raw_dir: Path, token: str | None,
+              previous: list[dict] | None = None) -> list[dict]:
+    """Fetch every release. `previous` is the last committed fetch report: on a transient
+    failure (:data:`TRANSIENT`) a release whose previous row was ok and whose raw file is
+    still present keeps that row's SHA, with ``stale: true`` and the new reason. A fresh ok
+    SHA prunes the release's raw files pinned to older SHAs."""
     raw_dir = Path(raw_dir)
     raw_dir.mkdir(parents=True, exist_ok=True)
+    prev = {r["id"]: r for r in previous or [] if isinstance(r, dict) and "id" in r}
     session = requests.Session()
     rows: list[dict] = []
     for m in models:
@@ -141,14 +165,24 @@ def fetch_all(models: list[ModelRelease], raw_dir: Path, token: str | None) -> l
                 return None  # unreadable cache entry: re-download
             return cfg if isinstance(cfg, dict) else None  # wrong shape: re-download
 
-        cfg, sha, access, reason = fetch_config_detail(m.hf_repo, session, token, cached=cached)
+        cfg, sha, access, reason, status = fetch_config_detail(
+            m.hf_repo, session, token, cached=cached)
         note = NOTES[reason] if reason else None
+        stale = False
         if access == "ok":
             p = raw_path(raw_dir, m.hf_repo, sha)
             if cached(sha) is None:
                 tmp = p.with_name(p.name + ".tmp")
                 tmp.write_text(json.dumps(cfg, indent=1, sort_keys=True) + "\n")
                 os.replace(tmp, p)
+            _prune(raw_dir, m.hf_repo, sha)
+        elif reason in TRANSIENT:
+            old = prev.get(m.id)
+            old_sha = old.get("config_sha") if old and old.get("access") == "ok" else None
+            if (old_sha and old.get("hf_repo") == m.hf_repo
+                    and cached(old_sha) is not None):
+                access, sha, stale = "ok", old_sha, True
+                note = f"{note}; kept last known ok sha from the previous report"
         rows.append({"id": m.id, "hf_repo": m.hf_repo, "access": access, "reason": reason,
-                     "config_sha": sha, "note": note})
+                     "config_sha": sha, "note": note, "http_status": status, "stale": stale})
     return rows

@@ -1,7 +1,10 @@
 """`evo build`: offline build of dist/ from data/models.yaml, data/raw/ and data/papers/.
 
-Access per release comes from dist/fetch_report.json when it exists; a release the report
-calls "ok" whose raw file is absent becomes "missing" (with a build warning). Without a
+Access per release comes from the committed data/fetch_report.json when it exists: the raw
+file is the one pinned to the SHA the report names (several SHAs on disk are no ambiguity),
+and a row kept from an earlier fetch after a transient failure carries ``stale``. A release
+the report calls "ok" whose raw file is absent becomes "missing" (with a build warning).
+The report is copied to dist/fetch_report.json. Without a
 report, access is derived from data/raw/: exactly one `{org}__{name}@{sha}.json` for the
 release's repo means "ok" at that SHA, none means "missing" (refused and missing cannot be
 told apart offline), and more than one is ambiguous, so "missing" with a warning.
@@ -69,8 +72,10 @@ def shipped_records(models_file: Path, raw_dir: Path, report_file: Path | None
             arch, notes = normalize(json.loads(path.read_text()))
         r = ShippedRecord(release=m, arch=arch, config_sha=sha, access=access)
         records.append(r)
+        rrow = report.get(m.id) if report is not None else None
         rows.append(r.model_dump(mode="json") | {
             "config_url": config_url(m.hf_repo, sha) if sha else None,
+            "fetch_stale": bool(rrow.get("stale")) if rrow else False,
             "normalize_warnings": notes,
             "unknown_fields": unknown_fields(arch, m.arch_family) if arch else [],
         })
@@ -148,6 +153,10 @@ def build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path,
     dist = Path(dist)
     dist.mkdir(parents=True, exist_ok=True)
     records, rows, source, warnings = shipped_records(models_file, raw_dir, report_file)
+    if report_file is not None and Path(report_file).exists():
+        copy = dist / "fetch_report.json"
+        if Path(report_file).resolve() != copy.resolve():
+            copy.write_text(Path(report_file).read_text())
     (dist / "shipped.json").write_text(json.dumps(
         {"access_source": source, "build_warnings": warnings, "records": rows}, indent=1) + "\n")
 

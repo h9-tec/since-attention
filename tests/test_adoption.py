@@ -246,3 +246,22 @@ def test_build_csv_has_both_kv_columns_and_encoder_kv_not_unknown(tree: Path):
     shipped = json.loads((tree / "dist/shipped.json").read_text())
     enc = next(r for r in shipped["records"] if r["release"]["id"] == "enc")
     assert not {"kv_bytes_per_token", "kv_bytes_growing"} & set(enc["unknown_fields"])
+
+
+def test_build_uses_report_sha_when_multiple_raw(tree: Path):
+    from evo.build import build
+
+    (tree / "data/raw/org__m1@sha2.json").write_text(json.dumps(LLAMA_CFG | {"num_key_value_heads": 32}))
+    report = tree / "data/fetch_report.json"
+    for sha, attention in (("sha2", "MHA"), ("sha1", "GQA")):
+        report.write_text(json.dumps([{"id": "m1", "hf_repo": "org/m1", "access": "ok",
+                                       "config_sha": sha, "stale": sha == "sha1"}]))
+        build(tree / "data/models.yaml", tree / "data/raw", tree / "data/papers",
+              tree / "dist", report)
+        shipped = json.loads((tree / "dist/shipped.json").read_text())
+        m1 = next(r for r in shipped["records"] if r["release"]["id"] == "m1")
+        assert (m1["access"], m1["config_sha"], m1["arch"]["attention"]) == ("ok", sha, attention)
+        assert m1["fetch_stale"] is (sha == "sha1")
+        assert not any("ambiguous" in w for w in shipped["build_warnings"])
+    # the committed report is copied next to the build outputs
+    assert json.loads((tree / "dist/fetch_report.json").read_text()) == json.loads(report.read_text())

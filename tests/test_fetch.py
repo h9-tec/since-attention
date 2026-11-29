@@ -231,3 +231,91 @@ def test_reason_field_values(monkeypatch, tmp_path):
         ("ok", None, SHA),
     ]
     assert all(r["note"] for r in rows[:6])
+
+
+# ---- weekly-run robustness: last-known-good rows, report SHA, pruning ----
+
+OLD, NEW = "1" * 40, "2" * 40
+
+
+def prev_row(sha=OLD, i=0):
+    return {"id": f"m{i}", "hf_repo": f"org{i}/name{i}", "access": "ok", "reason": None,
+            "config_sha": sha, "note": None}
+
+
+@pytest.mark.parametrize("handler,reason,status", [
+    (lambda u, k: Resp(503), "retries_exhausted", 503),
+    (lambda u, k: Resp(200, {"sha": None}), "malformed", None),
+])
+def test_transient_failure_keeps_last_ok(monkeypatch, tmp_path, handler, reason, status):
+    (tmp_path / f"org0__name0@{OLD}.json").write_text('{"model_type": "llama"}')
+    script(monkeypatch, handler)
+    (row,) = fetch_all([rel(0)], tmp_path, None, previous=[prev_row()])
+    assert (row["access"], row["config_sha"], row["stale"], row["reason"]) == (
+        "ok", OLD, True, reason)
+    assert row["http_status"] == status
+    assert row["note"]
+    assert (tmp_path / f"org0__name0@{OLD}.json").exists()
+
+
+def test_transient_failure_without_raw_is_not_kept(monkeypatch, tmp_path):
+    script(monkeypatch, lambda u, k: Resp(503))
+    (row,) = fetch_all([rel(0)], tmp_path, None, previous=[prev_row()])
+    assert (row["access"], row["reason"], row["stale"]) == ("missing", "retries_exhausted", False)
+
+
+def test_gated_is_not_masked_by_last_ok(monkeypatch, tmp_path):
+    (tmp_path / f"org0__name0@{OLD}.json").write_text('{"model_type": "llama"}')
+    script(monkeypatch, lambda u, k: Resp(403))
+    (row,) = fetch_all([rel(0)], tmp_path, None, previous=[prev_row()])
+    assert (row["access"], row["reason"], row["http_status"], row["stale"]) == (
+        "refused", "gated", 403, False)
+
+
+def test_http_status_recorded_for_non_ok(monkeypatch, tmp_path):
+    def h(url, kw):
+        if "org0/" in url:
+            return Resp(404)
+        if "org1/" in url:
+            raise requests.exceptions.ConnectionError("down")
+        return ok_handler(SHA)(url, kw)
+    script(monkeypatch, h)
+    rows = fetch_all([rel(0), rel(1), rel(2)], tmp_path, None)
+    assert [r["http_status"] for r in rows] == [404, None, None]
+    assert [r["stale"] for r in rows] == [False, False, False]
+
+
+def test_fetch_prunes_superseded_raw(monkeypatch, tmp_path):
+    (tmp_path / f"org0__name0@{OLD}.json").write_text('{"model_type": "llama"}')
+    (tmp_path / f"org1__name1@{OLD}.json").write_text('{"model_type": "llama"}')
+    script(monkeypatch, ok_handler(NEW))
+    rows = fetch_all([rel(0)], tmp_path, None, previous=[prev_row()])
+    assert rows[0]["config_sha"] == NEW and rows[0]["stale"] is False
+    assert not (tmp_path / f"org0__name0@{OLD}.json").exists()
+    assert (tmp_path / f"org0__name0@{NEW}.json").exists()
+    assert (tmp_path / f"org1__name1@{OLD}.json").exists()  # other repos untouched
+
+
+def test_stale_row_does_not_prune(monkeypatch, tmp_path):
+    (tmp_path / f"org0__name0@{OLD}.json").write_text('{"model_type": "llama"}')
+    script(monkeypatch, lambda u, k: Resp(503))
+    fetch_all([rel(0)], tmp_path, None, previous=[prev_row()])
+    assert (tmp_path / f"org0__name0@{OLD}.json").exists()
+
+
+def test_cli_fetch_reads_and_writes_committed_report(monkeypatch, tmp_path):
+    from evo import cli
+
+    assert cli.REPORT == Path("data/fetch_report.json")
+    models = tmp_path / "models.yaml"
+    models.write_text(yaml.safe_dump([rel(0).model_dump(mode="json")]))
+    raw, report = tmp_path / "raw", tmp_path / "data/fetch_report.json"
+    raw.mkdir()
+    (raw / f"org0__name0@{OLD}.json").write_text('{"model_type": "llama"}')
+    report.parent.mkdir()
+    report.write_text(json.dumps([prev_row()]))
+    script(monkeypatch, lambda u, k: Resp(503))
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    assert cli.cmd_fetch(models, raw, report) == 0
+    (row,) = json.loads(report.read_text())
+    assert (row["access"], row["config_sha"], row["stale"]) == ("ok", OLD, True)

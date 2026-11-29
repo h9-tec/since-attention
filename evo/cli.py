@@ -15,7 +15,8 @@ PAPERS_DIR = Path("data/papers")
 MODELS_FILE = Path("data/models.yaml")
 RAW_DIR = Path("data/raw")
 OVERRIDES = Path("data/model_overrides.yaml")
-REPORT = Path("dist/fetch_report.json")
+REPORT = Path("data/fetch_report.json")  # committed: the next fetch falls back on it
+DIST = Path("dist")
 
 
 def _load(root: Path):
@@ -90,11 +91,21 @@ def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    rows = fetch_all(models, raw_dir, os.environ.get("HF_TOKEN") or None)
+    previous = None
+    if report.exists():
+        try:
+            previous = json.loads(report.read_text())
+        except ValueError as e:
+            print(f"error: {report}: {e}", file=sys.stderr)
+            return 1
+    rows = fetch_all(models, raw_dir, os.environ.get("HF_TOKEN") or None, previous=previous)
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(rows, indent=1) + "\n")
+    tmp = report.with_name(report.name + ".tmp")
+    tmp.write_text(json.dumps(rows, indent=1) + "\n")
+    os.replace(tmp, report)
     counts = {a: sum(r["access"] == a for r in rows) for a in ("ok", "refused", "missing")}
-    print(f"fetched {len(rows)} releases: {counts}")
+    stale = sum(bool(r.get("stale")) for r in rows)
+    print(f"fetched {len(rows)} releases: {counts}, {stale} kept from the last ok fetch (stale)")
     return 0
 
 
@@ -130,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     args = ap.parse_args(argv)
     if args.cmd == "build":
-        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, REPORT.parent, REPORT)
+        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, DIST, REPORT)
     if args.cmd == "import-models":
         return cmd_import_models(args.src, args.dst)
     if args.cmd == "import-papers":
