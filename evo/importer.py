@@ -23,8 +23,31 @@ def normalise_arch(value: object) -> str | None:
     return v if v in ("encoder", "encoder-decoder") else None
 
 
-def import_models(src: Path, dst: Path) -> int:
+OVERRIDE_KEYS = frozenset({"params_b", "checkpoint_note"})
+
+
+def load_overrides(path: Path | None) -> dict[str, dict]:
+    """data/model_overrides.yaml: {release id: {params_b?, checkpoint_note?}}. Repo-side
+    corrections applied on top of the (read-only) inventory."""
+    if path is None or not Path(path).exists():
+        return {}
+    data = yaml.safe_load(Path(path).read_text()) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{Path(path).name}: expected a mapping of release id -> fields")
+    for ident, fields in data.items():
+        bad = set(fields or {}) - OVERRIDE_KEYS if isinstance(fields, dict) else {"<not a mapping>"}
+        if bad:
+            raise ValueError(f"{Path(path).name}: {ident!r}: unsupported key(s) {sorted(bad)}; "
+                             f"allowed {sorted(OVERRIDE_KEYS)}")
+    return data
+
+
+def import_models(src: Path, dst: Path, overrides: Path | None = None) -> int:
     entries = yaml.safe_load(Path(src).read_text()) or []
+    ov = load_overrides(overrides)
+    unused = set(ov) - {e.get("id") for e in entries if isinstance(e, dict)}
+    if unused:
+        raise ValueError(f"overrides name unknown release id(s): {sorted(unused)}")
     out: list[dict] = []
     skipped: list[str] = []
     for e in entries:
@@ -40,6 +63,13 @@ def import_models(src: Path, dst: Path) -> int:
             continue
         row = {k: e.get(k) for k in FIELDS}
         row["arch_family"] = arch
+        # params_b is the size of the checkpoint the config comes from: an explicit
+        # checkpoint_params_b wins over the announced size, and a repo override over both.
+        if e.get("checkpoint_params_b") is not None:
+            row["params_b"] = e["checkpoint_params_b"]
+        if e.get("checkpoint_note"):
+            row["checkpoint_note"] = e["checkpoint_note"]
+        row.update(ov.get(ident) or {})
         row["released"] = str(row["released"])
         try:
             ModelRelease.model_validate(row)

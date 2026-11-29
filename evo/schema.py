@@ -90,7 +90,11 @@ class ModelRelease(BaseModel):
     released: PartialDate
     release_source: str
     arch_family: ArchFamily
+    # Size of the checkpoint at hf_repo (the config the facts come from), not necessarily the
+    # announced flagship size; checkpoint_note says why when the two differ (e.g. OPT: the
+    # 175B weights are request-only, so the facts come from the public 66B checkpoint).
     params_b: float | None
+    checkpoint_note: str | None = None
 
 
 class Claim(BaseModel):

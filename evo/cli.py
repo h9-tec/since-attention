@@ -14,6 +14,7 @@ from evo.papers import check_graph, load_papers
 PAPERS_DIR = Path("data/papers")
 MODELS_FILE = Path("data/models.yaml")
 RAW_DIR = Path("data/raw")
+OVERRIDES = Path("data/model_overrides.yaml")
 REPORT = Path("dist/fetch_report.json")
 
 
@@ -59,7 +60,11 @@ def cmd_check_arxiv(root: Path) -> int:
 def cmd_import_models(src: Path, dst: Path) -> int:
     from evo.importer import import_models
 
-    n = import_models(src, dst)
+    try:
+        n = import_models(src, dst, overrides=OVERRIDES)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     print(f"ok: wrote {n} releases to {dst}")
     return 0
 

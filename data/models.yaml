@@ -94,7 +94,9 @@
   released: 2022-05
   release_source: https://ai.meta.com/blog/democratizing-access-to-large-scale-language-models-with-opt-175b/
   arch_family: decoder
-  params_b: 175
+  params_b: 66
+  checkpoint_note: 66B is the largest public OPT checkpoint; OPT-175B weights are
+    request-only
 - id: bloom
   family: BLOOM
   hf_repo: bigscience/bloom
