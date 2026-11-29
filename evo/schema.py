@@ -97,6 +97,8 @@ class Arch(BaseModel):
     model_config = _Strict
 
     attention: Literal["MHA", "MQA", "GQA", "MLA", "unknown"]
+    # KV heads of the full-attention layers. None under MLA: the cache holds one shared
+    # latent per token and num_key_value_heads only sizes the decompressed heads.
     kv_heads: int | None
     # "nope": no positional encoding in the attention layers at all (e.g. Jamba, Granite-4.0-H);
     # "nope-mixed": RoPE in some attention layers, none in others (e.g. SmolLM3, Command A).

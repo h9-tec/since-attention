@@ -266,3 +266,31 @@ def test_t5_gated_gelu_spelling_is_gated():
     cfg = dict(load("google-t5__t5-11b"), feed_forward_proj="gated-gelu")
     a, _ = normalize(cfg)
     assert a.ffn_gated is True and a.activation == "gelu_tanh"
+
+
+def test_gpt_oss_and_minimax_m3_same_activation():
+    """gpt-oss computes (up + 1) * gate * sigmoid(1.702 * gate) with clamps
+    (modeling_gpt_oss.py); MiniMax-M3 declares the same thing as "swigluoai"."""
+    assert arch("openai__gpt-oss-120b").activation == "swigluoai"
+    assert arch("MiniMaxAI__MiniMax-M3").activation == "swigluoai"
+    assert arch("openai__gpt-oss-120b").ffn_gated is True
+
+
+def test_longcat_counts_same_pool():
+    a, warnings = normalize(load("meituan-longcat__LongCat-Flash-Chat"))
+    assert (a.moe_experts, a.moe_active) == (512 + 256, 12)
+    assert "top-k includes 256 zero-compute experts" in warnings
+
+
+def test_mla_kv_heads_none():
+    a = arch("deepseek-ai__DeepSeek-V3-Base")
+    assert a.attention == "MLA"
+    assert a.kv_heads is None
+    assert "kv_heads" not in unknown_fields(a)
+
+
+def test_hy_v3_qk_norm_absent_is_unknown():
+    cfg = load("tencent__Hy3")
+    assert normalize(cfg)[0].qk_norm is True
+    del cfg["qk_norm"]
+    assert normalize(cfg)[0].qk_norm == "unknown"

@@ -38,6 +38,10 @@ _ACT = {
     # (transformers/activations.py).
     "gelu_new": "gelu_tanh", "gelu_pytorch_tanh": "gelu_tanh", "gelu_fast": "gelu_tanh",
     "relu": "relu", "relu2": "relu2",
+    # OpenAI's clamped SwiGLU variant: (up + 1) * gate * sigmoid(1.702 * gate), gate/up
+    # clamped at swiglu_limit (modeling_gpt_oss.py GptOssExperts; MiniMax-M3 declares it as
+    # hidden_act "swigluoai", configuration_minimax_m3_vl.py).
+    "swigluoai": "swigluoai",
 }
 
 _ARCH_FIELDS = tuple(Arch.model_fields)
@@ -181,6 +185,9 @@ def _decoder(c: dict, **over: Any) -> dict:
         **_moe(c),
     }
     if c.get("kv_lora_rank") is not None:
+        # MLA caches one shared latent per token; num_key_value_heads only sizes the
+        # decompressed heads, so it is not a KV-cache head count.
+        out["kv_heads"] = None
         out["_kv_lora_rank"] = _int(c["kv_lora_rank"])
         out["_qk_rope_head_dim"] = _int(c.get("qk_rope_head_dim"))
         nope, rope = _int(c.get("qk_nope_head_dim")), _int(c.get("qk_rope_head_dim"))
@@ -573,8 +580,10 @@ def _mimo_v2(c: dict) -> dict:
 
 def _gpt_oss(c: dict) -> dict:
     # gpt-oss: alternating sliding/full GQA with attention sinks, pre-norm RMSNorm,
-    # no QK-norm (modeling_gpt_oss.py).
+    # no QK-norm (modeling_gpt_oss.py). Its config says hidden_act "silu", but
+    # GptOssExperts computes the clamped "swigluoai" variant (alpha = swiglu_alpha 1.702).
     out = _llama_like(tied_default=False)(c)
+    out["activation"] = "swigluoai"
     out["layer_mix"] = _mix_from_layer_types(c)
     return out
 
@@ -685,6 +694,11 @@ def _longcat(c: dict) -> dict:
         out["activation"] = "silu"
     if out["layers"]:
         out["_kv_layers"] = 2 * out["layers"]
+    # moe_topk picks from routed + zero (identity) experts, so both counts use that pool.
+    zero = _int(c.get("zero_expert_num")) or 0
+    if out["moe_experts"] and zero:
+        out["moe_experts"] += zero
+        out["_warnings"] = [f"top-k includes {zero} zero-compute experts"]
     return out
 
 
@@ -736,7 +750,8 @@ def _ernie45(c: dict) -> dict:
 
 def _hy_v3(c: dict) -> dict:
     # Hunyuan v3: Llama block with QK-norm (modeling_hy_v3.py, config qk_norm).
-    return _llama_like(qk_norm=bool(c.get("qk_norm", True)), tied_default=False)(c)
+    qk = c.get("qk_norm")
+    return _llama_like(qk_norm=qk if isinstance(qk, bool) else "unknown", tied_default=False)(c)
 
 
 def _mistral_large4(c: dict) -> dict:
@@ -876,7 +891,8 @@ def normalize(cfg: dict) -> tuple[Arch, list[str]]:
 def unknown_fields(arch: Arch) -> list[str]:
     """Fields that are "unknown", or None where every config should give a value."""
     out = [k for k in _ARCH_FIELDS if getattr(arch, k) == "unknown"]
-    out += [k for k in _ALWAYS if getattr(arch, k) is None]
+    out += [k for k in _ALWAYS if getattr(arch, k) is None
+            and not (k == "kv_heads" and arch.attention == "MLA")]
     if arch.positional in ("rope", "nope-mixed") and arch.rope_theta is None:
         out.append("rope_theta")
     return out
