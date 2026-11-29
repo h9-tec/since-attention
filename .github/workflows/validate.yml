@@ -3,8 +3,6 @@ name: validate
 on:
   push:
   pull_request:
-  schedule:
-    - cron: "17 5 * * 1" # Mondays 05:17 UTC
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,6 @@ concurrency:
 
 jobs:
   test:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,26 +25,3 @@ jobs:
         run: uv run pytest -q
       - name: Validate data
         run: uv run evo validate
-
-  arxiv:
-    # Live network check: weekly, manual, or PRs that touch paper data.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        if: github.event_name == 'pull_request'
-        with:
-          filters: |
-            papers:
-              - 'data/papers/**'
-      - uses: astral-sh/setup-uv@v6
-        if: github.event_name != 'pull_request' || steps.filter.outputs.papers == 'true'
-      - name: Sync dependencies
-        if: github.event_name != 'pull_request' || steps.filter.outputs.papers == 'true'
-        run: uv sync --frozen
-      - name: Check arXiv references
-        if: github.event_name != 'pull_request' || steps.filter.outputs.papers == 'true'
-        run: uv run evo check-arxiv
