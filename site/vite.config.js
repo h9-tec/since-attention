@@ -6,6 +6,7 @@ import { stateFor } from './src/hero/state.js';
 import { stripHtml } from './src/charts/sparkline.js';
 import { GEOM } from './src/map/layout.js';
 import { trendsSections } from './src/charts/deltas.js';
+import { renderClosedModels } from './src/pages/closed.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -91,6 +92,7 @@ function pagesPlugin() {
         .replace('<!--parts-->', partsToc(lanes))
         .replace('<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>')
         .replaceAll('{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10))
+        .replace('<!--closed-models-->', () => renderClosedModels(readData('reported'), esc))
         .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
