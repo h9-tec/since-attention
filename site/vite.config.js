@@ -9,6 +9,7 @@ import { trendsSections } from './src/charts/deltas.js';
 import { renderClosedModels } from './src/pages/closed.js';
 import { indexHtml } from './src/model/sheet.js';
 import { sections, inline } from './src/lib/method-md.js';
+import { fill } from './src/lib/fill.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -95,23 +96,24 @@ function pagesPlugin() {
       const t = trends ? trendsSections(trends, lanes) : {};
       const models = page === 'model' ? indexHtml(readData('shipped'), readData('reported')) : '';
       const mapLanes = lanes && papers ? lanes.lanes.filter((l) => papers.some((p) => p.lane === l.id)).length : 12;
-      return html
-        .replace('<!--head-->', HEAD)
-        .replace('<!--nav-->', nav(page))
-        .replace('<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`)
-        .replace(/<!--trends:(\w+)-->/g, (_, k) => t[k] ?? '')
-        .replace('<!--parts-->', partsToc(lanes))
-        .replace('<!--models-->', models)
-        .replace('<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>')
-        .replaceAll('{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10))
-        .replace('<!--closed-models-->', () => renderClosedModels(readData('reported'), esc))
-        .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
-        .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
-        .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
-        .replaceAll('{{lanes}}', papers ? String(mapLanes) : lanes ? String(lanes.lanes.length) : '')
-        .replace('<!--method-->', () => methodHtml('method'))
-        .replace('<!--limitations-->', () => methodHtml('limits'))
-        .replace('<!--citation-->', () => esc(readFileSync(resolve(root, '../CITATION.cff'), 'utf8')));
+      return fill(html, [
+        ['<!--head-->', HEAD],
+        ['<!--nav-->', nav(page)],
+        ['<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`],
+        [/<!--trends:(\w+)-->/g, (_, k) => t[k] ?? ''],
+        ['<!--parts-->', partsToc(lanes)],
+        ['<!--models-->', models],
+        ['<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>'],
+        ['{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10)],
+        ['<!--closed-models-->', () => renderClosedModels(readData('reported'), esc)],
+        ['<!--hero:model-->', h.model], ['<!--hero:cite-->', h.cite],
+        ['<!--hero:changes-->', h.changes], ['<!--hero:spec-->', h.spec], ['<!--hero:caption-->', h.caption],
+        ['{{papers}}', meta ? String(meta.counts.papers) : 'all'],
+        ['{{lanes}}', papers ? String(mapLanes) : lanes ? String(lanes.lanes.length) : ''],
+        ['<!--method-->', () => methodHtml('method')],
+        ['<!--limitations-->', () => methodHtml('limits')],
+        ['<!--citation-->', () => esc(readFileSync(resolve(root, '../CITATION.cff'), 'utf8'))],
+      ]);
     },
   };
 }
