@@ -1,4 +1,4 @@
-"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo fetch`, `evo build`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo import-reported`, `evo fetch`, `evo build`."""
 from __future__ import annotations
 
 import argparse
@@ -89,6 +89,15 @@ def cmd_import_papers(src: Path, dst: Path) -> int:
     return 0
 
 
+def cmd_import_reported(src: Path, dst: Path) -> int:
+    from evo.reported import import_reported, write_reported
+
+    claims = import_reported(src)
+    n = write_reported(claims, dst)
+    print(f"ok: wrote {n} claims for {len(claims)} closed models to {dst}")
+    return 0
+
+
 def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
     from evo.fetch import fetch_all, load_models
 
@@ -143,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     ip = sub.add_parser("import-papers", help="generate data/papers/<lane>.yaml from the inventory")
     ip.add_argument("src", type=Path)
     ip.add_argument("dst", type=Path)
+    ir = sub.add_parser("import-reported", help="generate data/reported/<model>.yaml (closed models)")
+    ir.add_argument("src", type=Path)
+    ir.add_argument("dst", type=Path)
     sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     args = ap.parse_args(argv)
@@ -152,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_import_models(args.src, args.dst)
     if args.cmd == "import-papers":
         return cmd_import_papers(args.src, args.dst)
+    if args.cmd == "import-reported":
+        return cmd_import_reported(args.src, args.dst)
     if args.cmd == "fetch":
         return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
     fn = cmd_validate if args.cmd == "validate" else cmd_check_arxiv
