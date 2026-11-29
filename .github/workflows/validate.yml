@@ -1,0 +1,29 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Sync dependencies
+        run: uv sync --frozen
+      - name: Tests (offline)
+        run: uv run pytest -q
+      - name: Validate data
+        run: uv run evo validate
+      - name: Build dist (offline)
+        run: uv run evo build

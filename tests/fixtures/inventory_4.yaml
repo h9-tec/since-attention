@@ -1,0 +1,87 @@
+- id: bert
+  family: BERT
+  org: Google
+  released: 2018-10
+  release_source: https://arxiv.org/abs/1810.04805
+  report: '1810.04805'
+  open: true
+  hf_repo: google-bert/bert-large-uncased
+  hf_status: ok
+  arch_family: encoder
+  params_b: 0.34
+  facts:
+    attention: MHA bidirectional
+    norm: layernorm
+    norm_position: post
+    positional: learned-absolute
+    activation: gelu
+    moe_experts: null
+    moe_active: null
+    context: 512
+    vocab: 30522
+  verified: true
+- id: megatron-lm
+  family: Megatron-LM
+  org: NVIDIA
+  released: 2019-09
+  release_source: https://arxiv.org/abs/1909.08053
+  report: '1909.08053'
+  open: false
+  hf_repo: null
+  arch_family: decoder
+  params_b: 8.3
+  facts:
+    attention: MHA
+    norm: layernorm
+    norm_position: pre
+    positional: learned-absolute
+    activation: gelu
+    moe_experts: null
+    moe_active: null
+    context: 1024
+    vocab: 51200
+  verified: true
+- id: kimi-k2-5
+  family: Kimi K2.5
+  org: Moonshot AI
+  released: 2026-01
+  release_source: https://huggingface.co/moonshotai/Kimi-K2.5
+  report: '2602.02276'
+  open: true
+  hf_repo: moonshotai/Kimi-K2.5
+  hf_status: ok
+  arch_family: decoder (native multimodal)
+  params_b: 1040
+  facts:
+    attention: MLA (64 heads)
+    norm: rmsnorm
+    norm_position: pre
+    positional: rope (decoupled) + yarn
+    activation: swiglu
+    moe_experts: 384 routed + 1 shared
+    moe_active: 8 routed + 1 shared (32B active)
+    context: 262144
+    vocab: 163840
+    modality: native vision (MoonViT)
+  verified: true
+- id: llama-1
+  family: LLaMA
+  org: Meta
+  released: 2023-02
+  release_source: https://ai.meta.com/blog/large-language-model-llama-meta-ai/
+  report: '2302.13971'
+  open: true
+  hf_repo: null
+  arch_family: decoder
+  params_b: 65
+  facts:
+    attention: MHA
+    norm: rmsnorm
+    norm_position: pre
+    positional: rope
+    activation: swiglu
+    moe_experts: null
+    moe_active: null
+    context: 2048
+    vocab: 32000
+  verified: true

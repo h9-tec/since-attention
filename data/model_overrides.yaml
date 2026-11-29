@@ -1,0 +1,6 @@
+# Repo-side corrections applied by `evo import-models` on top of the research inventory
+# (which this repo never edits). Allowed keys: params_b (size of the checkpoint at hf_repo,
+# the config the facts come from) and checkpoint_note (why it differs from the flagship).
+opt:
+  params_b: 66
+  checkpoint_note: "66B is the largest public OPT checkpoint; OPT-175B weights are request-only"

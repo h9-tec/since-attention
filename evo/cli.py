@@ -1,0 +1,162 @@
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo fetch`, `evo build`."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from evo.papers import check_graph, load_papers
+
+PAPERS_DIR = Path("data/papers")
+MODELS_FILE = Path("data/models.yaml")
+RAW_DIR = Path("data/raw")
+OVERRIDES = Path("data/model_overrides.yaml")
+REPORT = Path("data/fetch_report.json")  # committed: the next fetch falls back on it
+DIST = Path("dist")
+
+
+def _load(root: Path):
+    root = Path(root)
+    if not root.is_dir():
+        return [], [f"papers directory {root} does not exist"]
+    try:
+        papers = load_papers(root)
+    except (ValidationError, ValueError) as e:
+        return [], [str(e)]
+    if not papers:
+        return [], [f"no papers found in {root}"]
+    return papers, []
+
+
+def cmd_validate(root: Path) -> int:
+    papers, errors = _load(root)
+    errors += check_graph(papers)
+    for e in errors:
+        print(f"error: {e}", file=sys.stderr)
+    if not errors:
+        print(f"ok: {len(papers)} papers")
+    return 1 if errors else 0
+
+
+def cmd_check_arxiv(root: Path) -> int:
+    from evo.arxiv import check_arxiv, polite_fetch
+
+    papers, errors = _load(root)
+    if errors:
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    import requests
+
+    try:
+        errors = check_arxiv(papers, polite_fetch(3.0))
+    except requests.RequestException as e:
+        print(f"error: arXiv API unreachable after retries: {e}", file=sys.stderr)
+        return 1
+    for e in errors:
+        print(f"mismatch: {e}", file=sys.stderr)
+    if not errors:
+        print("ok: arXiv metadata matches")
+    return 1 if errors else 0
+
+
+def cmd_import_models(src: Path, dst: Path) -> int:
+    from evo.importer import import_models
+
+    try:
+        n = import_models(src, dst, overrides=OVERRIDES)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"ok: wrote {n} releases to {dst}")
+    return 0
+
+
+def cmd_import_papers(src: Path, dst: Path) -> int:
+    from evo.importer import import_papers_report, write_lanes
+
+    papers, collisions = import_papers_report(src)
+    if collisions:
+        print(f"error: {len(collisions)} id collision(s) with different sources; "
+              f"nothing written to {dst}", file=sys.stderr)
+        return 1
+    counts = write_lanes(papers, dst)
+    print(f"ok: wrote {len(papers)} papers to {dst}: {counts}")
+    return 0
+
+
+def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
+    from evo.fetch import fetch_all, load_models
+
+    try:
+        models = load_models(models_file)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    previous = None
+    if report.exists():
+        try:
+            previous = json.loads(report.read_text())
+        except ValueError as e:
+            print(f"error: {report}: {e}", file=sys.stderr)
+            return 1
+    rows = fetch_all(models, raw_dir, os.environ.get("HF_TOKEN") or None, previous=previous)
+    report.parent.mkdir(parents=True, exist_ok=True)
+    tmp = report.with_name(report.name + ".tmp")
+    tmp.write_text(json.dumps(rows, indent=1) + "\n")
+    os.replace(tmp, report)
+    counts = {a: sum(r["access"] == a for r in rows) for a in ("ok", "refused", "missing")}
+    stale = sum(bool(r.get("stale")) for r in rows)
+    print(f"fetched {len(rows)} releases: {counts}, {stale} kept from the last ok fetch (stale)")
+    return 0
+
+
+def cmd_build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path, report: Path) -> int:
+    from evo.build import build
+
+    try:
+        s = build(models_file, raw_dir, papers_dir, dist, report)
+    except (ValidationError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    for w in s["warnings"]:
+        print(f"warning: {w}", file=sys.stderr)
+    print(f"built {dist}/: {s['records']} releases {s['access']} (access from {s['access_source']}), "
+          f"{s['papers']} papers, variant join {s['variant_matched']} matched / "
+          f"{s['variant_mismatched']} mismatched")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="evo")
+    ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("validate", help="schema + graph checks (offline)")
+    sub.add_parser("check-arxiv", help="verify against the arXiv API (network)")
+    imp = sub.add_parser("import-models", help="generate models.yaml from the inventory")
+    imp.add_argument("src", type=Path)
+    imp.add_argument("dst", type=Path)
+    ip = sub.add_parser("import-papers", help="generate data/papers/<lane>.yaml from the inventory")
+    ip.add_argument("src", type=Path)
+    ip.add_argument("dst", type=Path)
+    sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
+    sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
+    args = ap.parse_args(argv)
+    if args.cmd == "build":
+        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, DIST, REPORT)
+    if args.cmd == "import-models":
+        return cmd_import_models(args.src, args.dst)
+    if args.cmd == "import-papers":
+        return cmd_import_papers(args.src, args.dst)
+    if args.cmd == "fetch":
+        return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
+    fn = cmd_validate if args.cmd == "validate" else cmd_check_arxiv
+    return fn(args.papers)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
