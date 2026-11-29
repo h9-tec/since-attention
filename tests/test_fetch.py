@@ -129,3 +129,35 @@ def test_load_models_error_names_id(tmp_path):
     p.write_text(yaml.safe_dump([{"id": "bad", "family": "A"}]))
     with pytest.raises(ValueError, match="bad"):
         load_models(p)
+
+
+def test_chunked_encoding_error_retries_then_ok(monkeypatch):
+    seq = [requests.exceptions.ChunkedEncodingError("x"), Resp(200, {"sha": "abc"}), Resp(200, {"a": 1})]
+
+    def h(u, k):
+        r = seq.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    script(monkeypatch, h)
+    assert fetch_config("o/n", requests.Session(), None)[2] == "ok"
+
+
+def test_persistent_request_exception_does_not_abort(monkeypatch, tmp_path):
+    def h(url, kw):
+        if "org0/" in url:
+            raise requests.exceptions.ChunkedEncodingError("boom")
+        return ok_handler("abc")(url, kw)
+    script(monkeypatch, h)
+    rows = fetch_all([rel(0), rel(1)], tmp_path, None)
+    assert [r["access"] for r in rows] == ["missing", "ok"]
+
+
+def test_corrupt_cache_file_redownloads(monkeypatch, tmp_path):
+    (tmp_path / "org0__name0@abc.json").write_text("{not json")
+    calls = script(monkeypatch, ok_handler("abc"))
+    rows = fetch_all([rel(0)], tmp_path, None)
+    assert rows[0]["access"] == "ok"
+    assert any("/resolve/" in c[0] for c in calls)
+    assert json.loads((tmp_path / "org0__name0@abc.json").read_text()) == {"model_type": "x"}
+    assert not list(tmp_path.glob("*.tmp"))
