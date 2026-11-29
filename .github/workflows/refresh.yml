@@ -1,0 +1,69 @@
+name: weekly refresh
+
+on:
+  schedule:
+    - cron: '43 5 * * 1' # Mondays 05:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Sync dependencies
+        run: uv sync --frozen
+      - name: Fetch config snapshots
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: uv run --frozen evo fetch
+      - name: Build refreshed data
+        run: uv run --frozen evo build
+      - name: Open a pull request for changed snapshots
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add --all -- data/raw data/fetch_report.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          # Reuse the same branch when a prior run produced the same data patch.
+          branch="refresh/configs-$(git diff --cached --binary | git hash-object --stdin)"
+          if ! git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'data: refresh Hugging Face configs'
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          open_pr=$(gh pr list --base main --head "$branch" --state open --limit 1 --json number --jq '.[].number')
+          if [ -z "$open_pr" ]; then
+            gh pr create --base main --head "$branch" --title 'Refresh Hugging Face configs' \
+              --body 'Weekly refresh of pinned config snapshots and their fetch report. The offline data build passed.'
+          fi
+      - name: Find new release candidates
+        run: |
+          # Read the last report on main even if the previous step committed a new report.
+          since=$(git log -1 --format=%cs origin/main -- data/fetch_report.json)
+          uv run --frozen evo candidates --since "$since" dist/candidates.md
+      - name: Open an issue for release candidates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s dist/candidates.md ]; then
+            gh issue create --title "New Hugging Face release candidates ($(date -u +%F))" \
+              --body-file dist/candidates.md
+          fi
