@@ -23,6 +23,7 @@ from evo.arxiv import ArxivMeta, bibkey, bibtex, load_cache
 from evo.fetch import load_models, raw_path
 from evo.normalize import normalize, unknown_fields
 from evo.papers import load_papers
+from evo.trends import trends
 from evo.schema import Arch, ArchFamily, ModelRelease, Paper, ShippedRecord
 
 FAMILIES: tuple[str, ...] = get_args(ArchFamily)
@@ -186,6 +187,8 @@ def build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path,
     prow = [p.model_dump(mode="json") | {"bibkey": keys[p.id], "bibtex": entries[keys[p.id]]}
             for p in papers]
     (dist / "papers.json").write_text(json.dumps(prow, indent=1, ensure_ascii=False) + "\n")
+    (dist / "trends.json").write_text(
+        json.dumps(trends(records, papers), indent=1, ensure_ascii=False) + "\n")
     join = variant_join(papers, records)
     (dist / "variant_join.json").write_text(json.dumps(join, indent=1) + "\n")
 
