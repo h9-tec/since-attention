@@ -549,3 +549,24 @@ def test_arch_family_matches_config(rid, prefix):
         expected = "decoder"
     assert rows[rid]["arch_family"] == expected
     assert rows[rid]["hf_repo"].replace("/", "__") == prefix
+
+
+def test_command_r_cohere():
+    # Command R (model_type "cohere"): MHA (64 heads == 64 kv heads), rope_theta 8e6,
+    # bias-free LayerNorm, parallel attn+MLP from one input norm
+    # (transformers modeling_cohere.py CohereDecoderLayer: residual + attn(norm(x)) + mlp(norm(x));
+    # like GPT-J, the normalizer has no parallel field so this is documented, not stored),
+    # SwiGLU MLP (CohereMLP gate/up/down), tied embeddings; logit_scale is ignored.
+    a = arch("CohereForAI__c4ai-command-r-v01")
+    assert a.attention == "MHA"
+    assert a.kv_heads == 64
+    assert a.positional == "rope"
+    assert a.rope_theta == 8000000.0
+    assert a.norm == "layernorm"
+    assert a.norm_position == "pre"
+    assert a.qk_norm is False  # config has no use_qk_norm; CohereConfig default False
+    assert a.ffn_gated is True
+    assert a.activation == "silu"
+    assert a.tied_embeddings is True
+    assert (a.layers, a.hidden, a.heads) == (40, 8192, 64)
+    assert a.layer_mix is None

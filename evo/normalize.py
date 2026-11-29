@@ -570,6 +570,13 @@ def _gemma4(c: dict) -> dict:
     return out
 
 
+def _cohere(c: dict) -> dict:
+    # Command R (cohere): parallel attn+MLP from one input LayerNorm without bias
+    # (modeling_cohere.py CohereDecoderLayer), SwiGLU MLP (CohereMLP), RoPE on every layer,
+    # optional per-head QK LayerNorm via use_qk_norm (CohereAttention); logit_scale ignored.
+    return _llama_like(norm="layernorm", tied_default=True)(c)
+
+
 def _cohere2(c: dict) -> dict:
     # Command A (cohere2 / cohere2_moe): parallel attn+MLP from one input norm; LayerNorm
     # when rms_norm_eps is null; RoPE only on sliding layers, global layers have none
@@ -936,7 +943,7 @@ ADAPTERS: dict[str, Adapter] = {
     "gemma": _gemma, "gemma2": _gemma2, "gemma3_text": _gemma3, "gemma3": _gemma3,
     "gemma3n_text": _gemma3n, "gemma3n": _gemma3n, "gemma4_text": _gemma4, "gemma4": _gemma4,
     # Cohere
-    "cohere2_moe": _cohere2, "cohere2": _cohere2, "cohere2_vision": _cohere2,
+    "cohere": _cohere, "cohere2_moe": _cohere2, "cohere2": _cohere2, "cohere2_vision": _cohere2,
     # DeepSeek / MLA family
     "deepseek": _deepseek_v1, "deepseek_v2": _deepseek_mla, "deepseek_v3": _deepseek_mla,
     "deepseek_v32": _deepseek_mla, "deepseek_v4": _deepseek_v4, "kimi_k2": _deepseek_mla,

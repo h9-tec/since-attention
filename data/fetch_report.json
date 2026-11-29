@@ -5,7 +5,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "1e0d4f3028acbffb47fe933cea64619c5ec1a002",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "bert",
@@ -13,7 +15,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "6da4b6a26a1877e173fca3225479512db81a5e5b",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gpt-2",
@@ -21,7 +25,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "15ea56dee5df4983c59b2538573817e1667135e2",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "roberta",
@@ -29,7 +35,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "722cf37b1afa9454edce342e7895e588b6ff1d59",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "t5",
@@ -37,7 +45,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "90f37703b3334dfe9d2b009bfcbfbf1ac9d28ea3",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "bart",
@@ -45,7 +55,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "cb48c1365bd826bd521f650dc2e0940aee54720c",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mt5",
@@ -53,7 +65,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "e07c395916dfbc315d4e5e48b4a54a1e8821b5c0",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "switch-transformer",
@@ -61,7 +75,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "14b5b82ddcfdc5ba384a8dcf2e17c1af0df90667",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gpt-j",
@@ -69,7 +85,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "47e169305d2e8376be1d31e765533382721b2cc1",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deberta-v3",
@@ -77,7 +95,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "64a8c8eab3e352a784c658aef62be1662607476f",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gpt-neox-20b",
@@ -85,7 +105,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c292233c833e336628618a88a648727eb3dff0a7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "opt",
@@ -93,7 +115,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "7259969061237fe940036d22bea0fd349e4485e9",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "bloom",
@@ -101,7 +125,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "7f10a99ce7c08f03c7719a586cb2cbda1433ac05",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "pythia",
@@ -109,7 +135,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "bb1e3e710cdf6b524461d543cfb5ba773f0a81b6",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "falcon-40b",
@@ -117,7 +145,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "05ab2ee8d6b593bdbab17d728de5c028a7a94d83",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mpt-7b",
@@ -125,7 +155,9 @@
   "access": "missing",
   "reason": "not_found",
   "config_sha": null,
-  "note": "repo not found (404); no mirror used"
+  "note": "repo not found (404); no mirror used",
+  "http_status": 404,
+  "stale": false
  },
  {
   "id": "phi-1",
@@ -133,7 +165,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "d4c0adcb065e84e00ca814e35cba3012ea9841ab",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "llama-2",
@@ -141,7 +175,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "3aba440b59558f995867ba6e1f58f21d0336b5bb",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-1",
@@ -149,7 +185,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "b8e18ac61df64d35308695769ff46b976b6a00f4",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mistral-7b",
@@ -157,7 +195,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "yi",
@@ -165,7 +205,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "e1fa7c83283f2e1d5a12cb4adea37c3f829e28f8",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseek-llm",
@@ -173,7 +215,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c3f813a1121c95488a20132d3a4da89f4a46452f",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mixtral-8x7b",
@@ -181,7 +225,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "fc7ac94680e38d7348cfa806e51218e6273104b0",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "phi-2",
@@ -189,7 +235,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "810d367871c1d460086d9f82db8696f2e0a0fcd0",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseekmoe",
@@ -197,7 +245,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gemma-1",
@@ -205,7 +255,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "ff6768d9368919a1f025a54f9f5aa0ee591730bb",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "olmo-1",
@@ -213,7 +265,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "0f605aa2bf7f9585bcedfa9b419326f15b453ddd",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-1-5",
@@ -221,7 +275,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "93bac0d1ae83d50c43b1793e2d74a00dc43a4c36",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "grok-1",
@@ -229,15 +285,19 @@
   "access": "missing",
   "reason": "no_config",
   "config_sha": "5de83eb225f49624b424f1c8aa74f96983b5885c",
-  "note": "repo exists but config.json not found at the pinned sha (404)"
+  "note": "repo exists but config.json not found at the pinned sha (404)",
+  "http_status": 404,
+  "stale": false
  },
  {
   "id": "command-r",
   "hf_repo": "CohereForAI/c4ai-command-r-v01",
-  "access": "refused",
-  "reason": "gated",
+  "access": "ok",
+  "reason": null,
   "config_sha": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
-  "note": "401/403: gated or private; no mirror used"
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "dbrx",
@@ -245,7 +305,9 @@
   "access": "missing",
   "reason": "not_found",
   "config_sha": null,
-  "note": "repo not found (404); no mirror used"
+  "note": "repo not found (404); no mirror used",
+  "http_status": 404,
+  "stale": false
  },
  {
   "id": "jamba",
@@ -253,7 +315,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "9efd11575ba791d9e3d25d4c8b670e78506b2df7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "llama-3",
@@ -261,7 +325,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c82494877ce7f6d7d317c56ec081328e382c72fe",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mixtral-8x22b",
@@ -269,7 +335,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "e1cd34ff1747406fb2277635ed25242803009bc2",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "phi-3",
@@ -277,7 +345,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "f39ac1d28e925b323eae81227eaba4464caced4e",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseek-v2",
@@ -285,7 +355,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "4461458f186c35188585855f28f77af5661ad489",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-2",
@@ -293,7 +365,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "5f149cae83c11c408a953dec64b12e7e662e8cb9",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "nemotron-4-340b",
@@ -301,7 +375,9 @@
   "access": "missing",
   "reason": "no_config",
   "config_sha": "5d954800b3e45c8234a9c40f4a1479240149eda8",
-  "note": "repo exists but config.json not found at the pinned sha (404)"
+  "note": "repo exists but config.json not found at the pinned sha (404)",
+  "http_status": 404,
+  "stale": false
  },
  {
   "id": "glm-4",
@@ -309,7 +385,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gemma-2",
@@ -317,7 +395,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "938270f5272feb02779b55c2bb2fffdd0f53ff0c",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "llama-3-1",
@@ -325,15 +405,19 @@
   "access": "refused",
   "reason": "gated",
   "config_sha": "b906e4dc842aa489c962f9db26554dcfdde901fe",
-  "note": "401/403: gated or private; no mirror used"
+  "note": "401/403: gated or private; no mirror used",
+  "http_status": 403,
+  "stale": false
  },
  {
   "id": "mistral-large-2",
   "hf_repo": "mistralai/Mistral-Large-Instruct-2407",
-  "access": "refused",
-  "reason": "gated",
+  "access": "ok",
+  "reason": null,
   "config_sha": "a286006d554cb37a61d13c7ae61bc90cc1d372fc",
-  "note": "401/403: gated or private; no mirror used"
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "jamba-1-5",
@@ -341,7 +425,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "57d0bbccd09d9f56fb8ad2c3f2353ef61717f906",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-2-5",
@@ -349,7 +435,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "efba10c8e54e91e0d9570ab5f7b51a958474d4cb",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "granite-3",
@@ -357,7 +445,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "4fad7f8ad56393dcef4e34e37a35962bd091f320",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "hunyuan-large",
@@ -365,7 +455,9 @@
   "access": "missing",
   "reason": "malformed",
   "config_sha": "023bb217c7f4fdfabd7308a344994b0e9ac7359c",
-  "note": "response was not the expected JSON shape (object / 40-hex sha)"
+  "note": "response was not the expected JSON shape (object / 40-hex sha)",
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "olmo-2",
@@ -373,7 +465,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "3fefddc1bf18a30e1d9b91000271630718f2aa8b",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseek-v3",
@@ -381,7 +475,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "afb92e1fa402c2be2a9eb085312bb02e0384d6c7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "phi-4",
@@ -389,7 +485,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "modernbert",
@@ -397,7 +495,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "minimax-01",
@@ -405,7 +505,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "a7351bf2bee0e1253919d349f1ad304e6dac13e9",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gemma-3",
@@ -413,15 +515,19 @@
   "access": "ok",
   "reason": null,
   "config_sha": "9fe3c4ebc93fbadb14913801536d022054ef11cc",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "command-a",
   "hf_repo": "CohereLabs/c4ai-command-a-03-2025",
-  "access": "refused",
-  "reason": "gated",
+  "access": "ok",
+  "reason": null,
   "config_sha": "066daaa11d57404b07cc650d1068936d31431979",
-  "note": "401/403: gated or private; no mirror used"
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "llama-4",
@@ -429,7 +535,9 @@
   "access": "refused",
   "reason": "gated",
   "config_sha": "10751cb97a4d7c90f7ed89196b98eb8220cfa1c2",
-  "note": "401/403: gated or private; no mirror used"
+  "note": "401/403: gated or private; no mirror used",
+  "http_status": 403,
+  "stale": false
  },
  {
   "id": "qwen-3",
@@ -437,7 +545,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "8efa61729e24bd65b1d152b5ab5409052aa80e65",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "falcon-h1",
@@ -445,7 +555,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "db4eb5f380b8a94f2842ba5cc1b49095a244509d",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "minimax-m1",
@@ -453,7 +565,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "8d1494b1a260e22040d5b9b2eb332eb44500b34d",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "ernie-4-5",
@@ -461,7 +575,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "d6691a8e7663ee8cbe8b2c7aa79592c78c5d13b5",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gemma-3n",
@@ -469,7 +585,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "af70430f84ea4d7ac191aaa2bd8e14d2a5e8f6ee",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "smollm3",
@@ -477,7 +595,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "d78a42f79198603e614095753484a04c10c2b940",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "kimi-k2",
@@ -485,7 +605,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "ce72df012259dcc55d945e890f815fe7ef69159c",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "glm-4-5",
@@ -493,7 +615,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "922a0cee7f137cf3b64c186f0bee77882e4a4e80",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gpt-oss",
@@ -501,7 +625,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "grok-2",
@@ -509,7 +635,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "daf4395a80ad177386cfe39641b64fc12b1d70ed",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "longcat-flash",
@@ -517,7 +645,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "f0b8e8d7380330f450ca1fde4ec56823a514584c",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen3-vl",
@@ -525,7 +655,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "710c13861be6c466e66de3f484069440b8f31389",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseek-v3-2",
@@ -533,7 +665,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen3-next",
@@ -541,7 +675,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "9c7f2fbe84465e40164a94cc16cd30b6999b0cc7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "granite-4",
@@ -549,7 +685,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "b8c0982bab7fde4eb48110f5a069527c008fab39",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "minimax-m2",
@@ -557,7 +695,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "2a6104622dd83ee7e424e7d218736021a56745bd",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "kimi-linear",
@@ -565,7 +705,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "e1df551a447157d4658b573f9a695d57658590e9",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "olmo-3",
@@ -573,7 +715,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c2b61dae89a1ad10e4ad5653d0e46b590902607b",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mistral-large-3",
@@ -581,7 +725,9 @@
   "access": "missing",
   "reason": "no_config",
   "config_sha": "51330c9da67945183568346369a07be224e5e1b0",
-  "note": "repo exists but config.json not found at the pinned sha (404)"
+  "note": "repo exists but config.json not found at the pinned sha (404)",
+  "http_status": 404,
+  "stale": false
  },
  {
   "id": "nemotron-3",
@@ -589,7 +735,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "e0ac9ee3dfd02be21b5479edfc2f671ed269d0a2",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mimo-v2-flash",
@@ -597,7 +745,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "7bcd25152243a37043045e8196144c8b65e11494",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "olmo-hybrid",
@@ -605,7 +755,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "4f1cc566f9fdf3ce68da2ab6a788a83d89896dcf",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "kimi-k2-5",
@@ -613,7 +765,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "94b44e57fb4797fde1c1872bed70aef3c93a07f6",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "glm-5",
@@ -621,7 +775,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-3-5",
@@ -629,7 +785,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "8472618112abcbd45acbcdc58436aff4233c23f7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "step-3-5-flash",
@@ -637,7 +795,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "ab446a3de5e171ea341227e24bb1f090e1b771f7",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "gemma-4",
@@ -645,7 +805,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "deepseek-v4",
@@ -653,7 +815,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "98730c030fbdbaca4950788280a35c4642b208a9",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "ling-2-6",
@@ -661,7 +825,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "653026b0ba07b69ff81e03ef2e44eddd8b493cf5",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "command-a-plus",
@@ -669,7 +835,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "5fb6fde5fd12ff89356aae552e11883bc49f069b",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "minimax-m3",
@@ -677,7 +845,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "8f11016727d9e05be3ca12d45ce8ad88ccb2bafe",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "kimi-k3",
@@ -685,7 +855,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "c7945ea0e737dcaddd22c68ddb7639b1407c081c",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "hy3",
@@ -693,7 +865,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "a960ebc3da325ba167f069f76c41eb62c9280d22",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "qwen-3-8",
@@ -701,7 +875,9 @@
   "access": "ok",
   "reason": null,
   "config_sha": "4f885e51d6bbfee5866446d56d3f96f336c39723",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  },
  {
   "id": "mistral-large-4",
@@ -709,6 +885,8 @@
   "access": "ok",
   "reason": null,
   "config_sha": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
-  "note": null
+  "note": null,
+  "http_status": null,
+  "stale": false
  }
 ]
