@@ -15,6 +15,8 @@ from evo.schema import Lane, Paper, PartialDate, ShippedRecord
 
 MIN_N = 5
 TOP = 5
+# A series whose variants are also counted in an earlier series ranks only the rest.
+DUPLICATE_OF = {("block", "layer_mix"): ("attention", "attention_mix")}
 NEWEST = 10
 
 
@@ -65,15 +67,24 @@ def trends(records: list[ShippedRecord], papers: list[Paper],
                 rows.append({"variant": v, "share_now": s_now, "share_before": s_before,
                              "n_now": c["now"], "n_before": c["before"],
                              "delta": round(s_now - s_before, 4)})
-            ranked = [x for x in rows if x["n_now"] >= MIN_N and x["n_before"] >= MIN_N]
+            unknown = [x for x in rows if x["variant"] == "unknown"]
+            dup_of = DUPLICATE_OF.get((lane, field))
+            dup = {x["variant"] for x in lanes[dup_of[0]]["fields"][dup_of[1]]["variants"]} \
+                if dup_of else set()
+            cand = [x for x in rows if x not in unknown and x["variant"] not in dup]
+            ranked = [x for x in cand if x["n_now"] >= MIN_N and x["n_before"] >= MIN_N]
             thin = [{k: x[k] for k in ("variant", "n_now", "n_before")}
-                    for x in rows if x not in ranked]
+                    for x in cand if x not in ranked]
             ranked.sort(key=lambda x: (-x["delta"], x["variant"]))
             fields[field] = {
                 "variants": rows,
                 "rising": [x for x in ranked if x["delta"] > 0][:TOP],
                 "fading": [x for x in reversed(ranked) if x["delta"] < 0][:TOP],
                 "thin": thin,
+                # "unknown" is shown, never ranked: its share moving is not a trend.
+                "unknown": [{k: x[k] for k in ("n_now", "n_before", "share_now", "share_before")}
+                            for x in unknown],
+                "duplicate_of": f"{dup_of[0]}.{dup_of[1]}" if dup_of else None,
             }
         lp = [p for p in papers if p.lane == lane]
         newest = sorted(lp, key=lambda p: (p.date, p.id), reverse=True)[:NEWEST]

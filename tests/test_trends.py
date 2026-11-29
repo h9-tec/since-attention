@@ -61,3 +61,24 @@ def test_papers_counts_and_newest():
     t = trends(many("a", 5, "2025-12"), ps, PartialDate("2025-12"))["lanes"]["attention"]["papers"]
     assert (t["n_now"], t["n_before"]) == (11, 1)
     assert len(t["newest"]) == 10 and t["newest"][0]["id"] == "p11"
+
+
+def test_unknown_not_ranked():
+    rs = many("a", 6, "2025-07", attention="GQA") + many("b", 6, "2024-07", attention="GQA") \
+        + many("u", 8, "2025-08", adapter=None, attention="MHA") \
+        + many("v", 5, "2024-08", attention="MHA")
+    f = trends(rs, [], PartialDate("2025-12"))["lanes"]["ffn"]["fields"]["moe"]
+    assert "unknown" not in [x["variant"] for x in f["rising"] + f["fading"] + f["thin"]]
+    assert f["unknown"][0]["n_now"] == 8
+    assert any(x["variant"] == "unknown" for x in f["variants"])
+
+
+def test_no_duplicate_series_in_ranking():
+    mix = {"full": 3, "sliding": 1}
+    rs = many("a", 6, "2025-07", layer_mix=mix) \
+        + many("b", 6, "2024-07", layer_mix={"full": 1, "linear": 1}) + many("c", 6, "2024-08")
+    t = trends(rs, [], PartialDate("2025-12"))["lanes"]
+    am = t["attention"]["fields"]["attention_mix"]
+    lm = t["block"]["fields"]["layer_mix"]
+    assert am["rising"] and lm["duplicate_of"] == "attention.attention_mix"
+    assert not lm["rising"] and not lm["fading"] and not lm["thin"]
