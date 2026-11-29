@@ -104,9 +104,13 @@ class Arch(BaseModel):
     rope_theta: float | None
     rope_scaling: str
     norm: Literal["layernorm", "rmsnorm", "unknown"]
-    norm_position: Literal["post", "pre", "sandwich", "unknown"]
+    # "post": norm(x + f(x)) (original Transformer, BERT); "post-sublayer": x + norm(f(x))
+    # (OLMo 2/3); "sandwich": x + norm(f(norm(x))) (Gemma 2/3/4); "pre": x + f(norm(x)).
+    norm_position: Literal["post", "post-sublayer", "pre", "sandwich", "unknown"]
     qk_norm: bool | Literal["unknown"]
     activation: str
+    # True for GLU-family FFNs (SwiGLU, GeGLU: act(gate(x)) * up(x)); False for a plain MLP.
+    ffn_gated: bool | Literal["unknown"]
     moe_experts: int | None
     moe_active: int | None
     moe_shared: int | None

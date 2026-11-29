@@ -235,3 +235,34 @@ def test_qwen3_moe_qk_norm_no_shared_expert():
     assert a.qk_norm is True
     assert (a.attention, a.kv_heads) == ("GQA", 4)
     assert (a.moe_experts, a.moe_active, a.moe_shared) == (128, 8, 0)
+
+
+def test_olmo2_post_sublayer():
+    """OLMo 2 normalises each sub-block's output before the residual add
+    (x + norm(attn(x))): not BERT's post-LN (norm(x + attn(x)))."""
+    assert arch("allenai__OLMo-2-1124-13B").norm_position == "post-sublayer"
+    assert arch("allenai__Olmo-3-1125-32B").norm_position == "post-sublayer"
+    assert arch("google-bert__bert-large-uncased").norm_position == "post"
+
+
+def test_gemma2_sandwich():
+    assert arch("google__gemma-2-27b").norm_position == "sandwich"
+    assert arch("google__gemma-3-27b-pt").norm_position == "sandwich"
+
+
+def test_llama2_ffn_gated():
+    assert arch("meta-llama__Llama-2-70b-hf").ffn_gated is True
+    assert arch("google__gemma-2-27b").ffn_gated is True  # GeGLU
+
+
+def test_gpt2_ffn_not_gated():
+    assert arch("openai-community__gpt2-xl").ffn_gated is False
+    assert arch("google-bert__bert-large-uncased").ffn_gated is False
+    assert arch("google-t5__t5-11b").ffn_gated is False  # T5 v1.0 ReLU
+    assert arch("tiiuae__falcon-40b").ffn_gated is False
+
+
+def test_t5_gated_gelu_spelling_is_gated():
+    cfg = dict(load("google-t5__t5-11b"), feed_forward_proj="gated-gelu")
+    a, _ = normalize(cfg)
+    assert a.ffn_gated is True and a.activation == "gelu_tanh"

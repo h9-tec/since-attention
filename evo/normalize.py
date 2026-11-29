@@ -177,6 +177,7 @@ def _decoder(c: dict, **over: Any) -> dict:
         "sliding_window": _sliding(c),
         "layer_mix": None,
         "qk_norm": "unknown",
+        "ffn_gated": "unknown",
         **_moe(c),
     }
     if c.get("kv_lora_rank") is not None:
@@ -192,12 +193,17 @@ def _decoder(c: dict, **over: Any) -> dict:
 
 def _llama_like(norm: str = "rmsnorm", norm_position: str = "pre", positional: str = "rope",
                 qk_norm: bool | str = False, tied_default: bool | str = "unknown",
-                theta_default: float | None = None, **extra: Any) -> Adapter:
+                theta_default: float | None = None, ffn_gated: bool | str = True,
+                **extra: Any) -> Adapter:
     def adapter(c: dict) -> dict:
         out = _decoder(c, tied_default=tied_default)
         if out["rope_theta"] is None:
             out["rope_theta"] = theta_default
-        out.update(norm=norm, norm_position=norm_position, positional=positional, qk_norm=qk_norm)
+        # ffn_gated default True: the Llama-style MLP is down(act(gate(x)) * up(x))
+        # (modeling_llama.py LlamaMLP gate_proj/up_proj); each port using it was checked for
+        # gate_proj / gate_up_proj / input_linear (2x) in its modeling file.
+        out.update(norm=norm, norm_position=norm_position, positional=positional, qk_norm=qk_norm,
+                   ffn_gated=ffn_gated)
         if isinstance(c.get("use_qk_norm"), bool):
             out["qk_norm"] = c["use_qk_norm"]
         out.update(extra)
@@ -213,7 +219,8 @@ def _bert(c: dict) -> dict:
     out = _decoder(c, tied_default=True)  # configuration_bert.py default
     pos = c.get("position_embedding_type", "absolute")
     out.update(norm="layernorm", norm_position="post", qk_norm=False, rope_theta=None,
-               positional="learned" if pos == "absolute" else "unknown")
+               positional="learned" if pos == "absolute" else "unknown",
+               ffn_gated=False)  # modeling_bert.py BertIntermediate: plain dense + act
     if out["activation"] == "unknown":
         out["activation"] = "gelu"  # configuration_bert.py default hidden_act
     return out
@@ -226,7 +233,7 @@ def _gpt2(c: dict) -> dict:
     if out["activation"] == "unknown":
         out["activation"] = "gelu_tanh"  # configuration_gpt2.py default gelu_new
     out.update(norm="layernorm", norm_position="pre", positional="learned", qk_norm=False,
-               rope_theta=None)
+               rope_theta=None, ffn_gated=False)  # modeling_gpt2.py GPT2MLP c_fc -> act -> c_proj
     return out
 
 
@@ -234,7 +241,8 @@ def _openai_gpt(c: dict) -> dict:
     # GPT-1 keeps the original post-LN block (modeling_openai.py Block: ln_1(x + attn(x))).
     out = _decoder(c, tied_default=True)  # configuration_openai.py default
     out.update(norm="layernorm", norm_position="post", positional="learned", qk_norm=False,
-               rope_theta=None, activation=_act(c.get("afn", "gelu")))
+               rope_theta=None, activation=_act(c.get("afn", "gelu")),
+               ffn_gated=False)  # modeling_openai.py MLP c_fc -> act -> c_proj
     return out
 
 
@@ -243,7 +251,8 @@ def _opt(c: dict) -> dict:
     out = _decoder(c, tied_default=True)  # configuration_opt.py default
     before = c.get("do_layer_norm_before", True)
     out.update(norm="layernorm", norm_position="pre" if before else "post",
-               positional="learned", qk_norm=False, rope_theta=None)
+               positional="learned", qk_norm=False, rope_theta=None,
+               ffn_gated=False)  # modeling_opt.py fc1 -> act -> fc2
     return out
 
 
@@ -253,7 +262,8 @@ def _bloom(c: dict) -> dict:
     # (BLOOM paper, arXiv 2211.05100, §3.5 / Table 3); the config states none.
     out = _decoder(c, tied_default=True)  # configuration_bloom.py default
     out.update(norm="layernorm", norm_position="pre", positional="alibi", qk_norm=False,
-               rope_theta=None, activation="gelu_tanh", max_context=2048)
+               rope_theta=None, activation="gelu_tanh", max_context=2048,
+               ffn_gated=False)  # modeling_bloom.py BloomMLP dense_h_to_4h -> gelu -> dense_4h_to_h
     return out
 
 
@@ -262,10 +272,12 @@ def _t5(c: dict) -> dict:
     # (modeling_t5.py T5LayerFF: x + ff(layer_norm(x))). Activation from feed_forward_proj,
     # default "relu" (configuration_t5.py); gated-gelu means gelu_new.
     out = _decoder(c, tied_default=True)  # PreTrainedConfig default; T5 v1.0 ties
+    # "gated-*" selects T5DenseGatedActDense (wi_0, wi_1), else T5DenseActDense (modeling_t5.py).
     ff = c.get("feed_forward_proj", "relu")
     act = "gelu_tanh" if ff == "gated-gelu" else _act(ff)
     out.update(norm="rmsnorm", norm_position="pre", positional="relative-bias", qk_norm=False,
-               rope_theta=None, activation=act, head_dim=_int(c.get("d_kv")))
+               rope_theta=None, activation=act, head_dim=_int(c.get("d_kv")),
+               ffn_gated=isinstance(ff, str) and ff.startswith("gated-"))
     return out
 
 
@@ -273,6 +285,8 @@ def _switch(c: dict) -> dict:
     # Switch Transformer: T5 v1.1 base + top-1 routed experts (arXiv 2101.03961 §2.1).
     out = _t5(c)
     out["activation"] = _act(c.get("dense_act_fn", "relu"))
+    # is_gated_act selects the gated dense/expert MLP (modeling_switch_transformers.py).
+    out["ffn_gated"] = bool(c.get("is_gated_act", False))
     out.update(_moe(c, experts=("num_experts",)))
     out["moe_active"] = 1
     return out
@@ -283,19 +297,22 @@ def _gptj(c: dict) -> dict:
     # (modeling_gptj.py GPTJBlock); rotary base 10000 hard-coded in modeling_gptj.py.
     out = _decoder(c, tied_default=False)
     out.update(norm="layernorm", norm_position="pre", positional="rope" if c.get("rotary", True)
-               else "unknown", qk_norm=False, rope_theta=10000.0)
+               else "unknown", qk_norm=False, rope_theta=10000.0,
+               ffn_gated=False)  # modeling_gptj.py GPTJMLP fc_in -> act -> fc_out
     return out
 
 
 def _gpt_neox(c: dict) -> dict:
     # GPT-NeoX / Pythia: partial rotary, LayerNorm pre-norm (modeling_gpt_neox.py).
-    return _llama_like(norm="layernorm", tied_default=False)(c)
+    # modeling_gpt_neox.py GPTNeoXMLP dense_h_to_4h -> act -> dense_4h_to_h: not gated.
+    return _llama_like(norm="layernorm", tied_default=False, ffn_gated=False)(c)
 
 
 def _phi(c: dict) -> dict:
     # Phi-1/2: one pre-LayerNorm feeding parallel attn + MLP, partial rotary (modeling_phi.py).
+    # modeling_phi.py PhiMLP fc1 -> act -> fc2: not gated.
     return _llama_like(norm="layernorm", qk_norm=bool(c.get("qk_layernorm", False)),
-                       tied_default=False)(c)
+                       tied_default=False, ffn_gated=False)(c)
 
 
 def _falcon(c: dict) -> dict:
@@ -316,7 +333,8 @@ def _falcon(c: dict) -> dict:
                positional="alibi" if alibi else "rope",
                rope_theta=None if alibi else (out["rope_theta"] or 10000.0),
                activation=_act(c.get("activation", "gelu")),
-               max_context=out["max_context"] or 2048)
+               max_context=out["max_context"] or 2048,
+               ffn_gated=False)  # modeling_falcon.py FalconMLP dense_h_to_4h -> act -> dense_4h_to_h
     return out
 
 
@@ -332,6 +350,7 @@ def _hf_olmo(c: dict) -> dict:
         norm="layernorm", norm_position="pre", qk_norm=bool(c.get("attention_layer_norm", False)),
         positional="alibi" if c.get("alibi") else ("rope" if c.get("rope") else "unknown"),
         activation=_act(c.get("activation_type")),
+        ffn_gated=c.get("activation_type") == "swiglu",  # OLMo v1: SwiGLU (arXiv 2402.00838)
     )
     return out
 
@@ -341,7 +360,7 @@ def _qwen1(c: dict) -> dict:
     # (Qwen technical report arXiv 2309.16609 §2.2). kv_channels is the head dim.
     out = _decoder(c, tied_default=False)
     out.update(norm="rmsnorm", norm_position="pre", positional="rope", qk_norm=False,
-               activation="silu", head_dim=_int(c.get("kv_channels")),
+               activation="silu", ffn_gated=True, head_dim=_int(c.get("kv_channels")),
                max_context=_int(_first(c, "max_position_embeddings", "seq_length")))
     return out
 
@@ -358,6 +377,7 @@ def _chatglm(c: dict) -> dict:
                norm="rmsnorm" if c.get("rmsnorm") else "layernorm",
                norm_position="post" if c.get("apply_residual_connection_post_layernorm") else "pre",
                positional="rope", rope_theta=10000.0, qk_norm=False, activation="silu",
+               ffn_gated=True,  # configuration_glm.py / modeling_glm.py GlmMLP gate_up_proj
                max_context=_int(c.get("seq_length")))
     return out
 
@@ -433,6 +453,8 @@ def _cohere2(c: dict) -> dict:
                       tied_default=True)(c)
     out["layer_mix"] = _mix_from_layer_types(c)
     out["positional"] = "nope-mixed" if out["layer_mix"] else "rope"
+    if isinstance(c.get("use_gated_activation"), bool):
+        out["ffn_gated"] = c["use_gated_activation"]
     return out
 
 
@@ -559,8 +581,8 @@ def _gpt_oss(c: dict) -> dict:
 
 def _olmo2(c: dict) -> dict:
     # OLMo 2 / OLMo 3: RMSNorm on each sub-block's *output*, inside the residual
-    # (modeling_olmo2.py: x + norm(attn(x))), plus QK-norm. Recorded as "post".
-    out = _llama_like(norm_position="post", qk_norm=True, tied_default=False)(c)
+    # (modeling_olmo2.py: x + norm(attn(x))), plus QK-norm: "post-sublayer".
+    out = _llama_like(norm_position="post-sublayer", qk_norm=True, tied_default=False)(c)
     out["layer_mix"] = _mix_from_layer_types(c)
     return out
 
@@ -626,6 +648,9 @@ def _nemotron_h(c: dict) -> dict:
         kind = {"M": "mamba2", "*": "full", "E": "ffn_only", "-": "ffn_only"}
         out["layer_mix"] = _mix([kind.get(ch, ch) for ch in pat])
     out["activation"] = _act(_first(c, "mlp_hidden_act", "hidden_act"))
+    # NemotronHMLP / NemotronHExperts are up_proj -> relu2 -> down_proj, "No gating
+    # mechanism unlike Mixtral" (modeling_nemotron_h.py).
+    out["ffn_gated"] = False
     out.update(positional="nope", rope_theta=None, rope_scaling="none")
     return out
 
@@ -690,6 +715,7 @@ def _grok(c: dict) -> dict:
     # the routed experts; it is counted as one shared expert.
     out = _llama_like(norm_position="unknown", qk_norm="unknown")(c)
     out["activation"] = "unknown"
+    out["ffn_gated"] = "unknown"
     out["rope_scaling"] = "unknown" if c.get("rope_type") not in (None, "default") else "none"
     sw = _int(c.get("sliding_window_size"))
     out["sliding_window"] = sw if sw and sw > 0 else None
@@ -774,7 +800,7 @@ def _unknown_arch() -> dict:
                 activation="unknown", moe_experts=None, moe_active=None, moe_shared=None,
                 sliding_window=None, layers=None, hidden=None, heads=None, head_dim=None,
                 vocab=None, max_context=None, tied_embeddings="unknown", kv_bytes_per_token=None,
-                layer_mix=None)
+                layer_mix=None, ffn_gated="unknown")
 
 
 def _attention(f: dict) -> str:
