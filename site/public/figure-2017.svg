@@ -1,0 +1,239 @@
+<svg viewBox="0 0 570 900" xmlns="http://www.w3.org/2000/svg" width="570" height="900" role="img" aria-labelledby="title desc" style="background:#fbfaf6;color:#15140f"><title id="title">Figure 1 as of 2017: Transformer (base)</title><desc id="desc">The Transformer block redrawn for Transformer (base) (Vaswani et al., 2017). Changes marked: Attention replaces recurrence; Sinusoidal positions; LayerNorm after each residual add.</desc>
+<rect x="0" y="0" width="570" height="900" fill="#fbfaf6"></rect>
+          
+        <defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:#15140f"></path></marker></defs>
+<g>
+<line x1="410" x2="410" y1="794" y2="232" style="fill:none;stroke:#15140f;stroke-width:1.3px"></line>
+<line x1="150" x2="150" y1="794" y2="450" style="fill:none;stroke:#15140f;stroke-width:1.3px"></line>
+<path marker-end="url(#arr)" d="M150,450 V424 H280 V528 H308" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+</g>
+<g>
+<g>
+<rect x="292" y="324" width="236" height="376" rx="14" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="536" y="512" textLength="25.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px">N×</text>
+</g>
+<g>
+<rect x="32" y="450" width="236" height="250" rx="14" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="8" y="575" textLength="25.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px">N×</text>
+</g>
+</g>
+<g>
+<path marker-end="url(#arr)" d="M150,691 H38 V591 H48" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M150,565 H38 V481 H48" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M410,691 H298 V591 H308" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M410,565 H298 V465 H308" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M410,439 H298 V355 H308" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 50, 624)">
+<g>
+<rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="137.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Multi-Head Attention</text>
+<rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="29.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">1</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 50, 576)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="83.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Add &amp; Norm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 50, 514)">
+<g>
+<rect width="200" height="44" rx="6" style="fill:#b8e2f4;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="16" textLength="87.7" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Feed Forward</text>
+<text x="100" y="32" textLength="23.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">ReLU</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 50, 466)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="83.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Add &amp; Norm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 624)">
+<g>
+<rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="171.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:13.5px;text-anchor:middle;dominant-baseline:central">Masked Multi-Head Attention</text>
+<rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="29.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">1</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 576)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="83.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Add &amp; Norm</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">3</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 498)">
+<g>
+<rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="137.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Multi-Head Attention</text>
+<rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="29.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="34" width="6" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">one KV head per query head</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 450)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="83.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Add &amp; Norm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 388)">
+<g>
+<rect width="200" height="44" rx="6" style="fill:#b8e2f4;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="16" textLength="87.7" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Feed Forward</text>
+<text x="100" y="32" textLength="23.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">ReLU</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 340)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="83.1" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Add &amp; Norm</text>
+</g>
+</g>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 310, 254)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#d4d4f2;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="41.5" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Linear</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 206)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#c3eac9;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="51.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Softmax</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 310, 188)">
+<text x="100" y="0" textLength="129.2" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle">Output probabilities</text>
+</g>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 310, 762)">
+<g>
+<rect width="200" height="32" rx="6" style="fill:#f9c9ce;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="16" textLength="121.2" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Output Embedding</text>
+</g>
+<text x="100" y="56" textLength="141.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle">Outputs (shifted right)</text>
+<g transform="matrix(1, 0, 0, 1, 0, 0)">
+<circle cx="100" cy="-30" r="12" style="fill:#fbfaf6;stroke:#15140f;stroke-width:1.3px"></circle>
+<path d="M92,-30 q4,-9 8,0 t8,0" style="fill:none;stroke:#15140f;stroke-width:1.3px"></path>
+<text x="78" y="-26" textLength="107.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:13px;text-anchor:end">Positional Encoding</text>
+<text x="118" y="-38" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">2</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 50, 762)">
+<g>
+<rect width="200" height="32" rx="6" style="fill:#f9c9ce;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="16" textLength="110.8" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Input Embedding</text>
+</g>
+<text x="100" y="56" textLength="40.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle">Inputs</text>
+<g transform="matrix(1, 0, 0, 1, 0, 0)">
+<circle cx="100" cy="-30" r="12" style="fill:#fbfaf6;stroke:#15140f;stroke-width:1.3px"></circle>
+<path d="M92,-30 q4,-9 8,0 t8,0" style="fill:none;stroke:#15140f;stroke-width:1.3px"></path>
+<text x="78" y="-26" textLength="107.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:13px;text-anchor:end">Positional Encoding</text>
+<text x="118" y="-38" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">2</text>
+</g>
+</g>
+</g></svg>

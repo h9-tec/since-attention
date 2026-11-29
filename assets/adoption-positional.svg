@@ -1,0 +1,115 @@
+<svg viewBox="-8 -4 648 289" width="648" height="289" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" style="background:#fbfaf6;color:#15140f"><title id="title">Positions: Position encoding, open decoder releases by year</title><desc id="desc">Share of open decoder releases per year by variant, read from pinned config.json files; n under each year. Accent line: RoPE share. share of open releases using rotary positions.</desc>
+<rect x="-8" y="-4" width="648" height="289" fill="#fbfaf6"></rect>
+<g>
+<line x1="40" x2="444" y1="230" y2="230" style="stroke:#15140f"></line>
+<line x1="40" x2="444" y1="120" y2="120" style="stroke:#cccac5;stroke-dasharray:2px, 3px"></line>
+<line x1="40" x2="444" y1="10" y2="10" style="stroke:#cccac5;stroke-dasharray:2px, 3px"></line>
+</g>
+<g>
+<text x="34" y="234" textLength="12.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:end">0%</text>
+<text x="34" y="124" textLength="18.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:end">50%</text>
+<text x="34" y="14" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:end">100%</text>
+</g>
+<g>
+<text x="34" y="260" textLength="6.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:end">n</text>
+<g>
+<text x="54" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2018</text>
+<text x="54" y="260" textLength="5.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">1</text>
+</g>
+<g>
+<text x="101" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2019</text>
+<text x="101" y="260" textLength="5.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">1</text>
+</g>
+<g>
+<text x="148" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2020</text>
+<text x="148" y="260" textLength="5.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">0</text>
+</g>
+<g>
+<text x="195" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2021</text>
+<text x="195" y="260" textLength="5.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">1</text>
+</g>
+<g>
+<text x="242" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2022</text>
+<text x="242" y="260" textLength="5.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">3</text>
+</g>
+<g>
+<text x="289" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2023</text>
+<text x="289" y="260" textLength="10.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">10</text>
+</g>
+<g>
+<text x="336" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2024</text>
+<text x="336" y="260" textLength="10.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">18</text>
+</g>
+<g>
+<text x="383" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2025</text>
+<text x="383" y="260" textLength="10.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">22</text>
+</g>
+<g>
+<text x="430" y="246" textLength="24.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle">2026</text>
+<text x="430" y="260" textLength="10.0" lengthAdjust="spacingAndGlyphs" style="fill:#5c5b55;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">14</text>
+<text x="430" y="273" textLength="35.0" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:10px;text-anchor:middle">to date</text>
+</g>
+</g>
+<g>
+<polyline points="54.0,230.0 101.0,230.0" stroke-dasharray="1.5 2.5" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:1.5px, 2.5px;stroke-linejoin:round;opacity:0.6"></polyline>
+<polyline points="195.0,230.0 242.0,156.7 289.0,230.0 336.0,230.0 383.0,230.0 430.0,230.0" stroke-dasharray="1.5 2.5" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:1.5px, 2.5px;stroke-linejoin:round;opacity:0.6"></polyline>
+<circle cx="54.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="101.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="195.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="242.0" cy="156.7" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="289.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="336.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="383.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="430.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+</g>
+<g>
+<polyline points="54.0,10.0 101.0,10.0" stroke-dasharray="9 3 2 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:9px, 3px, 2px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<polyline points="195.0,230.0 242.0,156.7 289.0,230.0 336.0,230.0 383.0,230.0 430.0,230.0" stroke-dasharray="9 3 2 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:9px, 3px, 2px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<circle cx="54.0" cy="10.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="101.0" cy="10.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="195.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="242.0" cy="156.7" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="289.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="336.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="383.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="430.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+</g>
+<g>
+<polyline points="54.0,230.0 101.0,230.0" stroke-dasharray="2 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:2px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<polyline points="195.0,230.0 242.0,230.0 289.0,230.0 336.0,230.0 383.0,220.0 430.0,198.6" stroke-dasharray="2 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:2px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<circle cx="54.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="101.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="195.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="242.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="289.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="336.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="383.0" cy="220.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="430.0" cy="198.6" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+</g>
+<g>
+<polyline points="54.0,230.0 101.0,230.0" stroke-dasharray="6 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:6px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<polyline points="195.0,230.0 242.0,230.0 289.0,230.0 336.0,205.6 383.0,200.0 430.0,198.6" stroke-dasharray="6 3" style="fill:none;stroke:#393832;stroke-width:1.25px;stroke-dasharray:6px, 3px;stroke-linejoin:round;opacity:0.6"></polyline>
+<circle cx="54.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="101.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="195.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="242.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="289.0" cy="230.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="336.0" cy="205.6" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="383.0" cy="200.0" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+<circle cx="430.0" cy="198.6" r="3" style="fill:#fbfaf6;stroke:#393832;stroke-width:1.1px;opacity:0.75"></circle>
+</g>
+<g>
+<polyline points="54.0,230.0 101.0,230.0" style="fill:none;stroke:#a53e00;stroke-width:2.2px;stroke-linejoin:round"></polyline>
+<polyline points="195.0,10.0 242.0,156.7 289.0,10.0 336.0,34.4 383.0,50.0 430.0,72.9" style="fill:none;stroke:#a53e00;stroke-width:2.2px;stroke-linejoin:round"></polyline>
+<circle cx="54.0" cy="230.0" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="101.0" cy="230.0" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="195.0" cy="10.0" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="242.0" cy="156.7" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="289.0" cy="10.0" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="336.0" cy="34.4" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="383.0" cy="50.0" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+<circle cx="430.0" cy="72.9" r="4" style="fill:#a53e00;stroke:#fbfaf6;stroke-width:2px"></circle>
+</g>
+<text x="440" y="76.9" textLength="103.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px;font-weight:700">RoPE (rotary) 71%<title>RoPE (rotary)</title></text>
+<text x="440" y="202.6" textLength="137.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">no positional encoding 14%<title>no positional encoding</title></text>
+<text x="440" y="217.6" textLength="178.0" lengthAdjust="spacingAndGlyphs" style="fill:#393832;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:12px">RoPE in some layers, none i… 14%<title>RoPE in some layers, none in others</title></text></svg>

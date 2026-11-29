@@ -169,6 +169,19 @@ def cmd_export_site(out_dir: Path) -> int:
     return 0
 
 
+def cmd_readme(data: Path, template: Path, out: Path) -> int:
+    from evo.readme import render_readme
+
+    try:
+        text = render_readme(data, template)
+    except (OSError, ValueError, KeyError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    out.write_text(text)
+    print(f"wrote {out}")
+    return 0
+
+
 def cmd_candidates(models_file: Path, since: PartialDate, out: Path) -> int:
     import requests
 
@@ -209,6 +222,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     ex = sub.add_parser("export-site", help="write the site's JSON data files (offline)")
     ex.add_argument("out_dir", type=Path, nargs="?", default=Path("site/public/data"))
+    rd = sub.add_parser("readme", help="fill README.template.md from the site data (offline)")
+    rd.add_argument("--data", type=Path, default=Path("site/public/data"))
+    rd.add_argument("--template", type=Path, default=Path("README.template.md"))
+    rd.add_argument("--out", type=Path, default=Path("README.md"))
     cand = sub.add_parser("candidates", help="write new Hugging Face release candidates (network)")
     cand.add_argument("--since", required=True, type=PartialDate, metavar="YYYY-MM[-DD]",
                       help="inclusive repository creation date cutoff")
@@ -216,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "candidates":
         return cmd_candidates(MODELS_FILE, args.since, args.out)
+    if args.cmd == "readme":
+        return cmd_readme(args.data, args.template, args.out)
     if args.cmd == "export-site":
         return cmd_export_site(args.out_dir)
     if args.cmd == "build":

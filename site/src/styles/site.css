@@ -196,6 +196,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--color-focus); outli
 .spec .basis-reported { padding-inline: var(--space-2xs); background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in oklab, var(--color-fig-attn) 70%, transparent) 3px 5px); color: var(--color-ink-2); }
 .spec .basis-unknown { font-style: italic; }
 .spec dd { overflow-wrap: anywhere; }
+img.noscript-fig { display: block; width: 100%; max-width: 560px; height: auto; }
 .noscript, .fig-error { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 46ch; text-align: center; }
 
 /* home: Figure 2 extras (Task 6). Without JS the map section lists the parts instead. */

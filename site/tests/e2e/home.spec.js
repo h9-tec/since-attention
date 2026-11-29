@@ -104,6 +104,7 @@ test.describe('without JavaScript', () => {
     await page.goto('./');
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('.noscript')).toBeVisible();
+    expect(await page.locator('img.noscript-fig').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
     await expect(page.locator('.year-ctl')).toBeHidden();
     await expect(page.locator('#changes a').first()).toHaveAttribute('href', 'lane.html?l=attention#mha');
     await expect(page.locator('#spec [data-fact="layers"]')).toContainText('6 encoder, 6 decoder');

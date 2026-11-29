@@ -1,0 +1,176 @@
+<svg viewBox="0 0 560 900" xmlns="http://www.w3.org/2000/svg" width="560" height="900" role="img" aria-labelledby="title desc" style="background:#fbfaf6;color:#15140f"><title id="title">Figure 1 as of 2026: Qwen3.5, 397B</title><desc id="desc">The Transformer block redrawn for Qwen3.5, 397B (Qwen Team, 2026). Changes marked: Gated DeltaNet in 3 of every 4 layers; Output-gated full attention; 512 routed experts plus a shared one.</desc>
+<rect x="0" y="0" width="560" height="900" fill="#fbfaf6"></rect>
+          
+        <defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" style="fill:#15140f"></path></marker></defs>
+<g>
+<line x1="300" x2="300" y1="794" y2="88" style="fill:none;stroke:#15140f;stroke-width:1.3px"></line>
+</g>
+<g>
+<g>
+<rect x="182" y="180" width="236" height="520" rx="14" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="426" y="440" textLength="25.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px">N×</text>
+</g>
+<g>
+<rect x="190" y="446" width="220" height="246" rx="14" style="fill:none;stroke:#15140f;stroke-width:1.2px;stroke-dasharray:4px, 3px"></rect>
+<text x="160" y="468" textLength="20.8" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Serif', 'Latin Modern Roman', 'STIX Two Text', Georgia, 'Times New Roman', serif;font-size:18px">3×</text>
+</g>
+</g>
+<g>
+<path marker-end="url(#arr)" d="M300,691 H188 V578 H292" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M300,575 H188 V446 H292" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M300,443 H188 V320 H292" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<path marker-end="url(#arr)" d="M300,317 H188 V188 H292" style="fill:none;stroke:#15140f;stroke-width:1.3px;marker-end:url(#arr)"></path>
+<g transform="matrix(1, 0, 0, 1, 300, 578)">
+<circle r="6" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></circle>
+<path d="M-3.5,0 H3.5 M0,-3.5 V3.5" style="stroke:#15140f;stroke-width:1.2px"></path>
+</g>
+<g transform="matrix(1, 0, 0, 1, 300, 446)">
+<circle r="6" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></circle>
+<path d="M-3.5,0 H3.5 M0,-3.5 V3.5" style="stroke:#15140f;stroke-width:1.2px"></path>
+</g>
+<g transform="matrix(1, 0, 0, 1, 300, 320)">
+<circle r="6" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></circle>
+<path d="M-3.5,0 H3.5 M0,-3.5 V3.5" style="stroke:#15140f;stroke-width:1.2px"></path>
+</g>
+<g transform="matrix(1, 0, 0, 1, 300, 188)">
+<circle r="6" style="fill:#f2f0eb;stroke:#15140f;stroke-width:1.2px"></circle>
+<path d="M-3.5,0 H3.5 M0,-3.5 V3.5" style="stroke:#15140f;stroke-width:1.2px"></path>
+</g>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 200, 328)">
+<g>
+<rect width="200" height="60" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="100.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Gated Attention</text>
+<rect x="29.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="38.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="47.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="65.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="74.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="83.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="92.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="101.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="110.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="119.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="128.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="137.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="146.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="155.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="164.5" y="24" width="6" height="6" rx="1" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="29.5" y="34" width="141" height="6" rx="1" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="51" textLength="150.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">32 query heads, 2 KV heads</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 8, -10)">
+<rect width="88.4" height="18" rx="9" style="fill:#f9c9ce;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="44.2" y="9" textLength="69.2" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">partial RoPE</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 109.8, -10)">
+<rect width="82.2" height="18" rx="9" style="fill:#c3eac9;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="41.1" y="9" textLength="63.5" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">output gate</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">2</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 654)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="70.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">RMSNorm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 586)">
+<g>
+<rect width="200" height="50" rx="6" style="fill:#f5cc9f;stroke:#15140f;stroke-width:1.2px;stroke-dasharray:5px, 2px"></rect>
+<text x="100" y="18" textLength="96.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Gated DeltaNet</text>
+<text x="100" y="36" textLength="167.3" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">linear attention, fixed state</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">1</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 538)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="70.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">RMSNorm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 454)">
+<g>
+<rect width="200" height="66" rx="6" style="fill:#b8e2f4;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="118.8" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Mixture of Experts</text>
+<rect x="7" y="26" width="11" height="14" rx="2" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.6px"></rect>
+<rect x="28" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="42" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56" y="26" width="11" height="14" rx="2" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="70" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="84" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="98" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="112" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="126" y="26" width="11" height="14" rx="2" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="140" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="154" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="168" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="182" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="54" textLength="184.6" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">512 routed + 1 shared, 10 active</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">3</text>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 406)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="70.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">RMSNorm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 280)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="70.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">RMSNorm</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 196)">
+<g>
+<rect width="200" height="66" rx="6" style="fill:#b8e2f4;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="118.8" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Mixture of Experts</text>
+<rect x="7" y="26" width="11" height="14" rx="2" style="fill:#f3efb1;stroke:#15140f;stroke-width:1.6px"></rect>
+<rect x="28" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="42" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="56" y="26" width="11" height="14" rx="2" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="70" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="84" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="98" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="112" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="126" y="26" width="11" height="14" rx="2" style="fill:#15140f;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="140" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="154" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="168" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<rect x="182" y="26" width="11" height="14" rx="2" style="fill:none;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="54" textLength="184.6" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:11px;text-anchor:middle;dominant-baseline:central">512 routed + 1 shared, 10 active</text>
+</g>
+<text x="206" y="4" textLength="5.8" lengthAdjust="spacingAndGlyphs" style="fill:#a53e00;font-family:'CMU Typewriter Text', 'Latin Modern Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:12px">3</text>
+</g>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 200, 110)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#d4d4f2;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="41.5" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Linear</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 62)">
+<g>
+<rect width="200" height="30" rx="6" style="fill:#c3eac9;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="15" textLength="51.9" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Softmax</text>
+</g>
+</g>
+<g transform="matrix(1, 0, 0, 1, 200, 44)">
+<text x="100" y="0" textLength="129.2" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle">Output probabilities</text>
+</g>
+</g>
+<g>
+<g transform="matrix(1, 0, 0, 1, 200, 762)">
+<g>
+<rect width="200" height="32" rx="6" style="fill:#f9c9ce;stroke:#15140f;stroke-width:1.2px"></rect>
+<text x="100" y="16" textLength="115.4" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle;dominant-baseline:central">Token Embedding</text>
+</g>
+<text x="100" y="56" textLength="45.0" lengthAdjust="spacingAndGlyphs" style="fill:#15140f;font-family:'STIX Two Text', 'STIX Two', Georgia, 'Times New Roman', serif;font-size:15px;text-anchor:middle">Tokens</text>
+</g>
+</g></svg>
