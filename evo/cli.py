@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ RAW_DIR = Path("data/raw")
 OVERRIDES = Path("data/model_overrides.yaml")
 REPORT = Path("data/fetch_report.json")  # committed: the next fetch falls back on it
 DIST = Path("dist")
+META_FILE = Path("data/arxiv_meta.json")  # committed arXiv metadata cache
 
 
 def _load(root: Path):
@@ -42,7 +44,7 @@ def cmd_validate(root: Path) -> int:
     return 1 if errors else 0
 
 
-def cmd_check_arxiv(root: Path) -> int:
+def cmd_check_arxiv(root: Path, write_cache: Path | None = None) -> int:
     from evo.arxiv import check_arxiv, polite_fetch
 
     papers, errors = _load(root)
@@ -53,6 +55,15 @@ def cmd_check_arxiv(root: Path) -> int:
     import requests
 
     try:
+        if write_cache is not None:
+            from evo.arxiv import write_cache as build_cache
+
+            cache = build_cache(papers, polite_fetch(3.0))
+            write_cache.write_text(json.dumps(cache, indent=1, ensure_ascii=False) + "\n")
+            wanted = {p.source for p in papers if re.match(r"^\d{4}\.\d{4,5}$", p.source)}
+            missing = sorted(wanted - set(cache))
+            print(f"wrote {len(cache)} entries to {write_cache}; not returned: {missing or 'none'}")
+            return 1 if missing else 0
         errors = check_arxiv(papers, polite_fetch(3.0))
     except requests.RequestException as e:
         print(f"error: arXiv API unreachable after retries: {e}", file=sys.stderr)
@@ -124,11 +135,12 @@ def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
     return 0
 
 
-def cmd_build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path, report: Path) -> int:
+def cmd_build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path, report: Path,
+              meta_file: Path | None = None) -> int:
     from evo.build import build
 
     try:
-        s = build(models_file, raw_dir, papers_dir, dist, report)
+        s = build(models_file, raw_dir, papers_dir, dist, report, meta_file)
     except (ValidationError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -145,7 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate", help="schema + graph checks (offline)")
-    sub.add_parser("check-arxiv", help="verify against the arXiv API (network)")
+    ca = sub.add_parser("check-arxiv", help="verify against the arXiv API (network)")
+    ca.add_argument("--write-cache", type=Path, default=None,
+                    help="instead of checking, store title/authors/v1_date/primary_category per id")
     imp = sub.add_parser("import-models", help="generate models.yaml from the inventory")
     imp.add_argument("src", type=Path)
     imp.add_argument("dst", type=Path)
@@ -159,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
     args = ap.parse_args(argv)
     if args.cmd == "build":
-        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, DIST, REPORT)
+        return cmd_build(MODELS_FILE, RAW_DIR, args.papers, DIST, REPORT, META_FILE)
     if args.cmd == "import-models":
         return cmd_import_models(args.src, args.dst)
     if args.cmd == "import-papers":
@@ -168,8 +182,9 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_import_reported(args.src, args.dst)
     if args.cmd == "fetch":
         return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
-    fn = cmd_validate if args.cmd == "validate" else cmd_check_arxiv
-    return fn(args.papers)
+    if args.cmd == "check-arxiv":
+        return cmd_check_arxiv(args.papers, args.write_cache)
+    return cmd_validate(args.papers)
 
 
 if __name__ == "__main__":

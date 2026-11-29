@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below. The data is licensed CC-BY-4.0 (see LICENSE-DATA); the code is MIT."
+title: "Transformer Evolution"
+type: software
+authors:
+  - alias: "h9-tec"
+license: MIT
+keywords:
+  - transformer
+  - architecture
+  - open-weights

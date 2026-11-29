@@ -19,13 +19,12 @@ from pathlib import Path
 from typing import get_args
 
 from evo.adoption import LANE_FIELDS, adoption, variants_of
-from evo.arxiv import ArxivMeta, bibtex
+from evo.arxiv import ArxivMeta, bibkey, bibtex, load_cache
 from evo.fetch import load_models, raw_path
 from evo.normalize import normalize, unknown_fields
 from evo.papers import load_papers
 from evo.schema import Arch, ArchFamily, ModelRelease, Paper, ShippedRecord
 
-_ARXIV = re.compile(r"^\d{4}\.\d{4,5}$")
 FAMILIES: tuple[str, ...] = get_args(ArchFamily)
 BOOL_SERIES = ("qk_norm", "ffn_gated", "moe")  # a "true" value joins papers by field name
 
@@ -97,12 +96,28 @@ def adoption_tree(records: list[ShippedRecord]) -> dict:
     }
 
 
-def paper_bibtex(p: Paper) -> str | None:
-    """BibTeX from the paper's own fields (no network); None without an arXiv source."""
-    if not _ARXIV.match(p.source):
-        return None
-    meta = ArxivMeta(title=p.title or p.name, v1_date=str(p.date), authors=[p.authors_short])
-    return bibtex(p, meta)
+def build_bib(papers: list[Paper], meta: dict[str, ArxivMeta]) -> tuple[dict[str, str], str]:
+    """({paper id: bibkey}, papers.bib text). Papers sharing a source share one entry; two
+    different sources that produce the same key get a, b, ... suffixes (in source order)."""
+    by_source: dict[str, list[Paper]] = {}
+    for p in papers:
+        by_source.setdefault(p.source, []).append(p)
+    taken: dict[str, str] = {}  # key -> source
+    entries: list[tuple[str, str]] = []
+    keys: dict[str, str] = {}
+    for src in sorted(by_source):
+        first = by_source[src][0]
+        m = meta.get(src)
+        base = key = bibkey(first, m)
+        n = 0
+        while key in taken:
+            key = base + "abcdefghijklmnopqrstuvwxyz"[n % 26] * (n // 26 + 1)
+            n += 1
+        taken[key] = src
+        entries.append((key, bibtex(first, m, key)))
+        for p in by_source[src]:
+            keys[p.id] = key
+    return keys, "\n\n".join(e for _, e in sorted(entries)) + "\n"
 
 
 def _key(s: str) -> str:
@@ -149,7 +164,7 @@ def _cell(v: object) -> object:
 
 
 def build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path,
-          report_file: Path | None) -> dict:
+          report_file: Path | None, meta_file: Path | None = None) -> dict:
     dist = Path(dist)
     dist.mkdir(parents=True, exist_ok=True)
     records, rows, source, warnings = shipped_records(models_file, raw_dir, report_file)
@@ -164,7 +179,12 @@ def build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path,
     (dist / "adoption.json").write_text(json.dumps(tree, indent=1) + "\n")
 
     papers = load_papers(papers_dir)
-    prow = [p.model_dump(mode="json") | {"bibtex": paper_bibtex(p)} for p in papers]
+    meta = load_cache(meta_file) if meta_file is not None else {}
+    keys, bib = build_bib(papers, meta)
+    (dist / "papers.bib").write_text(bib)
+    entries = {re.match(r"@\w+\{([^,]+),", e).group(1): e for e in bib.strip().split("\n\n")}
+    prow = [p.model_dump(mode="json") | {"bibkey": keys[p.id], "bibtex": entries[keys[p.id]]}
+            for p in papers]
     (dist / "papers.json").write_text(json.dumps(prow, indent=1, ensure_ascii=False) + "\n")
     join = variant_join(papers, records)
     (dist / "variant_join.json").write_text(json.dumps(join, indent=1) + "\n")
@@ -188,5 +208,5 @@ def build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path,
 
     counts = {a: sum(r.access == a for r in records) for a in ("ok", "refused", "missing")}
     return {"records": len(records), "access": counts, "access_source": source,
-            "papers": len(papers), "variant_matched": len(join["matched"]),
+            "papers": len(papers), "bib_entries": len(entries), "variant_matched": len(join["matched"]),
             "variant_mismatched": len(join["mismatched"]), "warnings": warnings}

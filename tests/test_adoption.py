@@ -203,7 +203,7 @@ def test_build_writes_outputs_with_report(tree: Path):
     assert ad["attention"]["attention"]["decoder"]["quarter"][0]["period"] == "2023Q3"
     papers = {p["id"]: p for p in json.loads((dist / "papers.json").read_text())}
     assert "eprint = {2305.13245}" in papers["gqa"]["bibtex"]
-    assert papers["odd"]["bibtex"] is None
+    assert papers["odd"]["bibtex"].startswith("@misc{")
     join = json.loads((dist / "variant_join.json").read_text())
     assert [m["id"] for m in join["mismatched"]] == ["odd"]
     assert [m["id"] for m in join["matched"]] == ["gqa"]
