@@ -36,7 +36,7 @@ export function headlineSeries(adoption, lane, family = 'decoder') {
 }
 
 /** Inline SVG: the share line (gaps where a year had no releases), a dot per year and its n below. */
-export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor' } = {}) {
+export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor', asOfYear = new Date().getUTCFullYear() } = {}) {
   const pts = series.points;
   const padX = 8, top = 6, plotH = h - 36;
   const X = (i) => padX + (pts.length > 1 ? (i * (w - 2 * padX)) / (pts.length - 1) : (w - 2 * padX) / 2);
@@ -53,29 +53,30 @@ export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor' }
     return `<polygon class="area" points="${s[0][0]},${Y(0)} ${xy} ${s[s.length - 1][0]},${Y(0)}"/><polyline class="line" points="${xy}"/>`;
   }).join('');
   const dots = pts.map((p, i) => {
-    const title = p.total ? `${p.year}: ${p.count} of ${p.total} releases (${pct(p.share)})` : `${p.year}: no releases`;
+    const yl = p.year === asOfYear ? `${p.year} to date` : `${p.year}`; // the current year is still partial
+    const title = p.total ? `${yl}: ${p.count} of ${p.total} releases (${pct(p.share)})` : `${yl}: no releases`;
     const mark = p.total
       ? `<circle class="dot${p === series.last ? ' last-dot' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(p.share).toFixed(1)}" r="${p === series.last ? 3.2 : 2.2}"/>`
       : '';
     return `<g><title>${esc(title)}</title>${mark}<text class="n" x="${X(i).toFixed(1)}" y="${h - 15}">${p.total}</text></g>`;
   }).join('');
   const first = pts[0]?.year, lastY = pts[pts.length - 1]?.year;
-  const years = pts.length ? `<text class="yl" x="${X(0) - 4}" y="${h - 2}">${first}</text><text class="yl" x="${X(pts.length - 1) + 4}" y="${h - 2}" text-anchor="end">${lastY}</text>` : '';
-  const desc = `${series.label}, ${first} to ${lastY}: ` + pts.filter((p) => p.total).map((p) => `${p.year} ${pct(p.share)} of ${p.total}`).join(', ');
+  const years = pts.length ? `<text class="yl" x="${X(0) - 4}" y="${h - 2}">${first}</text><text class="yl" x="${X(pts.length - 1) + 4}" y="${h - 2}" text-anchor="end">${lastY === asOfYear ? `${lastY} to date` : lastY}</text>` : '';
+  const desc = `${series.label}, ${first} to ${lastY}${lastY === asOfYear ? ' to date' : ''}: ` + pts.filter((p) => p.total).map((p) => `${p.year} ${pct(p.share)} of ${p.total}`).join(', ');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(desc)}" style="--spark: ${color}">`
     + `<line class="base" x1="${padX}" x2="${w - padX}" y1="${Y(0)}" y2="${Y(0)}"/><line class="top" x1="${padX}" x2="${w - padX}" y1="${Y(1)}" y2="${Y(1)}"/>`
     + `${line}${dots}${years}</svg>`;
 }
 
 /** The strip's list items, one per lane with a headline, in lanes.json order. */
-export function stripHtml(lanesJson, adoption) {
+export function stripHtml(lanesJson, adoption, { asOfYear } = {}) {
   const items = (lanesJson?.lanes || []).filter((l) => l.headline).map((l) => {
     const s = headlineSeries(adoption, l);
     const last = s.last
       ? `<p class="last-v num"><span class="last">${pct(s.last.share)}</span> <span class="last-n">n=${s.last.total}</span></p>`
       : '<p class="last-v num">unknown</p>';
     return `<li style="--lane: var(${esc(l.color)})"><a class="strip-lane" href="lane.html?l=${esc(l.id)}">${esc(l.name)}</a>`
-      + `<span class="strip-label">${esc(s.label)}</span>${sparklineSvg(s, { color: `var(${l.color})` })}${last}</li>`;
+      + `<span class="strip-label">${esc(s.label)}</span>${sparklineSvg(s, { color: `var(${l.color})`, ...(asOfYear ? { asOfYear } : {}) })}${last}</li>`;
   });
   return items.join('\n      ');
 }

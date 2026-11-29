@@ -47,6 +47,14 @@ describe('sparklineSvg and stripHtml', () => {
     expect(svg).toContain('<title>2019: no releases</title>');
   });
 
+  it('marks the current year as partial ("to date") on the axis and in its title', () => {
+    const svg = sparklineSvg(headlineSeries(adoption, lanes.lanes[0]), { asOfYear: 2024 });
+    expect(svg).toContain('>2024 to date</text>');
+    expect(svg).toContain('<title>2024 to date: 10 of 18 releases (56%)</title>');
+    expect(sparklineSvg(headlineSeries(adoption, lanes.lanes[0]), { asOfYear: 2026 })).not.toContain('to date');
+    expect(stripHtml(lanes, adoption, { asOfYear: 2024 })).toContain('2024 to date');
+  });
+
   it('has one item per lane with a headline, linked to its lane page', () => {
     const html = stripHtml(lanes, adoption);
     expect((html.match(/<li[ >]/g) || []).length).toBe(3);

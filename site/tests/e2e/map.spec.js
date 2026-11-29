@@ -39,28 +39,85 @@ test('every station hittable at k=1', async ({ page }) => {
   expect(await page.locator('#map g.st').count()).toBeGreaterThanOrEqual(921);
 });
 
-test('tab does not change selection', async ({ page }) => {
+const active = (page) => page.evaluate(() => {
+  const a = document.activeElement;
+  const d = a?.__data__;
+  return { inMap: !!a?.closest?.('#map'), st: !!a?.matches?.('#map g.st'), on: !!a?.classList?.contains('on'), id: d?.id, name: d?.name, lane: d?.lane, t: d?.t, label: a?.getAttribute?.('aria-label') };
+});
+
+test('map is one tab stop', async ({ page }) => {
+  await openMap(page);
+  expect(await page.locator('#map g.st[tabindex="0"]').count()).toBe(1);
+  await page.locator('#find').focus();
+  await page.keyboard.press('Tab');
+  const a = await active(page);
+  expect(a.st).toBe(true);
+  expect(a.label).toContain(a.name); // the focused station announces itself
+  await page.keyboard.press('Tab');
+  expect((await active(page)).inMap).toBe(false);
+  await page.keyboard.press('Shift+Tab');
+  expect((await active(page)).id).toBe(a.id); // back onto the same station
+});
+
+test('arrow keys move along a lane', async ({ page }) => {
+  await openMap(page);
+  await page.locator('#find').focus();
+  await page.keyboard.press('Tab');
+  const a = await active(page);
+  await page.keyboard.press('ArrowRight');
+  const b = await active(page);
+  expect(b.lane).toBe(a.lane);
+  expect(b.t).toBeGreaterThanOrEqual(a.t);
+  expect(b.id).not.toBe(a.id);
+  expect(b.on).toBe(true); // focus highlights
+  expect(await page.locator('#map g.st[tabindex="0"]').count()).toBe(1);
+  await page.keyboard.press('ArrowLeft');
+  expect((await active(page)).id).toBe(a.id);
+  await page.keyboard.press('End');
+  const end = await active(page);
+  expect(end.lane).toBe(a.lane);
+  const maxT = await page.evaluate((lane) => Math.max(...[...document.querySelectorAll('#map g.st')].map((g) => g.__data__).filter((p) => p.lane === lane).map((p) => p.t)), a.lane);
+  expect(end.t).toBe(maxT);
+  await page.keyboard.press('Home');
+  expect((await active(page)).id).toBe(a.id);
+  await page.keyboard.press('ArrowDown');
+  const down = await active(page);
+  expect(down.lane).not.toBe(a.lane);
+  await page.keyboard.press('ArrowUp');
+  expect((await active(page)).lane).toBe(a.lane);
+});
+
+test('moving focus does not change selection; Enter selects', async ({ page }) => {
   await openMap(page);
   await expect(page.locator('.d-empty')).toBeVisible(); // nothing is selected until the reader picks a station
   const name = page.locator('#d-name');
-  await page.locator('#map g.st').nth(40).focus();
+  await page.locator('#find').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const first = await active(page);
+  await expect(name).toHaveText(first.name);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await expect(name).toHaveText(first.name);
+  const moved = await active(page);
+  expect(moved.on).toBe(true);
+  await page.keyboard.press('Tab'); // leaves the map, selection stays
+  await expect(name).toHaveText(first.name);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(' ');
+  await expect(name).toHaveText((await active(page)).name);
+});
+
+test('escape clears selection', async ({ page }) => {
+  await openMap(page);
+  await page.locator('#find').focus();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.locator('.d-empty')).toBeHidden();
-  const before = await name.textContent();
-  expect(before).toBe(await page.locator('#map g.st').nth(40).evaluate((g) => g.__data__.name));
-  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-  await expect(name).toHaveText(before);
-  const focused = await page.evaluate(() => {
-    const a = document.activeElement;
-    return { st: a.matches('#map g.st'), on: a.classList.contains('on'), name: a.__data__.name };
-  });
-  expect(focused.st).toBe(true);
-  expect(focused.on).toBe(true); // focus highlights
-  await page.keyboard.press('Enter');
-  await expect(name).toHaveText(focused.name);
-  await page.keyboard.press('Tab');
-  await page.keyboard.press(' ');
-  await expect(name).not.toHaveText(focused.name);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.d-empty')).toBeVisible();
+  await expect(page.locator('#detail')).toHaveAttribute('data-empty', '');
+  expect(await page.locator('#map .lb.on').count()).toBe(0);
+  expect((await active(page)).st).toBe(true); // focus stays on the map
 });
 
 test('detail panel: builds on, built upon by with N more, shipped in, open part', async ({ page }) => {

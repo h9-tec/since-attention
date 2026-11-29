@@ -62,10 +62,54 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
   const st = gSt.selectAll('g.st').data(papers, (p) => p.id).enter().append('g')
     .attr('class', (p) => 'st' + (p.shipped_in.length ? ' shipped' : ''))
     .attr('data-id', (p) => p.id)
-    .attr('tabindex', 0).attr('role', 'button')
+    .attr('tabindex', -1).attr('role', 'button')
     .attr('aria-label', (p) => `${p.name}, ${p.authors_short}, ${p.date}. ${p.fix}`);
   st.append('circle').attr('r', radius);
   st.sort((a, b) => (a.weight || 0) - (b.weight || 0)).order(); // lighter stations draw on top so no centre is buried
+
+  // Keyboard: the map is one Tab stop (roving tabindex). Within it, Left/Right walk a lane by date,
+  // Up/Down jump to the nearest-dated station in the lane above/below, Home/End go to a lane's
+  // ends, Enter/Space select, Escape clears the selection. Each station announces its aria-label.
+  const laneOrder = G.lanes.map((l) => l.id);
+  const inLane = new Map(laneOrder.map((id) => [id, papers.filter((p) => p.lane === id)
+    .sort((a, b) => a.t - b.t || pos.get(a.id).x - pos.get(b.id).x || (a.id < b.id ? -1 : 1))]));
+  const stEl = new Map();
+  st.each(function (p) { stEl.set(p.id, this); });
+  let current = inLane.get(laneOrder[0])[0];
+  const setCurrent = (p) => {
+    stEl.get(current.id)?.setAttribute('tabindex', '-1');
+    current = p;
+    stEl.get(p.id).setAttribute('tabindex', '0');
+  };
+  setCurrent(current);
+  function neighbour(p, key) {
+    const lane = inLane.get(p.lane), i = lane.indexOf(p);
+    if (key === 'ArrowLeft') return lane[i - 1];
+    if (key === 'ArrowRight') return lane[i + 1];
+    if (key === 'Home') return lane[0];
+    if (key === 'End') return lane[lane.length - 1];
+    const li = laneOrder.indexOf(p.lane) + (key === 'ArrowUp' ? -1 : 1);
+    const other = inLane.get(laneOrder[li]);
+    if (!other) return null;
+    const x0p = pos.get(p.id).x;
+    return other.reduce((best, q) => {
+      const d = Math.abs(q.t - p.t), bd = Math.abs(best.t - p.t);
+      return d < bd || (d === bd && Math.abs(pos.get(q.id).x - x0p) < Math.abs(pos.get(best.id).x - x0p)) ? q : best;
+    });
+  }
+  function focusStation(p) {
+    setCurrent(p);
+    const px = sx(p);
+    if (px < X0 || px > X1) svg.call(zoom.transform, zoomIdentity.translate(Wd / 2 - pos.get(p.id).x * T.k, 0).scale(T.k));
+    stEl.get(p.id).focus();
+  }
+  function clearSelection() {
+    selected = null;
+    detail.dataset.empty = '';
+    restore();
+    if (document.activeElement?.matches?.('#map g.st')) highlight(select(document.activeElement).datum());
+    drawLabels();
+  }
 
   let selected = null;
   let rootsBox = null;
@@ -129,6 +173,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     selected = p.id;
     highlight(p);
     delete detail.dataset.empty;
+    setCurrent(p); // Tab back into the map lands on the selected station
     const src = /^\d{4}\.\d{4,5}$/.test(p.source) ? `https://arxiv.org/abs/${p.source}` : p.source;
     select('#d-name').text(p.name);
     const unchecked = p.verified === true ? '' : ' <span class="unchecked">source not machine-checked</span>';
@@ -152,8 +197,15 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     else { svg.classed('map-dim', false); st.classed('on', false).classed('rel', false); gX.selectAll('path.xfer').classed('on', false); }
   }
   st.on('click', (ev, p) => select_(p, false))
-    .on('keydown', (ev, p) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select_(p, false); } })
-    .on('focus', (ev, p) => highlight(p))
+    .on('keydown', (ev, p) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select_(p, false); return; }
+      if (ev.key === 'Escape') { if (selected) { ev.preventDefault(); clearSelection(); } return; }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      const q = neighbour(p, ev.key);
+      if (q && q !== p) focusStation(q);
+    })
+    .on('focus', (ev, p) => { setCurrent(p); highlight(p); })
     .on('blur', restore)
     .on('mouseenter', (ev, p) => highlight(p))
     .on('mouseleave', restore);
