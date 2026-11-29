@@ -15,9 +15,14 @@ Conventions
   (global) attention layers; ``layer_mix`` counts layers per token-mixer kind. For a
   parallel hybrid (several mixers inside one layer, e.g. Falcon-H1) every kind present
   in a layer counts it, so the counts may sum to more than ``layers``.
-* ``kv_bytes_per_token`` (bf16) is the KV cache that grows with context: when a model
-  has a ``layer_mix``, only full-attention layers are counted (sliding windows and
-  recurrent states are bounded). MLA: ``layers * (kv_lora_rank + qk_rope_head_dim) * 2``;
+* ``kv_bytes_per_token`` (bf16) is the K/V cache that grows without bound with context,
+  excluding index / auxiliary caches (e.g. sparse-attention indexer keys). Per layer kind
+  (:data:`_GROWING_KINDS`): full-attention layers count, and so do sparse-selection layers
+  that still cache every token's K/V (MiniMax-M3 ``block_sparse``); sliding-window layers
+  (cache capped at the window, cache_utils.py DynamicSlidingWindowLayer) and recurrent /
+  linear states count 0. A homogeneous model whose every layer is sliding (no
+  ``layer_mix``, ``sliding_window`` set: Mistral-7B-v0.1, Phi-3-mini-4k) is therefore 0.
+  MLA: ``layers * (kv_lora_rank + qk_rope_head_dim) * 2``;
   otherwise ``layers * kv_heads * (head_dim + v_head_dim) * 2`` (``v_head_dim`` defaults
   to ``head_dim``, giving the usual ``2 * layers * kv_heads * head_dim * 2``).
 * MoE: ``moe_shared`` is 0 for an MoE without shared experts; all three are ``None``
@@ -246,11 +251,17 @@ def _gpt2(c: dict) -> dict:
     return out
 
 
+def _openai_afn(afn: Any) -> str:
+    # modeling_openai.py ACT_FNS = {"relu", "silu", "gelu": gelu_new, "swish": silu}: the
+    # "gelu" key dispatches to gelu_new, the tanh approximation (activations.py NewGELU).
+    return "gelu_tanh" if afn == "gelu" else _act(afn)
+
+
 def _openai_gpt(c: dict) -> dict:
     # GPT-1 keeps the original post-LN block (modeling_openai.py Block: ln_1(x + attn(x))).
     out = _decoder(c, tied_default=True)  # configuration_openai.py default
     out.update(norm="layernorm", norm_position="post", positional="learned", qk_norm=False,
-               rope_theta=None, activation=_act(c.get("afn", "gelu")),
+               rope_theta=None, activation=_openai_afn(c.get("afn", "gelu")),
                ffn_gated=False)  # modeling_openai.py MLP c_fc -> act -> c_proj
     return out
 
@@ -508,7 +519,13 @@ def _deepseek_v4(c: dict) -> dict:
     # DeepSeek-V4: shared-KV MQA (one KV head, head_dim 512) whose cache is compressed per
     # layer: compress ratio 4 = compressed sparse attention, 128 = heavily compressed
     # (configuration_deepseek_v4.py _COMPRESS_RATIO_TO_LAYER_TYPE). Pre-norm RMSNorm.
-    out = _llama_like(tied_default=False)(c)
+    # modeling_deepseek_v4.py DeepseekV4Attention RMS-normalizes the projected Q (q_b_norm)
+    # and the shared KV (kv_norm) before rotary in every layer: QK-norm. CSA/HCA layers (the
+    # global ones) rotate with the "compress" base = compress_rope_theta (+ YaRN);
+    # sliding layers use rope_theta unscaled (configuration_deepseek_v4.py rope_parameters).
+    out = _llama_like(qk_norm=True, tied_default=False)(c)
+    if (ct := _float(c.get("compress_rope_theta"))) is not None:
+        out["rope_theta"] = ct
     n = out["layers"] or 0
     ratios = c.get("compress_ratios")
     names = {0: "sliding", 4: "compressed_sparse", 128: "heavily_compressed"}
@@ -700,7 +717,7 @@ def _longcat(c: dict) -> dict:
     zero = _int(c.get("zero_expert_num")) or 0
     if out["moe_experts"] and zero:
         out["moe_experts"] += zero
-        out["_warnings"] = [f"top-k includes {zero} zero-compute experts"]
+        out.setdefault("_warnings", []).append(f"top-k includes {zero} zero-compute experts")
     return out
 
 
@@ -835,13 +852,24 @@ def _attention(f: dict) -> str:
     return "unknown"
 
 
+# layer_mix kinds whose K/V cache grows with every token (see module docstring).
+_GROWING_KINDS = frozenset({"full", "block_sparse"})
+
+
 def _kv_bytes(f: dict) -> int | None:
     if "_kv_bytes" in f:
         return f["_kv_bytes"]
     layers = f.get("_kv_layers")
     if layers is None:
         mix = f.get("layer_mix")
-        layers = sum(n for k, n in mix.items() if "full" in k) if mix else f.get("layers")
+        if mix:
+            layers = sum(n for k, n in mix.items() if k in _GROWING_KINDS)
+        elif f.get("sliding_window") is not None:
+            return 0  # every layer is sliding-window: the cache is bounded by the window
+        else:
+            layers = f.get("layers")
+    if layers == 0:
+        return 0
     if not layers:
         return None
     if f["attention"] == "MLA":

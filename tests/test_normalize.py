@@ -302,3 +302,75 @@ def test_falcon_h1_parallel_hybrid_counts_both():
     a = arch("tiiuae__Falcon-H1-34B-Base")
     assert a.layer_mix == {"full": a.layers, "mamba2": a.layers}
     assert a.kv_bytes_per_token == a.layers * a.kv_heads * a.head_dim * 2 * 2
+
+
+def test_deepseek_v4_qk_norm_and_theta():
+    """All 61 main layers of DeepSeek-V4-Pro are CSA/HCA (compress_ratios 4/128). In
+    modeling_deepseek_v4.py (transformers 5.23.0) DeepseekV4Attention RMS-normalizes the
+    projected Q (q_b_norm) and the shared KV (kv_norm) before rotary, and CSA/HCA layers
+    rotate with the "compress" rope base = config compress_rope_theta."""
+    cfg = load("deepseek-ai__DeepSeek-V4-Pro-Base")
+    a = arch("deepseek-ai__DeepSeek-V4-Pro-Base")
+    assert sum(a.layer_mix.values()) == a.layers == 61
+    assert "sliding" not in a.layer_mix
+    assert a.qk_norm is True
+    assert a.rope_theta == float(cfg["compress_rope_theta"]) == 160000.0
+    assert a.rope_scaling == "yarn"
+    assert a.attention == "MQA" and a.kv_bytes_per_token is None
+
+
+def test_kv_bytes_minimax_m3_counts_sparse_layers():
+    """MiniMax-M3 caches K/V in every layer before block selection
+    (modeling_minimax_m3_vl.py MiniMaxM3VLAttention: past_key_values.update precedes
+    the indexer), so all 60 layers grow; the index cache is excluded."""
+    t = load("MiniMaxAI__MiniMax-M3")["text_config"]
+    a = arch("MiniMaxAI__MiniMax-M3")
+    n, kv, hd = t["num_hidden_layers"], t["num_key_value_heads"], t["head_dim"]
+    assert (n, kv, hd) == (60, 4, 128)
+    assert a.kv_bytes_per_token == n * kv * hd * 2 * 2 == 122880
+
+
+def test_kv_bytes_all_sliding_is_zero():
+    """Every Mistral-7B-v0.1 / Phi-3-mini-4k layer is sliding-window: the cache stops
+    growing once the window fills, so nothing grows without bound."""
+    a = arch("mistralai__Mistral-7B-v0.1")
+    assert a.sliding_window == 4096 and a.layer_mix is None
+    assert a.kv_bytes_per_token == 0
+    p = arch("microsoft__Phi-3-mini-4k-instruct")
+    assert p.sliding_window == 2047 and p.kv_bytes_per_token == 0
+    # Sliding layers of a mixed model still count 0; only full layers grow.
+    g = arch("google__gemma-2-27b")
+    assert g.kv_bytes_per_token == g.layer_mix["full"] * g.kv_heads * g.head_dim * 2 * 2
+    assert "kv_bytes_per_token" not in unknown_fields(a)
+
+
+def test_olmo_hybrid_top_level_fields_describe_full_layers():
+    """Top-level norm fields describe the full-attention layers (post-sublayer, OLMo-2
+    style); layer_mix carries the 24 Gated DeltaNet (pre-norm) + 8 full layers."""
+    a = arch("allenai__Olmo-Hybrid-7B")
+    assert a.norm_position == "post-sublayer"
+    assert a.layer_mix == {"gated_deltanet": 24, "full": 8}
+
+
+def test_gpt1_gelu_tanh():
+    """openai-gpt afn=gelu maps to gelu_new, the tanh approximation
+    (modeling_openai.py ACT_FNS["gelu"] = gelu_new)."""
+    cfg = load("openai-community__openai-gpt")
+    assert cfg["afn"] == "gelu"
+    a = arch("openai-community__openai-gpt")
+    assert a.activation == "gelu_tanh" and a.ffn_gated is False
+    assert normalize(dict(cfg, afn="relu"))[0].activation == "relu"
+
+
+def test_longcat_appends_warnings(monkeypatch):
+    """_longcat must keep warnings the base adapter already recorded."""
+    import evo.normalize as nz
+    base = nz._llama_like
+
+    def fake(**kw):
+        inner = base(**kw)
+        return lambda c: {**inner(c), "_warnings": ["base warning"]}
+    monkeypatch.setattr(nz, "_llama_like", fake)
+    _, warnings = normalize(load("meituan-longcat__LongCat-Flash-Chat"))
+    assert "base warning" in warnings
+    assert "top-k includes 256 zero-compute experts" in warnings
