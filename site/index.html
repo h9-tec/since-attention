@@ -30,6 +30,9 @@
         <ol class="changes" id="changes" aria-live="polite"><!--hero:changes--></ol>
       </div>
       <figure class="fig">
+        <div class="tower-ctl" id="tower-ctl" role="group" aria-label="Tower shown in Figure 1" hidden>
+          <button type="button" data-tower="enc" aria-pressed="false">Encoder</button><button type="button" data-tower="dec" aria-pressed="true">Decoder</button>
+        </div>
         <svg id="block" viewBox="0 0 560 900" role="img" aria-labelledby="fig-cap">
           <title>The Transformer block as drawn in Figure 1 of the 2017 paper, redrawn for the selected year</title>
         </svg>
@@ -44,7 +47,7 @@
   <section class="lanes container" id="lanes" aria-labelledby="h-lanes">
     <div class="lanes-head">
       <h2 id="h-lanes">{{papers}} papers, {{lanes}} parts of the block</h2>
-      <p>One line per part. Filled stations shipped in a flagship model. Zoom in and smaller papers get their names.</p>
+      <p><span class="for-map">One line per part. Filled stations shipped in a flagship model. Zoom in and smaller papers get their names.</span><span class="for-tl">One line per part. Open a part for its most important papers, oldest first; filled stations shipped in a flagship model.</span></p>
     </div>
     <div class="map-tools">
       <button type="button" id="zoom-in" aria-label="Zoom in">Zoom in</button>
@@ -57,6 +60,7 @@
     <div class="map-wrap" id="map-wrap">
       <svg id="map" viewBox="0 0 1640 {{mapH}}" role="group" aria-label="Subway map of papers by part of the block and year"></svg>
     </div>
+    <div class="tl" id="timeline" hidden></div>
     <p class="map-error" id="map-error" hidden></p>
     <noscript>
       <p class="map-noscript">The map is drawn with JavaScript. Each part of the block has its own page with its papers:</p>
