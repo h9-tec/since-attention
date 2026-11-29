@@ -83,7 +83,8 @@ function pagesPlugin() {
         .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
-        .replaceAll('{{lanes}}', lanes ? String(lanes.lanes.length) : '');
+        .replaceAll('{{lanes}}', lanes ? String(lanes.lanes.length) : '')
+        .replace('<!--citation-->', () => esc(readFileSync(resolve(root, '../CITATION.cff'), 'utf8')));
     },
   };
 }

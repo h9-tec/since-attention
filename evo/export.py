@@ -1,4 +1,4 @@
-"""`evo export-site [OUT_DIR]`: the JSON files the static site reads (and nothing else).
+"""`evo export-site [OUT_DIR]`: the static site's data files and downloads.
 
 The site reads only these files, so the shapes below are its contract. OUT_DIR defaults to
 site/public/data/ (gitignored, regenerated). Everything is offline: it reruns `evo build`
@@ -17,6 +17,9 @@ trends.json     as written by evo.trends: {as_of, n_releases, min_n, windows: {n
 papers.json     [Paper + {bibkey, bibtex}]; every Paper field (id, name, lane, also_lanes,
                 source, date, problem, fix, builds_on, replaces, variant, verified, ...).
 papers.bib      all BibTeX entries (download link).
+shipped.csv     flat release and architecture rows with config pins and access status.
+adoption.csv    flat adoption points with lane, field, architecture family and granularity.
+papers.csv      flat paper records with a has_bibtex column.
 reported.json   {model_id: [{field, value, source_url, source_type, date, confidence}]} for
                 closed models. Shown only on the closed-models page and spec sheets.
 reference.json  [one row per year, 2017-2026]:
@@ -64,9 +67,9 @@ from evo.fetch import raw_path
 from evo.reported import load_reported
 from evo.schema import Claim
 
-EXPORT_FILES = ("shipped.json", "adoption.json", "trends.json", "papers.json", "papers.bib",
-                "reported.json", "reference.json", "lanes.json", "meta.json")
-FROM_BUILD = ("shipped.json", "adoption.json", "trends.json", "papers.json", "papers.bib")
+FROM_BUILD = ("shipped.json", "shipped.csv", "adoption.json", "adoption.csv", "trends.json",
+              "papers.json", "papers.csv", "papers.bib")
+EXPORT_FILES = (*FROM_BUILD, "reported.json", "reference.json", "lanes.json", "meta.json")
 SITE_DATA = Path("site/public/data")
 FACTS = ("context", "vocab", "layers", "experts")
 CLAIM_FIELD = {"context": "context", "vocab": "vocab", "layers": "layers",
