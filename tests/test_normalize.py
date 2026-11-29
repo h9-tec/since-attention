@@ -294,3 +294,11 @@ def test_hy_v3_qk_norm_absent_is_unknown():
     assert normalize(cfg)[0].qk_norm is True
     del cfg["qk_norm"]
     assert normalize(cfg)[0].qk_norm == "unknown"
+
+
+def test_falcon_h1_parallel_hybrid_counts_both():
+    # Every Falcon-H1 layer runs attention and Mamba2 heads in parallel: both kinds in
+    # every layer, so the counts sum to twice the layer count.
+    a = arch("tiiuae__Falcon-H1-34B-Base")
+    assert a.layer_mix == {"full": a.layers, "mamba2": a.layers}
+    assert a.kv_bytes_per_token == a.layers * a.kv_heads * a.head_dim * 2 * 2

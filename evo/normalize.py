@@ -12,7 +12,9 @@ transformers 5.23.0, the version these adapters were checked against.
 Conventions
 -----------
 * ``attention`` / ``kv_heads`` / ``head_dim`` / ``positional`` describe the full
-  (global) attention layers; ``layer_mix`` counts layers per token-mixer kind.
+  (global) attention layers; ``layer_mix`` counts layers per token-mixer kind. For a
+  parallel hybrid (several mixers inside one layer, e.g. Falcon-H1) every kind present
+  in a layer counts it, so the counts may sum to more than ``layers``.
 * ``kv_bytes_per_token`` (bf16) is the KV cache that grows with context: when a model
   has a ``layer_mix``, only full-attention layers are counted (sliding windows and
   recurrent states are bounded). MLA: ``layers * (kv_lora_rank + qk_rope_head_dim) * 2``;
@@ -665,11 +667,11 @@ def _nemotron_h(c: dict) -> dict:
 
 
 def _falcon_h1(c: dict) -> dict:
-    # Falcon-H1: every layer runs attention and Mamba2 in parallel (modeling_falcon_h1.py),
-    # so the mix is one kind; it is kept to mark the model as hybrid. Pre-norm RMSNorm.
+    # Falcon-H1: every layer runs attention and Mamba2 heads in parallel (modeling_falcon_h1.py),
+    # so both kinds are present in every layer and each counts all layers. Pre-norm RMSNorm.
     out = _llama_like(tied_default=False)(c)
     n = out["layers"] or 0
-    out["layer_mix"] = {"full+mamba2": n} if n else None
+    out["layer_mix"] = {"full": n, "mamba2": n} if n else None
     return out
 
 

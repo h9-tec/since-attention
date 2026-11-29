@@ -126,6 +126,8 @@ class Arch(BaseModel):
     tied_embeddings: bool | Literal["unknown"]
     kv_bytes_per_token: int | None
     # Layers per token-mixer kind, e.g. {"gated_deltanet": 45, "full": 15}; None when homogeneous.
+    # Parallel hybrids (attention and Mamba2 heads inside every layer, e.g. Falcon-H1) count each
+    # layer once per kind, so the counts may sum to more than `layers`.
     layer_mix: dict[str, int] | None = None
 
 

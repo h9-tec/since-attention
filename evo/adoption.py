@@ -4,6 +4,9 @@ Counting rules (spec §10b): only `access == "ok"` records; one denominator per
 `arch_family`; `"unknown"` is its own variant and is never dropped; multi-label fields
 (`layer_mix`) add one count per variant a release uses while `total` stays the number
 of releases in the period.
+
+dist/adoption.json shape (written by evo.build): one series per (lane, field), so
+`{lane: {field: {arch_family: {"year"|"quarter": [AdoptionPoint, ...]}}}}`.
 """
 from __future__ import annotations
 
@@ -14,17 +17,19 @@ from pydantic import BaseModel
 
 from evo.schema import Arch, ArchFamily, ShippedRecord
 
-# Lane -> series; the first field is the lane's primary series. `moe` and `layer_mix`
-# are derived (see `variants_of`); every other name is an `Arch` attribute.
+# Lane -> series; the first field is the lane's primary series. `moe`, `layer_mix` and
+# `attention_mix` are derived (see `variants_of`); every other name is an `Arch` attribute.
+# `attention_mix` is `layer_mix` without the kinds that are not token mixers (`ffn_only`).
 LANE_FIELDS: dict[str, list[str]] = {
-    "attention": ["attention", "layer_mix"],
+    "attention": ["attention", "attention_mix"],
     "positional": ["positional", "rope_scaling"],
     "normalization": ["norm", "norm_position", "qk_norm"],
     "ffn": ["ffn_gated", "activation", "moe"],
     "block": ["layer_mix"],
 }
 
-DERIVED = ("moe", "layer_mix")
+DERIVED = ("moe", "layer_mix", "attention_mix")
+NOT_ATTENTION_KINDS = frozenset({"ffn_only"})
 Period = Literal["year", "quarter"]
 
 
@@ -58,6 +63,9 @@ def variants_of(record: ShippedRecord, field: str) -> list[str]:
         return [_str(a.moe_experts is not None)]
     if field == "layer_mix":
         return sorted(a.layer_mix) if a.layer_mix else ["homogeneous"]
+    if field == "attention_mix":
+        kinds = sorted(set(a.layer_mix or ()) - NOT_ATTENTION_KINDS)
+        return kinds if len(kinds) > 1 else ["homogeneous"]  # one kind left: as normalize's _mix
     return [_str(getattr(a, field))]
 
 

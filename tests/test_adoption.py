@@ -65,6 +65,15 @@ def test_multilabel_hybrid():
     assert {(p.variant, p.count, p.total) for p in pts} == {("mamba", 1, 1), ("full", 1, 1)}
 
 
+def test_ffn_only_not_in_attention_series():
+    r = rec("nemotron-3", layer_mix={"mamba2": 23, "ffn_only": 23, "full": 6})
+    att = adoption([r], "attention_mix", "year", "decoder")
+    assert {p.variant for p in att} == {"mamba2", "full"}
+    assert {p.variant for p in adoption([r], "layer_mix", "year", "decoder")} == {
+        "mamba2", "ffn_only", "full"}
+    assert variants_of(rec("x", layer_mix={"ffn_only": 4, "full": 4}), "attention_mix") == ["homogeneous"]
+
+
 def test_homogeneous_layer_mix_variant():
     pts = adoption([rec("llama")], "layer_mix", "year", "decoder")
     assert [(p.variant, p.share) for p in pts] == [("homogeneous", 1.0)]
@@ -92,7 +101,7 @@ def test_derived_and_bool_variants():
 
 def test_lane_fields_cover_five_lanes():
     assert LANE_FIELDS == {
-        "attention": ["attention", "layer_mix"],
+        "attention": ["attention", "attention_mix"],
         "positional": ["positional", "rope_scaling"],
         "normalization": ["norm", "norm_position", "qk_norm"],
         "ffn": ["ffn_gated", "activation", "moe"],
