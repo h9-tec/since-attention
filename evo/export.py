@@ -11,7 +11,8 @@ shipped.json    {access_source, build_warnings: [str], records: [row]} where a r
 adoption.json   {lane: {field: {arch_family: {"year"|"quarter": [{period, variant, count,
                 total, share, model_ids}]}}}}. Config-derived lanes only (see lanes.json
                 `fields`); closed-model claims never enter it. `total` is the n to show.
-trends.json     as written by evo.trends: {windows: {now, before}, lanes: {lane: {fields:
+trends.json     as written by evo.trends: {as_of, n_releases, min_n, windows: {now, before},
+                lanes: {lane: {fields:
                 {field: {variants, rising, fading, thin}}}}}.
 papers.json     [Paper + {bibkey, bibtex}]; every Paper field (id, name, lane, also_lanes,
                 source, date, problem, fix, builds_on, replaces, variant, verified, ...).
@@ -25,7 +26,7 @@ reference.json  [one row per year, 2017-2026]:
                  basis: "config"|"reported"|"paper"|"unknown" (config when the pinned config
                    was read; else reported when any fact is a claim; else paper),
                  config_url | null,
-                 facts: {context, vocab, layers, experts: {value, display, basis, source,
+                 facts: {context, vocab, layers, experts: {value, display, basis, source, source_field? (config key used),
                    confidence?, source_type?}} (fact basis: config -> reported -> paper ->
                    unknown; value is an int when numeric, display is always a string and is
                    "unknown" when nothing gives the fact),
@@ -55,6 +56,7 @@ from pathlib import Path
 import yaml
 
 from evo.adoption import LANE_FIELDS
+from evo.fetch import raw_path
 from evo.reported import load_reported
 from evo.schema import Claim
 
@@ -137,7 +139,8 @@ LABELS: dict[str, dict[str, str]] = {
                    "rope": "RoPE (rotary)", "nope": "no positional encoding",
                    "nope-mixed": "RoPE in some layers, none in others"},
     "rope_scaling": {"none": "no scaling", "linear": "linear interpolation", "yarn": "YaRN",
-                     "llama3": "Llama 3 scaling"},
+                     "llama3": "Llama 3 scaling",
+                     "proportional": "proportional (partial rotary)"},
     "norm": {"layernorm": "LayerNorm", "rmsnorm": "RMSNorm"},
     "norm_position": {"post": "post-norm (after the residual add)",
                       "post-sublayer": "post-sublayer norm (inside the residual branch)",
@@ -146,9 +149,12 @@ LABELS: dict[str, dict[str, str]] = {
     "ffn_gated": {"true": "gated (GLU family)", "false": "plain MLP"},
     "activation": {"gelu": "GELU", "gelu_tanh": "GELU (tanh approximation)", "relu": "ReLU",
                    "relu2": "squared ReLU", "silu": "SiLU",
-                   "swigluoai": "clamped SwiGLU (gpt-oss)"},
+                   "swigluoai": "clamped SwiGLU (gpt-oss)",
+                   "situ": "SITU (Kimi-K3 activation)"},
     "moe": {"true": "mixture of experts", "false": "dense"},
 }
+for _m in LABELS.values():
+    _m["unknown"] = "not stated"
 
 
 def lanes_json() -> dict:
@@ -170,21 +176,44 @@ def _num(v: object) -> str:
     return f"{v:,}" if isinstance(v, int) else str(v)
 
 
-def _config_facts(arch: dict, url: str) -> dict:
-    def fact(value, display=None):
+# Config keys each fact may come from (union of the normalizer's lookups, in its order).
+SOURCE_KEYS = {
+    "context": ("max_position_embeddings", "n_positions", "max_sequence_length", "seq_length",
+                "model_max_length"),
+    "vocab": ("vocab_size", "padded_vocab_size"),
+    "layers": ("num_hidden_layers", "n_layer", "num_layers", "n_layers"),
+    "experts": ("num_local_experts", "n_routed_experts", "num_experts", "moe_num_experts"),
+}
+
+
+def _source_field(raw: dict | None, name: str) -> str | None:
+    if not raw:
+        return None
+    inner = raw.get("text_config")
+    c = inner if isinstance(inner, dict) else raw
+    return next((k for k in SOURCE_KEYS[name] if c.get(k) is not None), None)
+
+
+def _config_facts(arch: dict, url: str, raw: dict | None = None) -> dict:
+    def fact(value, display=None, name=None):
         if value is None and display is None:
             return None
-        return {"value": value, "display": display or _num(value), "basis": "config",
-                "source": url}
+        f = {"value": value, "display": display or _num(value), "basis": "config",
+             "source": url}
+        sf = _source_field(raw, name) if name else None
+        if sf:
+            f["source_field"] = sf
+        return f
 
-    out = {"context": fact(arch.get("max_context")), "vocab": fact(arch.get("vocab"))}
+    out = {"context": fact(arch.get("max_context"), name="context"),
+           "vocab": fact(arch.get("vocab"), name="vocab")}
     layers, mix = arch.get("layers"), arch.get("layer_mix")
     if layers is not None and mix:
         parts = ", ".join(f"{n} {_MIX.get(k, k)}" for k, n in
                           sorted(mix.items(), key=lambda kv: -kv[1]))
-        out["layers"] = fact(layers, f"{_num(layers)} ({parts})")
+        out["layers"] = fact(layers, f"{_num(layers)} ({parts})", "layers")
     else:
-        out["layers"] = fact(layers)
+        out["layers"] = fact(layers, name="layers")
     e, act, shared = arch.get("moe_experts"), arch.get("moe_active"), arch.get("moe_shared")
     if e is not None:
         d = f"{_num(e)} routed"
@@ -194,7 +223,7 @@ def _config_facts(arch: dict, url: str) -> dict:
             d += f", {act} active"
         if shared == 0:
             d += ", no shared"
-        out["experts"] = fact(e, d)
+        out["experts"] = fact(e, d, "experts")
     elif arch.get("adapter") is not None and act is None:
         out["experts"] = fact(0, "none")
     else:
@@ -209,7 +238,7 @@ def _claim_fact(c: Claim) -> dict:
 
 
 def reference_json(ref: list[dict], shipped_rows: list[dict],
-                   reported: dict[str, list[Claim]]) -> list[dict]:
+                   reported: dict[str, list[Claim]], raw_dir: Path | None = None) -> list[dict]:
     by_id = {r["release"]["id"]: r for r in shipped_rows}
     out = []
     for r in ref:
@@ -222,7 +251,11 @@ def reference_json(ref: list[dict], shipped_rows: list[dict],
             access = "paper"
         else:
             raise ValueError(f"reference {r['year']}: unknown model {r['model']!r}")
-        config = (_config_facts(row["arch"], row["config_url"])
+        raw = None
+        if raw_dir is not None and row is not None and row.get("config_sha"):
+            p = raw_path(raw_dir, row["release"]["hf_repo"], row["config_sha"])
+            raw = json.loads(p.read_text()) if p.exists() else None
+        config = (_config_facts(row["arch"], row["config_url"], raw)
                   if row is not None and access == "ok" and row["arch"] else {})
         claims = {c.field: c for c in reported.get(r["model"], [])}
         pf = r.get("paper_facts") or {}
@@ -280,7 +313,8 @@ def export_site(out_dir: Path = SITE_DATA, data: Path = Path("data")) -> dict:
     reported = load_reported(data / "reported")
     _dump(out / "reported.json",
           {k: [c.model_dump(mode="json") for c in v] for k, v in sorted(reported.items())})
-    ref = reference_json(load_reference(data / "reference_models.yaml"), rows, reported)
+    ref = reference_json(load_reference(data / "reference_models.yaml"), rows, reported,
+                         data / "raw")
     _dump(out / "reference.json", ref)
     _dump(out / "lanes.json", lanes_json())
     sha, dirty = _git()

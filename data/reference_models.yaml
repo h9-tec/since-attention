@@ -14,7 +14,7 @@
   cite: Vaswani et al., 2017
   paper_facts:
     source: '1706.03762'
-    context: sentence pairs
+    context: n/a (sentence-level translation)
     vocab: ≈37,000 shared BPE
     layers: 6 encoder, 6 decoder
     experts: none
@@ -29,7 +29,7 @@
   cite: Radford et al., 2018
   figure: {norm: post, normName: Add & Norm, attn: mha, ffn: gelu, pos: learned}
   changes:
-  - {text: Decoder only, no encoder, paper_id: gpt1, boxes: [d-attn]}
+  - {text: "Decoder only, no encoder", paper_id: gpt1, boxes: [d-attn]}
   - {text: Learned positions, paper_id: learned-absolute-convs2s, boxes: [pe]}
   - {text: GELU activation, paper_id: gelu, boxes: [d-ffn]}
 - year: 2019

@@ -19,7 +19,7 @@ REF = DATA / "reference_models.yaml"
 def ref():
     _, rows, _, _ = shipped_records(DATA / "models.yaml", DATA / "raw", DATA / "fetch_report.json")
     return {y["year"]: y for y in reference_json(load_reference(REF), rows,
-                                                  load_reported(DATA / "reported"))}
+                                                  load_reported(DATA / "reported"), DATA / "raw")}
 
 
 def test_reference_years_cover_2017_to_2026():
@@ -107,3 +107,37 @@ def test_export_writes_all_files(tmp_path):
     reported = json.loads((out / "reported.json").read_text())
     assert reported["gpt-3"][0]["source_url"]
     assert summary["files"] == sorted(EXPORT_FILES)
+
+
+def test_every_adoption_value_has_label(tmp_path):
+    out = tmp_path / "site-data"
+    export_site(out)
+    adoption = json.loads((out / "adoption.json").read_text())
+    labels = lanes_json()["labels"]
+    missing = set()
+    for lane, fields in adoption.items():
+        for field, fams in fields.items():
+            for fam, series in fams.items():
+                for rows in series.values():
+                    for row in rows:
+                        v = row["variant"]
+                        v = str(v).lower() if isinstance(v, bool) else str(v)
+                        if v not in labels.get(field, {}):
+                            missing.add((field, v))
+    assert not missing, sorted(missing)
+    for field, m in labels.items():
+        assert m["unknown"] == "not stated", field
+    assert labels["rope_scaling"]["proportional"] == "proportional (partial rotary)"
+    assert labels["activation"]["situ"] == "SITU (Kimi-K3 activation)"
+
+
+def test_config_facts_name_source_field(ref):
+    f = ref[2024]["facts"]
+    assert f["context"]["source_field"] == "max_position_embeddings"
+    assert f["vocab"]["source_field"] == "vocab_size"
+    assert f["layers"]["source_field"] == "num_hidden_layers"
+    assert f["experts"]["source_field"] == "n_routed_experts"
+
+
+def test_2017_context_is_not_sentence_pairs(ref):
+    assert ref[2017]["facts"]["context"]["display"] == "n/a (sentence-level translation)"
