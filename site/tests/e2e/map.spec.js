@@ -107,6 +107,49 @@ test('moving focus does not change selection; Enter selects', async ({ page }) =
   await expect(name).toHaveText((await active(page)).name);
 });
 
+test('after zoom and pan the map is still one tab stop on a visible station', async ({ page, isMobile }) => {
+  await openMap(page);
+  const first = await page.locator('#map g.st[tabindex="0"]').evaluate((g) => g.__data__.id);
+  // zoom in far from the roving station, then drag, so it ends up off-screen
+  await page.evaluate(() => window.__mapZoomTo(6, 'mla'));
+  if (!isMobile) {
+    await page.locator('#map').scrollIntoViewIfNeeded();
+    const b2 = await page.locator('#map').boundingBox();
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(b2.x + b2.width / 2 - 200, b2.y + 60, { steps: 5 });
+    await page.mouse.up();
+  }
+  expect(await page.evaluate((id) => document.querySelector(`#map g.st[data-id="${id}"]`).style.display, first)).toBe('none');
+  expect(await page.locator('#map g.st[tabindex="0"]').count()).toBe(1);
+  await page.locator('#find').focus();
+  await page.keyboard.press('Tab');
+  const a = await page.evaluate(() => {
+    const el = document.activeElement;
+    return { st: el.matches('#map g.st'), display: getComputedStyle(el).display, w: el.getBoundingClientRect().width };
+  });
+  expect(a.st).toBe(true);
+  expect(a.display).not.toBe('none');
+  expect(a.w).toBeGreaterThan(0);
+});
+
+test('a source that is not http(s) prints as plain text', async ({ page }) => {
+  await page.route('**/data/papers.json', async (route) => {
+    const res = await route.fetch();
+    const papers = await res.json();
+    const p = papers.find((q) => q.id === 'gpt2');
+    p.source = 'javascript:alert(1)';
+    await route.fulfill({ response: res, json: papers });
+  });
+  await openMap(page);
+  await page.evaluate(() => window.__selectPaper('gpt2'));
+  await expect(page.locator('#d-cite a')).toHaveCount(0);
+  const title = await page.evaluate(() => document.querySelector('#map g.st[data-id="gpt2"]').__data__.title);
+  await expect(page.locator('#d-cite')).toContainText(title);
+  await page.evaluate(() => window.__selectPaper('rope'));
+  await expect(page.locator('#d-cite a')).toHaveAttribute('href', /^https:\/\/arxiv\.org\/abs\//);
+});
+
 test('escape clears selection', async ({ page }) => {
   await openMap(page);
   await page.locator('#find').focus();
@@ -160,7 +203,8 @@ test('ctrl+wheel zooms, plain wheel scrolls the page', async ({ page, isMobile }
 
 test('roots band marks the years before the 2017 paper', async ({ page }) => {
   await openMap(page);
-  await expect(page.locator('#map .roots text')).toHaveText('before the 2017 paper');
+  await expect(page.locator('#map .roots text')).toContainText('before the 2017 paper');
+  await expect(page.locator('#map .roots text')).toContainText('(not to scale)');
 });
 
 test('adoption strip: one sparkline per config-backed lane, last value with share and n', async ({ page }) => {

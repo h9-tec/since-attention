@@ -103,6 +103,16 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     if (px < X0 || px > X1) svg.call(zoom.transform, zoomIdentity.translate(Wd / 2 - pos.get(p.id).x * T.k, 0).scale(T.k));
     stEl.get(p.id).focus();
   }
+  // After a zoom or pan the roving station may be off-screen (display:none), which would drop the
+  // map out of the Tab order: hand the tab stop to the nearest visible station by x, same lane first.
+  const visible = (p) => { const px = sx(p); return px >= X0 - 10 && px <= X1 + 10; };
+  function keepCurrentVisible() {
+    if (visible(current)) return;
+    const cx = sx(current);
+    const near = (list) => list.filter(visible).reduce((b, q) => (!b || Math.abs(sx(q) - cx) < Math.abs(sx(b) - cx) ? q : b), null);
+    const q = near(inLane.get(current.lane)) || near(papers);
+    if (q) setCurrent(q);
+  }
   function clearSelection() {
     selected = null;
     detail.dataset.empty = '';
@@ -135,8 +145,12 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     rr.enter().append('rect').merge(rr).attr('x', X0 - 12).attr('y', TOP - 14).attr('width', Math.max(0, rx1 - (X0 - 12))).attr('height', H - TOP + 8);
     const rootsOn = rx1 - X0 > 120;
     const rt = gRoots.selectAll('text').data([0]);
-    rt.enter().append('text').merge(rt).attr('x', rx1 - 8).attr('y', H - 12).style('display', rootsOn ? null : 'none').text('before the 2017 paper');
-    rootsBox = rootsOn ? { x1: rx1 - 8 - 130, x2: rx1 - 4, y1: H - 24, y2: H - 8 } : null;
+    const rte = rt.enter().append('text');
+    rte.append('tspan').attr('class', 'r1').text('before the 2017 paper');
+    rte.append('tspan').attr('class', 'r2').attr('dy', 14).text('(not to scale)');
+    rte.merge(rt).attr('y', H - 26).style('display', rootsOn ? null : 'none')
+      .call((t) => t.selectAll('tspan').attr('x', rx1 - 8));
+    rootsBox = rootsOn ? { x1: rx1 - 8 - 130, x2: rx1 - 4, y1: H - 38, y2: H - 8 } : null;
     // year ticks: every year gets a rule; labels are thinned where years crowd (the roots band)
     let lastX = -Infinity;
     const years = range(Math.floor(G.minT), 2027).map((yv) => {
@@ -174,10 +188,12 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     highlight(p);
     delete detail.dataset.empty;
     setCurrent(p); // Tab back into the map lands on the selected station
-    const src = /^\d{4}\.\d{4,5}$/.test(p.source) ? `https://arxiv.org/abs/${p.source}` : p.source;
+    // only arXiv ids and http(s) URLs become links; any other source prints as plain text
+    const src = /^\d{4}\.\d{4,5}$/.test(p.source) ? `https://arxiv.org/abs/${p.source}` : /^https?:\/\//i.test(p.source || '') ? p.source : null;
+    const titleHtml = src ? `<a href="${esc(src)}" rel="noopener" target="_blank">${esc(p.title || p.source)}</a>` : esc(p.title || p.source || 'unknown');
     select('#d-name').text(p.name);
     const unchecked = p.verified === true ? '' : ' <span class="unchecked">source not machine-checked</span>';
-    select('#d-cite').html(`${esc(p.authors_short)}${p.org ? `, ${esc(p.org)}` : ''} (${esc(p.date)}). <a href="${esc(src)}" rel="noopener" target="_blank">${esc(p.title || p.source)}</a>${unchecked}`);
+    select('#d-cite').html(`${esc(p.authors_short)}${p.org ? `, ${esc(p.org)}` : ''} (${esc(p.date)}). ${titleHtml}${unchecked}`);
     select('#d-open').attr('href', `lane.html?l=${encodeURIComponent(p.lane)}#${encodeURIComponent(p.id)}`).text(`Open part: ${laneName[p.lane] || p.lane}`);
     select('#d-problem').text(p.problem || 'unknown');
     select('#d-fix').text(p.fix || 'unknown');
@@ -220,7 +236,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
   // browser (one finger scrolls the page and the map strip); the zoom buttons work everywhere.
   const zoom = d3zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [Wd, H]]).extent([[0, 0], [Wd, H]])
     .filter((ev) => (ev.type.startsWith('touch') ? false : ev.type === 'wheel' ? ev.ctrlKey || ev.metaKey : !ev.button))
-    .on('zoom', (ev) => { T = ev.transform; x = T.rescaleX(x0); draw(); });
+    .on('zoom', (ev) => { T = ev.transform; x = T.rescaleX(x0); draw(); keepCurrentVisible(); });
   svg.call(zoom).on('dblclick.zoom', null);
   document.getElementById('zoom-in').onclick = () => svg.transition().duration(dur(220)).call(zoom.scaleBy, 1.8);
   document.getElementById('zoom-out').onclick = () => svg.transition().duration(dur(220)).call(zoom.scaleBy, 1 / 1.8);
