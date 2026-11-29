@@ -47,3 +47,27 @@ def test_load_ok(tmp_path: Path):
     (tmp_path / "attention.yaml").write_text(
         yaml.safe_dump([mk("a").model_dump(mode="json")]))
     assert [p.id for p in load_papers(tmp_path)] == ["a"]
+
+
+def test_bad_date_names_file_and_id(tmp_path: Path):
+    bad = mk("x").model_dump(mode="json")
+    bad["date"] = "2023-13"
+    (tmp_path / "attention.yaml").write_text(yaml.safe_dump([bad]))
+    with pytest.raises(ValueError) as ei:
+        load_papers(tmp_path)
+    assert "attention.yaml" in str(ei.value) and "x" in str(ei.value)
+
+
+def test_bad_yaml_names_file(tmp_path: Path):
+    (tmp_path / "attention.yaml").write_text("- id: [unclosed\n")
+    with pytest.raises(ValueError, match="attention.yaml"):
+        load_papers(tmp_path)
+
+
+def test_cli_validate_bad_date_exits_1(tmp_path: Path, capsys):
+    from evo.cli import main
+    bad = mk("x").model_dump(mode="json")
+    bad["date"] = "2023-13"
+    (tmp_path / "attention.yaml").write_text(yaml.safe_dump([bad]))
+    assert main(["--papers", str(tmp_path), "validate"]) == 1
+    assert "attention.yaml" in capsys.readouterr().err

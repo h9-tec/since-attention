@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 
 from evo.schema import Paper
 
@@ -11,9 +12,16 @@ from evo.schema import Paper
 def load_papers(dir: Path) -> list[Paper]:
     papers: list[Paper] = []
     for f in sorted(Path(dir).glob("*.yaml")):
-        entries = yaml.safe_load(f.read_text()) or []
-        for e in entries:
-            p = Paper.model_validate(e)
+        try:
+            entries = yaml.safe_load(f.read_text()) or []
+        except yaml.YAMLError as err:
+            raise ValueError(f"{f.name}: invalid YAML: {err}") from err
+        for i, e in enumerate(entries):
+            ident = e.get("id", f"#{i}") if isinstance(e, dict) else f"#{i}"
+            try:
+                p = Paper.model_validate(e)
+            except ValidationError as err:
+                raise ValueError(f"{f.name}: paper {ident!r}: {err}") from err
             if p.lane != f.stem:
                 raise ValueError(
                     f"{f.name}: paper {p.id!r} has lane {p.lane!r}, expected {f.stem!r}")

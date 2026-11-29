@@ -50,3 +50,11 @@ def test_bibtex_has_eprint():
     meta = ArxivMeta(title="Attention Is All You Need", v1_date="2017-06-12",
                      authors=["Ashish Vaswani"])
     assert "eprint = {1706.03762}" in bibtex(mk("2017-06"), meta)
+
+
+def test_check_arxiv_batches_of_50():
+    papers = [mk("2017-06").model_copy(update={"id": f"p{i}", "source": f"2001.{i:05d}"})
+              for i in range(120)]
+    calls = []
+    check_arxiv(papers, lambda ids: calls.append(list(ids)) or XML)
+    assert len(calls) == 3 and all(len(c) <= 50 for c in calls)
