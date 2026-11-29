@@ -98,7 +98,9 @@ class Arch(BaseModel):
 
     attention: Literal["MHA", "MQA", "GQA", "MLA", "unknown"]
     kv_heads: int | None
-    positional: Literal["sinusoidal", "learned", "relative-bias", "alibi", "rope", "nope-mixed", "unknown"]
+    # "nope": no positional encoding in the attention layers at all (e.g. Jamba, Granite-4.0-H);
+    # "nope-mixed": RoPE in some attention layers, none in others (e.g. SmolLM3, Command A).
+    positional: Literal["sinusoidal", "learned", "relative-bias", "alibi", "rope", "nope", "nope-mixed", "unknown"]
     rope_theta: float | None
     rope_scaling: str
     norm: Literal["layernorm", "rmsnorm", "unknown"]
@@ -117,6 +119,8 @@ class Arch(BaseModel):
     max_context: int | None
     tied_embeddings: bool | Literal["unknown"]
     kv_bytes_per_token: int | None
+    # Layers per token-mixer kind, e.g. {"gated_deltanet": 45, "full": 15}; None when homogeneous.
+    layer_mix: dict[str, int] | None = None
 
 
 class ShippedRecord(BaseModel):

@@ -1,0 +1,237 @@
+"""Tests for evo.normalize: config.json -> Arch.
+
+Fixtures in tests/fixtures/configs/ are byte-for-byte copies of SHA-pinned configs
+fetched into data/raw/ (file names keep the `{org}__{name}@{sha}` provenance).
+"""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from evo.normalize import ADAPTERS, normalize, unknown_fields
+
+FIX = Path(__file__).parent / "fixtures" / "configs"
+RAW = Path(__file__).parent.parent / "data" / "raw"
+
+
+def load(prefix: str) -> dict:
+    (path,) = FIX.glob(f"{prefix}@*.json")
+    return json.loads(path.read_text())
+
+
+def arch(prefix: str):
+    a, _ = normalize(load(prefix))
+    return a
+
+
+def test_llama2_70b_is_gqa():
+    a = arch("meta-llama__Llama-2-70b-hf")
+    assert a.attention == "GQA"
+    assert a.kv_heads == 8
+    assert a.norm == "rmsnorm"
+    assert a.norm_position == "pre"
+    assert a.positional == "rope"
+    assert a.activation == "silu"
+    assert (a.layers, a.hidden, a.heads, a.head_dim) == (80, 8192, 64, 128)
+    assert a.rope_scaling == "none"
+    assert a.layer_mix is None
+
+
+def test_llama1_missing_kv_heads_is_mha():
+    """LLaMA-1 was not fetched, so this is a synthetic copy of the Llama-2-70B config
+    with `num_key_value_heads` deleted. HF Llama treats a missing value as equal to
+    `num_attention_heads`, so the result must be MHA, not unknown."""
+    cfg = copy.deepcopy(load("meta-llama__Llama-2-70b-hf"))
+    del cfg["num_key_value_heads"]
+    a, _ = normalize(cfg)
+    assert a.attention == "MHA"
+    assert a.kv_heads == 64
+
+
+def test_falcon40b_new_decoder_architecture_is_gqa():
+    """Falcon-40B states `new_decoder_architecture: true` with `num_kv_heads: 8`
+    (128 query heads), which is grouped-query attention, not MQA."""
+    a = arch("tiiuae__falcon-40b")
+    assert a.attention == "GQA"
+    assert a.kv_heads == 8
+    assert a.heads == 128
+    assert a.positional == "rope"
+    assert a.norm == "layernorm"
+
+
+def test_bloom_is_alibi():
+    a = arch("bigscience__bloom")
+    assert a.positional == "alibi"
+    assert a.rope_theta is None
+    assert a.attention == "MHA"
+    assert a.norm == "layernorm"
+    assert a.norm_position == "pre"
+
+
+def test_bert_post_layernorm_learned():
+    a = arch("google-bert__bert-large-uncased")
+    assert a.norm == "layernorm"
+    assert a.norm_position == "post"
+    assert a.positional == "learned"
+    assert a.activation == "gelu"
+    assert a.attention == "MHA"
+
+
+def test_gpt2_pre_layernorm_learned():
+    a = arch("openai-community__gpt2-xl")
+    assert (a.norm, a.norm_position, a.positional) == ("layernorm", "pre", "learned")
+    assert a.activation == "gelu_tanh"
+    assert a.tied_embeddings is True
+
+
+def test_t5_v1_relative_bias_relu():
+    """google-t5/t5-11b is T5 v1.0: ReLU FFN (no feed_forward_proj -> T5Config default
+    'relu'), relative position bias, RMS-style T5LayerNorm."""
+    a = arch("google-t5__t5-11b")
+    assert a.positional == "relative-bias"
+    assert a.activation == "relu"
+    assert a.norm == "rmsnorm"
+    assert a.norm_position == "pre"
+    assert a.head_dim == 128  # d_kv, not d_model // num_heads
+    assert a.rope_scaling == "none"
+
+
+def test_deepseek_v3_mla_moe():
+    a = arch("deepseek-ai__DeepSeek-V3-Base")
+    assert a.attention == "MLA"
+    assert (a.moe_experts, a.moe_active, a.moe_shared) == (256, 8, 1)
+    assert a.rope_scaling == "yarn"
+
+
+def test_kv_bytes_mla_deepseek_v3():
+    a = arch("deepseek-ai__DeepSeek-V3-Base")
+    assert a.kv_bytes_per_token == 61 * (512 + 64) * 2
+
+
+def test_mixtral_moe():
+    a = arch("mistralai__Mixtral-8x7B-v0.1")
+    assert (a.moe_experts, a.moe_active) == (8, 2)
+    assert a.moe_shared == 0
+    assert a.attention == "GQA"
+    assert a.sliding_window is None
+
+
+def test_dense_model_has_no_moe_fields():
+    a = arch("meta-llama__Llama-2-70b-hf")
+    assert (a.moe_experts, a.moe_active, a.moe_shared) == (None, None, None)
+
+
+def test_gemma2_sliding_window():
+    a = arch("google__gemma-2-27b")
+    assert a.sliding_window == 4096
+    assert a.layer_mix == {"sliding": 23, "full": 23}
+    assert a.norm_position == "sandwich"
+    assert a.activation == "gelu_tanh"
+
+
+@pytest.mark.parametrize("prefix,layers,attention", [
+    ("google__gemma-3-27b-pt", 62, "GQA"),
+    ("moonshotai__Kimi-K2.5", 61, "MLA"),
+    ("Qwen__Qwen3.5-397B-A17B", 60, "GQA"),
+])
+def test_nested_text_config(prefix, layers, attention):
+    a = arch(prefix)
+    assert a.layers == layers
+    assert a.attention == attention
+    assert a.norm != "unknown" and a.positional != "unknown"
+
+
+def test_gemma3_defaults_from_config_class():
+    """gemma-3-27b-pt's text_config omits keys that Gemma3TextConfig fills in."""
+    a = arch("google__gemma-3-27b-pt")
+    assert a.layer_mix == {"sliding": 52, "full": 10}
+    assert a.rope_scaling == "linear"
+    assert a.vocab == 262208
+    assert a.qk_norm is True
+
+
+@pytest.mark.parametrize("prefix,mix", [
+    ("Qwen__Qwen3.5-397B-A17B", {"gated_deltanet": 45, "full": 15}),
+    ("ibm-granite__granite-4.0-h-small", {"mamba2": 36, "full": 4}),
+    ("allenai__Olmo-3-1125-32B", {"sliding": 48, "full": 16}),
+    ("ai21labs__Jamba-v0.1", {"mamba": 28, "full": 4}),
+])
+def test_layer_mix(prefix, mix):
+    assert arch(prefix).layer_mix == mix
+
+
+def test_nope_hybrids():
+    assert arch("ai21labs__Jamba-v0.1").positional == "nope"
+    assert arch("ibm-granite__granite-4.0-h-small").positional == "nope"
+
+
+def test_kv_bytes_count_only_full_layers_in_hybrids():
+    a = arch("ibm-granite__granite-4.0-h-small")
+    assert a.kv_bytes_per_token == 2 * 4 * 8 * 128 * 2
+
+
+def test_grok2_mislabelled_model_type():
+    """grok-2's config says model_type 'git' (an unrelated HF vision model); the
+    architectures list says Grok1ForCausalLM, which must win."""
+    a, warnings = normalize(load("xai-org__grok-2"))
+    assert a.attention == "GQA"
+    assert (a.moe_experts, a.moe_active) == (8, 2)
+    assert any("Grok1ForCausalLM" in w for w in warnings)
+
+
+def test_rope_scaling_both_spellings():
+    base = load("meta-llama__Llama-2-70b-hf")
+    for rs, want in [({"type": "linear", "factor": 2.0}, "linear"),
+                     ({"rope_type": "linear", "factor": 2.0}, "linear"),
+                     (None, "none")]:
+        cfg = dict(base, rope_scaling=rs)
+        assert normalize(cfg)[0].rope_scaling == want
+
+
+def test_unknown_model_type_does_not_raise():
+    a, warnings = normalize({"model_type": "zzz"})
+    assert a.attention == "unknown"
+    assert a.layers is None
+    assert warnings == ["no adapter for model_type=zzz"]
+
+
+def test_kv_bytes_llama2_70b():
+    assert arch("meta-llama__Llama-2-70b-hf").kv_bytes_per_token == 2 * 80 * 8 * 128 * 2 == 327680
+
+
+def test_all_raw_configs_normalize():
+    files = sorted(RAW.glob("*.json"))
+    assert len(files) >= 73
+    bad: list[str] = []
+    for f in files:
+        cfg = json.loads(f.read_text())
+        a, warnings = normalize(cfg)  # must not raise
+        assert not any(w.startswith("adapter failed") for w in warnings), (f.name, warnings)
+        assert not any(w.startswith("no adapter") for w in warnings), (f.name, warnings)
+        core = [k for k in ("attention", "norm", "positional") if getattr(a, k) == "unknown"]
+        if core:
+            bad.append(f"{f.name.split('@')[0]}: {core}")
+    assert len(bad) <= 0.1 * len(files), "core fields unknown:\n" + "\n".join(bad)
+
+
+def test_every_raw_model_type_has_an_adapter():
+    for f in sorted(RAW.glob("*.json")):
+        cfg = json.loads(f.read_text())
+        inner = cfg.get("text_config") if isinstance(cfg.get("text_config"), dict) else {}
+        mt = inner.get("model_type") or cfg.get("model_type")
+        if mt is not None and mt != "git":
+            assert mt in ADAPTERS, (f.name, mt)
+
+
+def test_unknown_fields_helper():
+    a, _ = normalize({"model_type": "zzz"})
+    assert "attention" in unknown_fields(a)
+    assert unknown_fields(arch("meta-llama__Llama-2-70b-hf")) == []
+
+
+def test_qwen3_moe_qk_norm_no_shared_expert():
+    a = arch("Qwen__Qwen3-235B-A22B")
+    assert a.qk_norm is True
+    assert (a.attention, a.kv_heads) == ("GQA", 4)
+    assert (a.moe_experts, a.moe_active, a.moe_shared) == (128, 8, 0)
