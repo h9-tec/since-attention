@@ -34,6 +34,8 @@ function renderText(st) {
 
 async function main() {
   const reference = await loadData('reference');
+  // Figure 1 measures its labels to wrap them: let the web fonts land first (bounded wait)
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
   const input = $('year'), out = $('year-out'), section = $('figure');
   const wide = matchMedia('(min-width: 60.01rem)');
   const fig = mountFigure($('block'), reference, {
@@ -65,6 +67,8 @@ async function main() {
     });
   }, { passive: true });
   set(lo, true);
+  // the hero frames itself differently on wide (height-bound) and narrow (width-bound) screens
+  wide.addEventListener?.('change', () => { const st = fig.state(); if (st) fig.render(st); });
   window.__setYear = (y) => set(y, false);
 }
 
@@ -82,6 +86,7 @@ function lazyMap() {
         window.__selectPaper = map.select;
         window.__mapZoom = map.transform;
         window.__mapZoomTo = map.zoomTo;
+        window.__mapReset = map.reset;
       })
       .catch((e) => {
         const p = $('map-error');

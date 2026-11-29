@@ -25,6 +25,7 @@ test('the hero button points at the map', async ({ page }) => {
 
 test('every station hittable at k=1', async ({ page }) => {
   await openMap(page);
+  await page.evaluate(() => window.__mapReset()); // phones open zoomed on 2019 to 2026
   const misses = await page.evaluate(() => {
     const out = [];
     for (const g of document.querySelectorAll('#map g.st')) {
@@ -79,7 +80,10 @@ test('arrow keys move along a lane', async ({ page }) => {
   const maxT = await page.evaluate((lane) => Math.max(...[...document.querySelectorAll('#map g.st')].map((g) => g.__data__).filter((p) => p.lane === lane).map((p) => p.t)), a.lane);
   expect(end.t).toBe(maxT);
   await page.keyboard.press('Home');
-  expect((await active(page)).id).toBe(a.id);
+  const home = await active(page);
+  const minT = await page.evaluate((lane) => Math.min(...[...document.querySelectorAll('#map g.st')].map((g) => g.__data__).filter((p) => p.lane === lane).map((p) => p.t)), a.lane);
+  expect(home.lane).toBe(a.lane);
+  expect(home.t).toBe(minT); // phones open zoomed on 2019+, so the first focused station need not be the lane's first
   await page.keyboard.press('ArrowDown');
   const down = await active(page);
   expect(down.lane).not.toBe(a.lane);

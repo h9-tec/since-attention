@@ -132,6 +132,17 @@ test('mode toggle switches to blackboard and remembers it', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
 });
 
+test('paper (light) is the default even when the system prefers dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./');
+  await expect(page.locator('#mode')).toHaveText('Blackboard');
+  await expect(page.locator('#mode')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBeUndefined();
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const paper = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = 'oklch(98.4% 0.005 95)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  expect(bg).toBe(paper);
+});
+
 test('no sideways scroll', async ({ page }) => {
   await page.goto('./');
   await ready(page);

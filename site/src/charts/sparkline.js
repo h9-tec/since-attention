@@ -28,9 +28,9 @@ export function headlineSeries(adoption, lane, family = 'decoder') {
 }
 
 /** Inline SVG: the share line (gaps where a year had no releases), a dot per year and its n below. */
-export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor', asOfYear = null } = {}) {
+export function sparklineSvg(series, { w = 360, h = 112, color = 'currentColor', asOfYear = null } = {}) {
   const pts = series.points;
-  const padX = 8, top = 6, plotH = h - 36;
+  const padX = 12, top = 8, plotH = h - 50;
   const X = (i) => padX + (pts.length > 1 ? (i * (w - 2 * padX)) / (pts.length - 1) : (w - 2 * padX) / 2);
   const Y = (s) => top + (1 - s) * plotH;
   const segs = [];
@@ -48,12 +48,12 @@ export function sparklineSvg(series, { w = 176, h = 76, color = 'currentColor', 
     const yl = p.year === asOfYear ? `${p.year} to date` : `${p.year}`; // the current year is still partial
     const title = p.total ? `${yl}: ${p.count} of ${p.total} releases (${pct(p.share)})` : `${yl}: no releases`;
     const mark = p.total
-      ? `<circle class="dot${p === series.last ? ' last-dot' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(p.share).toFixed(1)}" r="${p === series.last ? 3.2 : 2.2}"/>`
+      ? `<circle class="dot${p === series.last ? ' last-dot' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(p.share).toFixed(1)}" r="${p === series.last ? 4.5 : 3}"/>`
       : '';
-    return `<g><title>${esc(title)}</title>${mark}<text class="n" x="${X(i).toFixed(1)}" y="${h - 15}">${p.total}</text></g>`;
+    return `<g><title>${esc(title)}</title>${mark}<text class="n" x="${X(i).toFixed(1)}" y="${h - 22}">${p.total}</text></g>`;
   }).join('');
   const first = pts[0]?.year, lastY = pts[pts.length - 1]?.year;
-  const years = pts.length ? `<text class="yl" x="${X(0) - 4}" y="${h - 2}">${first}</text><text class="yl" x="${X(pts.length - 1) + 4}" y="${h - 2}" text-anchor="end">${lastY === asOfYear ? `${lastY} to date` : lastY}</text>` : '';
+  const years = pts.length ? `<text class="yl" x="${X(0) - 6}" y="${h - 3}">${first}</text><text class="yl" x="${X(pts.length - 1) + 6}" y="${h - 3}" text-anchor="end">${lastY === asOfYear ? `${lastY} to date` : lastY}</text>` : '';
   const desc = `${series.label}, ${first} to ${lastY}${lastY === asOfYear ? ' to date' : ''}: ` + pts.filter((p) => p.total).map((p) => `${p.year} ${pct(p.share)} of ${p.total}`).join(', ');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(desc)}" style="--spark: ${color}">`
     + `<line class="base" x1="${padX}" x2="${w - padX}" y1="${Y(0)}" y2="${Y(0)}"/><line class="top" x1="${padX}" x2="${w - padX}" y1="${Y(1)}" y2="${Y(1)}"/>`
