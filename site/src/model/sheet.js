@@ -1,6 +1,7 @@
 // Pure helpers for the spec sheet: field rows, one-line summaries, diffs, and the model index (the index
 // HTML is also written into model.html at build time, so it reads without JS).
 import { MIX_BOX, moeText, parallelMix } from './blockFromArch.js';
+import { safeHref } from '../lib/provenance.js';
 
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
 const NS = 'not stated';
@@ -81,10 +82,7 @@ export function summaryParts(arch, unknownFields = []) {
 /** "GQA · RoPE · dense" (attention, positions, MoE, and "hybrid" when layers are not all one kind). */
 export const summaryLine = (arch, unknownFields) => summaryParts(arch, unknownFields).join(' · ');
 
-/** The URL when it is http(s), else null: data-supplied links never get another scheme. */
-export function safeHref(u) {
-  return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null;
-}
+export { safeHref }; // one rule for data-supplied links, shared with lane.js
 
 export const NOT_FETCHED = {
   refused: 'Config not fetched: gated (licence not accepted)',

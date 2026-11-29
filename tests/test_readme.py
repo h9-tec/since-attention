@@ -146,3 +146,12 @@ def test_svgs_agree_with_data(site_data):
 def test_configs_bullet_counts(site_data, rendered):
     a = _load(site_data, "meta")["counts"]["access"]
     assert f"{a['refused']} gated and {a['missing']} missing releases have no config" in rendered
+
+
+def test_unchecked_count_follows_the_site_rule(site_data, rendered):
+    """Same rule as site/src/lib/provenance.js isUnchecked: not verified, or any web source."""
+    papers = _load(site_data, "papers")
+    unchecked = sum(1 for p in papers if p.get("verified") is not True or re.match(r"https?:", p["source"]))
+    web = sum(1 for p in papers if re.match(r"https?:", p["source"]))
+    assert f"The other {unchecked:,}, including the {web} with a web source" in rendered
+    assert f"{len(papers) - unchecked:,} papers have an arXiv id that passes" in rendered

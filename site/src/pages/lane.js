@@ -5,7 +5,7 @@ import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { adoptionChart, chartTitle } from '../charts/adoption.js';
-import { sourceText } from '../lib/provenance.js';
+import { isUnchecked, sourceLink } from '../lib/provenance.js';
 
 initShell();
 
@@ -29,11 +29,6 @@ export function topicTitle(slug) {
   const words = String(slug || 'other').split('-').map((w) => UPPER[w] ?? w);
   const s = words.join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-export function sourceLink(src) {
-  if (/^\d{4}\.\d{4,5}(v\d+)?$/.test(src)) return { href: `https://arxiv.org/abs/${src}`, text: `arXiv:${src}` };
-  try { new URL(src); return { href: src, text: sourceText(src) }; } catch { return { href: null, text: String(src) }; }
 }
 
 /** The lane's papers (own and also_lanes), grouped by topic; topics ordered by their first paper. */
@@ -64,7 +59,7 @@ function paperArticle(p, laneId, lanesById) {
   const details = el('details', {},
     el('summary', {},
       el('span', { class: 'date num', text: p.date }),
-      el('span', { class: 'pname' }, p.name, p.verified === true ? null : mark())));
+      el('span', { class: 'pname' }, p.name, isUnchecked(p) ? mark() : null)));
   // The body is built on first open: a long lane stays a short list of titles until asked.
   const fill = () => {
     if (details.querySelector('.body')) return;
@@ -73,7 +68,7 @@ function paperArticle(p, laneId, lanesById) {
         src.href ? el('a', { href: src.href, class: 'src num', text: src.text }) : el('span', { class: 'src num', text: src.text })),
       el('p', {}, el('b', { text: 'Problem. ' }), p.problem || 'unknown'),
       el('p', {}, el('b', { text: 'Fix. ' }), p.fix || 'unknown'),
-      p.verified === true ? null : el('p', { class: 'warn', text: 'Source not machine-checked.' })));
+      isUnchecked(p) ? el('p', { class: 'warn', text: 'Source not machine-checked.' }) : null));
   };
   details.addEventListener('toggle', () => { if (details.open) fill(); });
   details._fill = fill;
@@ -99,7 +94,7 @@ function paperTable(list) {
     });
     return el('tr', { 'data-id': p.id, 'data-name': p.name, 'data-date': p.date },
       el('td', { class: 'num', text: p.date }),
-      el('td', {}, el('a', { href: `#${p.id}`, text: p.name }), p.verified === true ? null : mark()),
+      el('td', {}, el('a', { href: `#${p.id}`, text: p.name }), isUnchecked(p) ? mark() : null),
       el('td', { class: 'num' }, src.href ? el('a', { href: src.href, title: src.text, text: src.text.replace(/^arXiv:/, '') }) : src.text),
       el('td', {}, p.bibtex ? btn : el('span', { class: 'muted', text: 'unknown' })));
   });
@@ -218,7 +213,7 @@ async function main() {
   const toDate = meta?.build_date ? Number(meta.build_date.slice(0, 4)) : null;
   const groups = storyGroups(papers, lane.id);
   const all = groups.flatMap((g) => g.papers);
-  const unchecked = all.filter((p) => p.verified !== true).length;
+  const unchecked = all.filter(isUnchecked).length;
 
   const head = el('header', { class: 'lane-head', style: `--lane: var(${lane.color})` },
     el('h1', { text: lane.name }),

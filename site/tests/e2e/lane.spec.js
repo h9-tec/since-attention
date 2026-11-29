@@ -109,8 +109,21 @@ test('unverified paper shows mark', async ({ page }) => {
   await art.locator('summary').click();
   await expect(art.locator('.body')).toContainText('Source not machine-checked.');
   await expect(page.locator('#paper-table tr[data-id="tied-embeddings"] .unchecked')).toHaveCount(1);
-  const ok = papers.find((x) => x.lane === p.lane && x.verified === true);
+  const ok = papers.find((x) => x.lane === p.lane && x.verified === true && !/^https?:/.test(x.source));
   await expect(page.locator(`#${ok.id} .unchecked`)).toHaveCount(0);
+});
+
+test('verified paper with a web source still shows the mark', async ({ page }) => {
+  const p = papers.find((x) => x.id === 'gpt2');
+  expect(p.verified).toBe(true);
+  expect(p.source).toMatch(/^https:/);
+  await page.goto(`lane.html?l=${p.lane}`);
+  await ready(page);
+  const art = page.locator('#gpt2');
+  await expect(art.locator('summary .unchecked')).toHaveCount(1);
+  await art.locator('summary').click();
+  await expect(art.locator('.body')).toContainText('Source not machine-checked.');
+  await expect(page.locator('#paper-table tr[data-id="gpt2"] .unchecked')).toHaveCount(1);
 });
 
 test('anchor opens the paper, scrolls it into view and highlights it', async ({ page }) => {

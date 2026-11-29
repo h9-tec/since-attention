@@ -1,6 +1,7 @@
 // The trends page: rising and fading variants as before/now bars, the thin list, the written
 // analysis and the newest papers per lane, from trends.json (shape: evo/trends.py, evo/export.py).
 // Pure string builders, so the build writes the page and it reads without JS.
+import { isUnchecked } from '../lib/provenance.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (x) => `${Math.round(x * 100)}%`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -81,7 +82,6 @@ function list(rows, empty) {
   return `<ol class="trends">${AXIS}${rows.map(barHtml).join('')}</ol>`;
 }
 
-const unchecked = (p) => p.verified !== true || /^https?:/.test(p.source);
 
 /** {method, rising, fading, thin, analysis, papers}: HTML for each section of trends.html. */
 export function trendsSections(trends, lanesJson, { newest = 5 } = {}) {
@@ -128,7 +128,7 @@ export function trendsSections(trends, lanesJson, { newest = 5 } = {}) {
   const paperRows = lanes.map((l) => {
     const p = trends.lanes?.[l.id]?.papers;
     if (!p || !p.newest?.length) return '';
-    const items = p.newest.slice(0, newest).map((x) => `<li><a href="lane.html?l=${esc(l.id)}#${esc(x.id)}">${esc(x.name)}</a> <span class="t-date num">${esc(x.date)}</span>${unchecked(x) ? ' <span class="unchecked">source not machine-checked</span>' : ''}</li>`).join('');
+    const items = p.newest.slice(0, newest).map((x) => `<li><a href="lane.html?l=${esc(l.id)}#${esc(x.id)}">${esc(x.name)}</a> <span class="t-date num">${esc(x.date)}</span>${isUnchecked(x) ? ' <span class="unchecked">source not machine-checked</span>' : ''}</li>`).join('');
     return `<tr style="--lane: var(${esc(l.color)})"><th scope="row"><a class="t-lane" href="lane.html?l=${esc(l.id)}">${esc(l.name)}</a></th><td class="num" data-l="earlier">${p.n_before}</td><td class="num" data-l="latest">${p.n_now}</td><td><details><summary>${Math.min(newest, p.newest.length)} newest</summary><ul class="t-newest">${items}</ul></details></td></tr>`;
   }).join('');
   const papers = paperRows

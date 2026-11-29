@@ -1,15 +1,8 @@
-import { sourceText } from '../lib/provenance.js';
+import { safeHref, sourceText } from '../lib/provenance.js';
 
 function sourceLink(url, escapeHtml) {
-  try {
-    const { protocol } = new URL(url);
-    if (protocol === 'https:' || protocol === 'http:') {
-      return `<a href="${escapeHtml(url)}">${escapeHtml(sourceText(url))}</a>`;
-    }
-  } catch {
-    // A missing or invalid source cannot be linked.
-  }
-  return 'unknown';
+  const href = safeHref(url); // a missing or non-http(s) source cannot be linked
+  return href ? `<a href="${escapeHtml(href)}">${escapeHtml(sourceText(href))}</a>` : 'unknown';
 }
 
 function claimRow(claim, escapeHtml) {

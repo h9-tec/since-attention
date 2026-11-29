@@ -3,6 +3,7 @@
 import { select, zoom as d3zoom, zoomIdentity, zoomTransform, range } from 'd3';
 import 'd3-transition'; // d3's sideEffects:false would tree-shake selection.transition away
 import { annotate, mapGeometry, placeStations, placeLabels, radius, estimate } from './layout.js';
+import { isUnchecked } from '../lib/provenance.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -192,7 +193,7 @@ export function mountMap(rawPapers, lanesJson, { reduced = matchMedia('(prefers-
     const src = /^\d{4}\.\d{4,5}$/.test(p.source) ? `https://arxiv.org/abs/${p.source}` : /^https?:\/\//i.test(p.source || '') ? p.source : null;
     const titleHtml = src ? `<a href="${esc(src)}" rel="noopener" target="_blank">${esc(p.title || p.source)}</a>` : esc(p.title || p.source || 'unknown');
     select('#d-name').text(p.name);
-    const unchecked = p.verified === true ? '' : ' <span class="unchecked">source not machine-checked</span>';
+    const unchecked = !isUnchecked(p) ? '' : ' <span class="unchecked">source not machine-checked</span>';
     select('#d-cite').html(`${esc(p.authors_short)}${p.org ? `, ${esc(p.org)}` : ''} (${esc(p.date)}). ${titleHtml}${unchecked}`);
     select('#d-open').attr('href', `lane.html?l=${encodeURIComponent(p.lane)}#${encodeURIComponent(p.id)}`).text(`Open part: ${laneName[p.lane] || p.lane}`);
     select('#d-problem').text(p.problem || 'unknown');

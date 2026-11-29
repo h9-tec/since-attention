@@ -120,6 +120,15 @@ def charts_block(lanes: dict) -> str:
     return "\n\n".join(out)
 
 
+_WEB = re.compile(r"https?:")
+
+
+def is_unchecked(p: dict) -> bool:
+    """The site's "source not machine-checked" rule (site/src/lib/provenance.js isUnchecked):
+    no verified flag, or a web source, which cannot be checked against arXiv."""
+    return p.get("verified") is not True or bool(_WEB.match(p["source"]))
+
+
 def values(data_dir: Path, arxiv_meta: Path = Path("data/arxiv_meta.json")) -> dict[str, str]:
     d = Path(data_dir)
     load = lambda n: json.loads((d / f"{n}.json").read_text())  # noqa: E731
@@ -128,7 +137,7 @@ def values(data_dir: Path, arxiv_meta: Path = Path("data/arxiv_meta.json")) -> d
     c = meta["counts"]
     ref = {r["year"]: r for r in reference}
     arxiv_ids = {p["source"] for p in papers if re.fullmatch(r"\d{4}\.\d{4,5}", p["source"])}
-    verified = sum(1 for p in papers if p.get("verified") is True)
+    unchecked = sum(1 for p in papers if is_unchecked(p))
     used_lanes = sum(1 for l in lanes["lanes"] if any(p["lane"] == l["id"] for p in papers))
     config_lanes = [l for l in lanes["lanes"] if l.get("fields")]
     return {
@@ -146,9 +155,9 @@ def values(data_dir: Path, arxiv_meta: Path = Path("data/arxiv_meta.json")) -> d
         "ref_2017": f"{ref[2017]['label']} ({ref[2017]['cite']})",
         "ref_2026": f"{ref[2026]['label']} ({ref[2026]['cite']})",
         "as_of": str(trends.get("as_of") or "unknown"),
-        "verified": f"{verified:,}",
-        "unchecked": f"{c['papers'] - verified:,}",
-        "web_sources": str(sum(1 for p in papers if p["source"].startswith("https://"))),
+        "verified": f"{len(papers) - unchecked:,}",
+        "unchecked": f"{unchecked:,}",
+        "web_sources": str(sum(1 for p in papers if _WEB.match(p["source"]))),
         "arxiv_ids": f"{len(arxiv_ids):,}",
         "arxiv_cached": f"{len(json.loads(Path(arxiv_meta).read_text())):,}",
         "lane_table": lane_table(lanes, papers, adoption),

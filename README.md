@@ -87,7 +87,7 @@ One line per part, one station per paper at its arXiv v1 month. Filled stations 
 
 ## How this is verified
 
-- **Papers.** 833 distinct arXiv ids, with title, authors and v1 date cached from the arXiv API in [`data/arxiv_meta.json`](data/arxiv_meta.json) (833 entries). `uv run evo check-arxiv` compares every paper record against the API. 568 papers carry a verified mark. The other 363, including 38 with a web source and no arXiv id, are flagged "source not machine-checked" wherever they appear.
+- **Papers.** 833 distinct arXiv ids, with title, authors and v1 date cached from the arXiv API in [`data/arxiv_meta.json`](data/arxiv_meta.json) (833 entries). `uv run evo check-arxiv` compares every paper record against the API. 542 papers have an arXiv id that passes that check. The other 389, including the 38 with a web source and no arXiv id, are flagged "source not machine-checked" wherever they appear.
 - **Configs.** Every fetched config is pinned to a commit and stored as `data/raw/<repo>@<sha>.json`, so the counts can be rebuilt offline and checked against the exact file. 5 gated and 6 missing releases have no config and are left out of the charts.
 - **Normalizer.** One function turns each config into the same fields (attention type, positions, norm, feed-forward, experts, layer mix). Unit tests cover it in [`tests/test_normalize.py`](tests/test_normalize.py).
 - **Three layers, never mixed.** *Shipped*: what an open config shows; only this layer feeds the adoption numbers. *Reported*: what a lab says about a closed model (60 claims on 18 models), each with its source and a confidence level, shown only on the closed-models page. *Paper*: what the paper proposes.

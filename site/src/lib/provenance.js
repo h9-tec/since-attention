@@ -21,3 +21,21 @@ export function sourceText(url, max = 40) {
   const full = `${host}/${segs.join('/')}`;
   return full.length <= max || segs.length === 1 ? full : `${host}/…/${segs[segs.length - 1]}`;
 }
+
+/** The one rule for the "source not machine-checked" mark: no verified flag, or a web source
+ * (a verified flag on a web page only means the record was reviewed, not checked against arXiv).
+ * evo/readme.py counts with the same rule. */
+export const isUnchecked = (p) => p.verified !== true || /^https?:/.test(p.source);
+
+/** The URL when it is http(s), else null: data-supplied links never get another scheme. */
+export function safeHref(u) {
+  return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null;
+}
+
+/** {href, text} for a paper source: arXiv ids link to the abstract, http(s) URLs to themselves,
+ * anything else is plain text (href null). */
+export function sourceLink(src) {
+  if (/^\d{4}\.\d{4,5}(v\d+)?$/.test(src)) return { href: `https://arxiv.org/abs/${src}`, text: `arXiv:${src}` };
+  const href = safeHref(src);
+  return href ? { href, text: sourceText(href) } : { href: null, text: String(src ?? 'unknown') };
+}
