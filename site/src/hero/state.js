@@ -3,10 +3,11 @@
 //
 // state = {
 //   year, model, label, cite, access, basis, configUrl,
-//   fig:     the figure fields (encdec, norm, normName, attn, q, kv, ffn, moe, moeNote, nLabel,
-//            shared, pos, ropeTag, parallel, hybrid, mtp, qk, gated, tag),
+//   fig:     the figure fields (encdec, norm (post|pre|sandwich|post-sublayer), normName, attn,
+//            attnName?, q, kv, ffn, moe, moeNote, nLabel, shared, pos, ropeTag, parallel, hybrid,
+//            encoderOnly?, mtp, qk, gated, tag),
 //   rows:    {enc: [row], dec: [row]}, row = {key, kind: norm|attn|ffn|pair|lin, h, s, masked?, cross?,
-//            label? (norm and lin rows), sub? (lin rows)}
+//            label? (norm and lin rows), sub? (lin rows), post? (norm on a sublayer output)}
 //            listed bottom to top,
 //   spec:    [{key, name, display, basis, href, confidence}] for context, vocab, layers, experts,
 //   changes: [{n, text, paperId, lane, href, boxes}],
@@ -25,16 +26,23 @@ export const FACTS = [['context', 'Context'], ['vocab', 'Vocabulary'], ['layers'
 
 export function rowsFor(s) {
   const n = (k) => ({ key: k, kind: 'norm', h: 30, label: s.normName, s });
+  const p = (k) => ({ ...n(k), post: true }); // a norm on the sublayer output, inside the residual branch
   const a = (k, masked) => ({ key: k, kind: 'attn', h: 60, s, masked });
   const f = (k) => ({ key: k, kind: 'ffn', h: s.ffn === 'moe' ? (s.moeNote ? 80 : 66) : 44, s });
+  // pre-norm family: the norm below the sublayer (pre), around it (sandwich) or only above it (post-sublayer)
+  const sub = (row, k) => (s.norm === 'sandwich' ? [n(k), row, p(`${k}p`)] : s.norm === 'post-sublayer' ? [row, p(k)] : [n(k), row]);
+  const masked = !s.encoderOnly;
   let dec, enc = [];
-  if (s.encdec) {
+  if (s.encdec && s.norm === 'post') {
     enc = [a('e-attn', false), n('e-n1'), f('e-ffn'), n('e-n2')];
     dec = [a('d-attn', true), n('d-n1'), { key: 'd-cross', kind: 'attn', h: 60, s: { attn: 'mha' }, cross: true }, n('d-n2'), f('d-ffn'), n('d-n3')];
-  } else if (s.norm === 'post') dec = [a('d-attn', true), n('d-n1'), f('d-ffn'), n('d-n2')];
+  } else if (s.encdec) {
+    enc = [...sub(a('e-attn', false), 'e-n1'), ...sub(f('e-ffn'), 'e-n2')];
+    dec = [...sub(a('d-attn', true), 'd-n1'), ...sub({ key: 'd-cross', kind: 'attn', h: 60, s: { attn: 'mha' }, cross: true }, 'd-n2'), ...sub(f('d-ffn'), 'd-n3')];
+  } else if (s.norm === 'post') dec = [a('d-attn', masked), n('d-n1'), f('d-ffn'), n('d-n2')];
   else if (s.parallel) dec = [n('d-n1'), { key: 'd-pair', kind: 'pair', h: 60, s }];
-  else if (s.hybrid) dec = [n('l-n1'), { key: 'l-lin', kind: 'lin', h: 50, s, label: s.linName ?? LIN.name, sub: s.linSub ?? LIN.sub }, n('l-n2'), f('l-ffn'), n('d-n1'), a('d-attn', true), n('d-n2'), f('d-ffn')];
-  else dec = [n('d-n1'), a('d-attn', true), n('d-n2'), f('d-ffn')];
+  else if (s.hybrid) dec = [...sub({ key: 'l-lin', kind: 'lin', h: 50, s, label: s.linName ?? LIN.name, sub: s.linSub ?? LIN.sub }, 'l-n1'), ...sub(f('l-ffn'), 'l-n2'), ...sub(a('d-attn', masked), 'd-n1'), ...sub(f('d-ffn'), 'd-n2')];
+  else dec = [...sub(a('d-attn', masked), 'd-n1'), ...sub(f('d-ffn'), 'd-n2')];
   return { enc, dec };
 }
 
