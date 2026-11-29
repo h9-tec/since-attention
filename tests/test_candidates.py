@@ -53,3 +53,35 @@ def test_known_repo_excluded():
     session = session_for(repo("Known"), repo("TooEarly", created="2026-11-14T23:59:59Z"), new)
 
     assert candidates([release("lab/Known")], session, ["lab"], PartialDate("2026-11-15")) == [new]
+
+
+def test_failing_org_is_logged_and_skipped(capsys):
+    good = repo("New")
+    ok = Mock()
+    ok.json.return_value = [good]
+    session = Mock(spec=requests.Session)
+    session.get.side_effect = [requests.ConnectionError("boom"), ok]
+
+    assert candidates([], session, ["down", "lab"], PartialDate("2026-11")) == [good]
+    assert session.get.call_count == 2
+    err = capsys.readouterr().err
+    assert "down" in err and "boom" in err
+
+
+def test_http_error_is_skipped_too(capsys):
+    bad = Mock()
+    bad.raise_for_status.side_effect = requests.HTTPError("503")
+    ok = Mock()
+    ok.json.return_value = [repo("New")]
+    session = Mock(spec=requests.Session)
+    session.get.side_effect = [bad, ok]
+    assert [r["id"] for r in candidates([], session, ["flaky", "lab"], PartialDate("2026-11"))] == ["lab/New"]
+    assert "flaky" in capsys.readouterr().err
+
+
+def test_every_org_failing_raises():
+    import pytest
+    session = Mock(spec=requests.Session)
+    session.get.side_effect = requests.ConnectionError("offline")
+    with pytest.raises(requests.ConnectionError):
+        candidates([], session, ["a", "b"], PartialDate("2026-11"))

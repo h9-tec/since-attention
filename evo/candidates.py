@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode
@@ -25,18 +26,27 @@ def candidates(models: list[ModelRelease], session: requests.Session, orgs: list
     cutoff = date.fromisoformat(f"{since}-01" if len(since) == 7 else since)
     known = {model.hf_repo.casefold() for model in models}
     listings: dict[str, dict] = {}
-    for org in dict.fromkeys(orgs):
+    unique = list(dict.fromkeys(orgs))
+    failed: list[requests.RequestException] = []
+    for org in unique:
         query = urlencode({"author": org, "sort": "createdAt", "direction": -1, "limit": 50})
-        response = session.get(f"{HF}/api/models?{query}",
-                               headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
-        response.raise_for_status()
-        rows = response.json()
+        try:
+            response = session.get(f"{HF}/api/models?{query}",
+                                   headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
+            response.raise_for_status()
+            rows = response.json()
+        except requests.RequestException as e:  # one org down must not lose the others
+            print(f"candidates: skipped {org}: {e}", file=sys.stderr)
+            failed.append(e)
+            continue
         if not isinstance(rows, list):
             raise ValueError(f"Hugging Face returned an invalid model listing for {org}")
         for row in rows:
             repo = row.get("id") if isinstance(row, dict) else None
             if isinstance(repo, str) and _REPO_ID.fullmatch(repo):
                 listings.setdefault(repo.casefold(), row)
+    if unique and len(failed) == len(unique):
+        raise failed[-1]  # nothing was listed: an empty report would read as "no candidates"
 
     existing = known | listings.keys()
     result = []
