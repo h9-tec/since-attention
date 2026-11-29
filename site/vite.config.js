@@ -5,6 +5,7 @@ import { provenanceLine } from './src/lib/provenance.js';
 import { stateFor } from './src/hero/state.js';
 import { stripHtml } from './src/charts/sparkline.js';
 import { GEOM } from './src/map/layout.js';
+import { trendsSections } from './src/charts/deltas.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -79,11 +80,14 @@ function pagesPlugin() {
       const meta = readData('meta'), lanes = readData('lanes'), h = hero2017(readData('reference'));
       const adoption = page === 'index' ? readData('adoption') : null;
       const papers = page === 'index' ? readData('papers') : null;
+      const trends = page === 'trends' && lanes ? readData('trends') : null;
+      const t = trends ? trendsSections(trends, lanes) : {};
       const mapLanes = lanes && papers ? lanes.lanes.filter((l) => papers.some((p) => p.lane === l.id)).length : 12;
       return html
         .replace('<!--head-->', HEAD)
         .replace('<!--nav-->', nav(page))
         .replace('<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`)
+        .replace(/<!--trends:(\w+)-->/g, (_, k) => t[k] ?? '')
         .replace('<!--parts-->', partsToc(lanes))
         .replace('<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>')
         .replaceAll('{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10))

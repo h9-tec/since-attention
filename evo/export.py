@@ -13,7 +13,9 @@ adoption.json   {lane: {field: {arch_family: {"year"|"quarter": [{period, varian
                 `fields`); closed-model claims never enter it. `total` is the n to show.
 trends.json     as written by evo.trends: {as_of, n_releases, min_n, windows: {now, before},
                 lanes: {lane: {fields:
-                {field: {variants, rising, fading, thin}}}}}.
+                {field: {variants, rising, fading, thin}}}}}, plus
+                analysis: [{id (file stem), title, paragraphs: [HTML-safe string]}] from
+                data/trends/*.md in file order (see `md_to_html` for the markup allowed).
 papers.json     [Paper + {bibkey, bibtex}]; every Paper field (id, name, lane, also_lanes,
                 source, date, problem, fix, builds_on, replaces, variant, verified, ...).
 papers.bib      all BibTeX entries (download link).
@@ -51,7 +53,9 @@ meta.json       {build_date (UTC ISO 8601), git_sha | null, git_dirty, counts: {
 from __future__ import annotations
 
 import datetime as _dt
+import html
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -296,6 +300,47 @@ def reference_json(ref: list[dict], shipped_rows: list[dict],
     return out
 
 
+_TOKEN = re.compile(r"\[n=(\d+)\]|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)")
+_SAFE_HREF = re.compile(r"(lane\.html\?l=[a-z]+#[a-z0-9-]+|model\.html\?m=[a-z0-9-]+)")
+
+
+def md_to_html(text: str) -> str:
+    """One paragraph of the trend analysis as HTML. Everything is escaped except three marks:
+    `[n=7]` (a count from the data: right after a share, "33% [n=7]", it renders as
+    "33% (n=7)", elsewhere as the number), `` `code` `` and
+    `[text](href)` links, kept only for lane.html?l=<lane>#<id> and model.html?m=<id>; any
+    other href drops to its text."""
+    out, pos = [], 0
+    for m in _TOKEN.finditer(text):
+        out.append(html.escape(text[pos:m.start()]))
+        n, code, label, href = m.groups()
+        if n is not None and text[:m.start()].rstrip().endswith("%"):
+            out.append(f'<span class="n-of">(n={n})</span>')
+        elif n is not None:
+            out.append(f'<span class="n" title="count of releases or papers from the data">{n}</span>')
+        elif code is not None:
+            out.append(f"<code>{html.escape(code)}</code>")
+        elif _SAFE_HREF.fullmatch(href):
+            out.append(f'<a href="{html.escape(href)}">{html.escape(label)}</a>')
+        else:
+            out.append(html.escape(label))
+        pos = m.end()
+    out.append(html.escape(text[pos:]))
+    return "".join(out)
+
+
+def analysis_json(text_dir: Path) -> list[dict]:
+    """data/trends/*.md, one trend each: '# Title' then blank-line separated paragraphs."""
+    rows = []
+    for f in sorted(Path(text_dir).glob("*.md")):
+        head, *paras = [b.strip() for b in f.read_text().strip().split("\n\n")]
+        if not head.startswith("# "):
+            raise ValueError(f"{f}: the first line must be '# Title'")
+        rows.append({"id": f.stem, "title": head[2:].strip(),
+                     "paragraphs": [md_to_html(" ".join(p.split())) for p in paras if p]})
+    return rows
+
+
 def _git() -> tuple[str | None, bool]:
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -322,6 +367,9 @@ def export_site(out_dir: Path = SITE_DATA, data: Path = Path("data")) -> dict:
                   data / "fetch_report.json", data / "arxiv_meta.json")
         for n in FROM_BUILD:
             shutil.copyfile(Path(tmp) / n, out / n)
+    tr = json.loads((out / "trends.json").read_text())
+    tr["analysis"] = analysis_json(data / "trends")
+    _dump(out / "trends.json", tr)
     rows = json.loads((out / "shipped.json").read_text())["records"]
     reported = load_reported(data / "reported")
     _dump(out / "reported.json",
