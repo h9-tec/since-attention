@@ -724,7 +724,7 @@
   - alpaca
   - seq-kd
   replaces: []
-  variant: null
+  variant: explanation-tuning
   title: 'Orca: Progressive Learning from Complex Explanation Traces of GPT-4'
   topic: distillation
   kind: method

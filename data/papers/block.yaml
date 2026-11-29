@@ -24,7 +24,7 @@
   - Transformer (2017)
   also_lanes:
   - tokenization
-  verified: true
+  verified: null
   verify_notes: null
 - id: encoder-decoder
   name: Encoder-decoder Transformer
@@ -48,7 +48,7 @@
   - BART
   - Whisper
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: decoder-only-liu
   name: Decoder-only Transformer (T-DMCA)
@@ -68,7 +68,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gpt1
   name: GPT (decoder-only pretraining)
@@ -98,7 +98,7 @@
   also_lanes:
   - training
   verified: true
-  verify_notes: null
+  verify_notes: PDF first page checked 2026-11-29 (Improving Language Understanding by Generative Pre-Training).
 - id: universal-transformer
   name: Universal Transformer
   lane: block
@@ -117,7 +117,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bert
   name: BERT (encoder-only)
@@ -141,9 +141,9 @@
   - RoBERTa
   - DeBERTa
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
-- id: blockwise-parallel
+- id: blockwise-parallel-decoding
   name: Blockwise parallel decoding
   lane: block
   source: '1811.03115'
@@ -154,7 +154,7 @@
   fix: Add extra heads predicting several future tokens and verify them in parallel with the base model.
   builds_on:
   - encoder-decoder
-  - flashattention
+  - mha
   replaces: []
   variant: null
   title: Blockwise Parallel Decoding for Deep Autoregressive Models
@@ -162,8 +162,8 @@
   kind: method
   shipped_in: []
   also_lanes:
-  - context
-  verified: true
+  - kernels
+  verified: null
   verify_notes: null
 - id: evolved-transformer
   name: Evolved Transformer
@@ -184,7 +184,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gpt2
   name: GPT-2 block changes
@@ -198,7 +198,6 @@
     a 1.5B decoder.
   builds_on:
   - gpt1
-  - preln-wang
   replaces: []
   variant: pre_ln
   title: Language Models are Unsupervised Multitask Learners
@@ -209,7 +208,9 @@
   - GPT-3
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'PDF first page checked 2026-11-29 (Language Models are Unsupervised Multitask Learners).
+    preln-wang (June 2019) is not a parent: GPT-2 (Feb 2019) predates it; the two share the pre-LN technique
+    independently.'
 - id: bert-pipeline
   name: BERT rediscovers the NLP pipeline
   lane: block
@@ -251,7 +252,7 @@
   shipped_in:
   - UniLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: macaron
   name: Macaron Net (FFN-attn-FFN)
@@ -272,7 +273,7 @@
   shipped_in:
   - Conformer
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sentence-bert
   name: Sentence-BERT
@@ -315,7 +316,7 @@
   shipped_in:
   - ALBERT
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: layerdrop
   name: LayerDrop
@@ -335,7 +336,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: depth-adaptive
   name: Depth-Adaptive Transformer
@@ -355,7 +356,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: t5
   name: T5 text-to-text
@@ -381,7 +382,7 @@
   - mT5
   - Flan-T5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sandwich-transformer
   name: Sublayer reordering (sandwich)
@@ -402,7 +403,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: kaplan-scaling
   name: Scaling laws (shape insensitivity)
@@ -425,7 +426,7 @@
   - GPT-3
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: prophetnet
   name: ProphetNet future n-gram
@@ -438,7 +439,7 @@
   fix: Train the decoder to predict the next n tokens at once with an n-stream self-attention.
   builds_on:
   - encoder-decoder
-  - blockwise-parallel
+  - blockwise-parallel-decoding
   - t5-span-corruption
   replaces: []
   variant: null
@@ -448,7 +449,7 @@
   shipped_in: []
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: bertology-primer
   name: A Primer in BERTology
@@ -516,7 +517,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: funnel
   name: Funnel-Transformer
@@ -536,7 +537,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: logit-lens
   name: Logit lens
@@ -580,7 +581,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: rank-collapse
   name: Pure attention loses rank
@@ -627,7 +628,8 @@
   - Cohere Command
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Source is the mesh-transformer-jax GitHub repo (page title: Model parallel transformers
+    in JAX and Haiku); its README has a GPT-J-6B section. Checked 2026-11-29; there is no separate paper.'
 - id: scale-efficiently
   name: Deep-narrow scaling (DeepNarrow)
   lane: block
@@ -647,7 +649,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: s4
   name: S4
@@ -666,7 +668,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: transformer-circuits-framework
   name: Mathematical framework for transformer circuits
@@ -728,7 +730,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gpt-neox
   name: GPT-NeoX-20B
@@ -750,7 +752,7 @@
   - GPT-NeoX-20B
   - Pythia
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: palm-block
   name: PaLM block (parallel, no bias, shared emb)
@@ -775,7 +777,7 @@
   - PaLM
   - PaLM 2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: which-arch-zero-shot
   name: Which architecture for zero-shot?
@@ -797,7 +799,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: ul2
   name: UL2
@@ -825,7 +827,7 @@
   - PaLM 2 (reported)
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: calm
   name: CALM confident adaptive LM
@@ -845,7 +847,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: h3
   name: H3
@@ -866,7 +868,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: looped-programmable
   name: Looped Transformers as computers
@@ -886,7 +888,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hyena
   name: Hyena
@@ -909,7 +911,7 @@
   - StripedHyena
   - Evo
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: llama-recipe
   name: LLaMA block recipe
@@ -938,7 +940,7 @@
   - Qwen
   - Yi
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tuned-lens
   name: Tuned lens
@@ -979,7 +981,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: megabyte
   name: MEGABYTE
@@ -1002,7 +1004,7 @@
   shipped_in: []
   also_lanes:
   - tokenization
-  verified: true
+  verified: null
   verify_notes: null
 - id: mdlm-sedd
   name: SEDD discrete diffusion
@@ -1022,7 +1024,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mosaicbert
   name: MosaicBERT
@@ -1057,9 +1059,8 @@
   problem: Speculative decoding needs a separate draft model.
   fix: Add extra decoding heads on top of the LM to propose several tokens, verified with tree attention.
   builds_on:
-  - blockwise-parallel
-  - specinfer
   - blockwise-parallel-decoding
+  - specinfer
   replaces: []
   variant: null
   title: 'Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads'
@@ -1070,7 +1071,7 @@
   - TGI
   also_lanes:
   - kernels
-  verified: true
+  verified: null
   verify_notes: null
 - id: denseformer
   name: DenseFormer
@@ -1090,7 +1091,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mobilellm
   name: MobileLLM deep-thin + layer sharing
@@ -1114,7 +1115,7 @@
   shipped_in:
   - MobileLLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nomic-embed
   name: Nomic Embed
@@ -1158,7 +1159,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: layerskip
   name: LayerSkip
@@ -1180,7 +1181,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mixture-of-depths
   name: Mixture-of-Depths
@@ -1200,7 +1201,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mtp-gloeckle
   name: Multi-token prediction
@@ -1213,7 +1214,7 @@
   fix: Predict n future tokens with n independent output heads on a shared trunk, improving code and enabling
     3x faster decoding.
   builds_on:
-  - blockwise-parallel
+  - blockwise-parallel-decoding
   - prophetnet
   replaces: []
   variant: mtp
@@ -1223,7 +1224,7 @@
   shipped_in: []
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: mamba2
   name: Mamba-2 (SSD)
@@ -1250,7 +1251,7 @@
   - Granite 4.0
   - Nemotron 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: moeut
   name: MoEUT
@@ -1272,7 +1273,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: xlstm
   name: xLSTM
@@ -1294,7 +1295,7 @@
   shipped_in:
   - xLSTM 7B
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: zamba
   name: Zamba shared attention
@@ -1318,7 +1319,7 @@
   - Zamba
   - Zamba2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mdlm
   name: MDLM masked diffusion
@@ -1340,7 +1341,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nvidia-mamba-study
   name: Mamba hybrid empirical study
@@ -1362,7 +1363,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: layers-as-painters
   name: Transformer layers as painters
@@ -1385,6 +1386,34 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: jamba-1-5
+  name: Jamba-1.5 hybrid at scale
+  lane: block
+  source: '2408.12570'
+  date: 2024-08
+  authors_short: Jamba Team (Lenz et al.)
+  org: AI21 Labs
+  problem: The hybrid Transformer-Mamba MoE design had been shown at 12B active parameters, not at large
+    scale with long-context serving on a single node.
+  fix: Scaled the Jamba hybrid (1 attention layer per 7 Mamba-1 layers, MoE with 16 experts top-2 every
+    other layer) to Jamba-1.5-Large with 94B active parameters and 256K effective context, and introduced
+    ExpertsInt8 quantization to serve it on 8 80GB GPUs.
+  builds_on:
+  - jamba
+  - mamba
+  replaces: []
+  variant: hybrid_mamba
+  title: 'Jamba-1.5: Hybrid Transformer-Mamba Models at Scale'
+  topic: ssm-hybrid
+  kind: method
+  shipped_in:
+  - Jamba 1.5 Mini
+  - Jamba 1.5 Large
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. Layer ratio, MoE
+    spacing and the finding that Mamba-1 beat Mamba-2 inside the hybrid are from the paper body (Large
+    model spec).
 - id: relaxed-recursive
   name: Relaxed Recursive Transformers
   lane: block
@@ -1405,7 +1434,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: blt
   name: Byte Latent Transformer
@@ -1428,7 +1457,7 @@
   - BLT 7B/8B
   also_lanes:
   - tokenization
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepseek-v3-mtp
   name: DeepSeek-V3 sequential MTP modules
@@ -1453,7 +1482,7 @@
   - GLM-4.5
   - MiMo
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: modernbert
   name: ModernBERT
@@ -1478,7 +1507,7 @@
   shipped_in:
   - ModernBERT
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: titans
   name: Titans
@@ -1503,7 +1532,7 @@
   shipped_in: []
   also_lanes:
   - context
-  verified: true
+  verified: null
   verify_notes: null
 - id: minimax-01
   name: MiniMax-01 lightning-attention hybrid
@@ -1527,7 +1556,7 @@
   - MiniMax-Text-01
   - MiniMax-M1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: huginn
   name: Recurrent-depth latent reasoning
@@ -1550,7 +1579,7 @@
   shipped_in:
   - Huginn-0125
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: llada
   name: LLaDA
@@ -1571,7 +1600,7 @@
   shipped_in:
   - LLaDA
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: neobert
   name: NeoBERT
@@ -1617,7 +1646,7 @@
   shipped_in:
   - LLaDA2.0
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: circuit-tracing
   name: Circuit tracing (attribution graphs)
@@ -1682,7 +1711,7 @@
   shipped_in:
   - RWKV-7
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nemotron-h
   name: Nemotron-H
@@ -1707,7 +1736,7 @@
   - Nemotron-H
   - Nemotron Nano 2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hrm
   name: Hierarchical Reasoning Model
@@ -1728,7 +1757,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mercury
   name: Mercury diffusion LLM
@@ -1751,7 +1780,7 @@
   shipped_in:
   - Mercury Coder
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: ettin
   name: Ettin paired encoders and decoders
@@ -1797,7 +1826,7 @@
   shipped_in:
   - Falcon-H1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mixture-of-recursions
   name: Mixture-of-Recursions
@@ -1818,7 +1847,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mmbert
   name: mmBERT
@@ -1864,7 +1893,7 @@
   shipped_in:
   - Ouro
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: trm
   name: Tiny Recursive Model
@@ -1884,7 +1913,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: llada2
   name: LLaDA2.0
@@ -1908,7 +1937,7 @@
   - LLaDA2.0-flash
   - LLaDA2.0-mini
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nemotron3
   name: Nemotron 3 hybrid MoE
@@ -1931,7 +1960,7 @@
   shipped_in:
   - Nemotron 3 Nano
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hybrid-expressiveness
   name: Hybrid expressiveness hierarchy
@@ -1952,5 +1981,5 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null

@@ -1403,6 +1403,32 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: qwen2-5-report
+  name: Qwen2.5 18T-token pretraining
+  lane: data
+  source: '2412.15115'
+  date: 2024-12
+  authors_short: Qwen Team
+  org: Alibaba
+  problem: Earlier Qwen models were limited by pretraining data scale and simpler post-training.
+  fix: Scaled high-quality pretraining data from 7T to 18T tokens and post-trained with over 1M SFT samples
+    plus multistage RL; YaRN and Dual Chunk Attention extend inference context (up to 1M tokens for Qwen2.5-Turbo).
+  builds_on:
+  - qwen2-moe
+  - yarn
+  - dca
+  replaces: []
+  variant: null
+  title: Qwen2.5 Technical Report
+  topic: corpus
+  kind: method
+  shipped_in:
+  - Qwen2.5
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. Data and post-training
+    figures from the abstract; YaRN+DCA from the paper body. YaRN is optional in the open checkpoints
+    (pinned configs have rope_scaling null). qwen2-moe is the Qwen2 Technical Report entry.
 - id: fineweb2-hq
   name: FineWeb2-HQ
   lane: data

@@ -107,10 +107,13 @@
   topic: sparse-local
   kind: method
   shipped_in:
-  - GPT-3 (alternating dense and locally banded sparse layers)
+  - 'GPT-3 (related, not exact: alternating dense and locally banded sparse layers, not the strided/fixed
+    factorized pattern)'
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'GPT-3 is not listed in shipped_in: its report (2005.14165) says it alternates dense and
+    locally banded sparse attention layers, similar to the Sparse Transformer, not that it ships the strided/fixed
+    factorized pattern. Treat GPT-3 as a related use of local banded sparsity only.'
 - id: adaptive-span
   name: Adaptive attention span
   lane: attention
@@ -254,12 +257,13 @@
   kind: method
   shipped_in:
   - PaLM
-  - Falcon 7B/40B
+  - Falcon 7B
   - StarCoder
   - Gemma 2B
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Falcon 40B/180B removed: they use multigroup attention with 8 KV heads (GQA), listed
+    under gqa. Falcon 7B is single-KV-head MQA.'
 - id: reformer
   name: Reformer (LSH attention)
   lane: attention
@@ -782,6 +786,8 @@
   - Mistral 7B
   - Qwen2
   - Gemma 2
+  - Falcon 40B/180B (multigroup attention
+  - 8 KV heads)
   also_lanes: []
   verified: true
   verify_notes: null
@@ -943,11 +949,41 @@
   topic: sparse-local
   kind: method
   shipped_in:
-  - Mistral 7B
-  - Mixtral 8x7B (v0.1)
+  - Mistral 7B (v0.1)
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Mixtral 8x7B v0.1 removed from shipped_in: its config has sliding_window null (full attention
+    over 32K). Mistral 7B v0.1 config has sliding_window 4096; later Mistral 7B versions dropped it.'
+- id: falcon-series
+  name: Falcon multigroup attention
+  lane: attention
+  source: '2311.16867'
+  date: 2023-11
+  authors_short: Almazrouei et al.
+  org: Technology Innovation Institute
+  problem: Large open models lacked a documented pretraining recipe, and single-KV-head multiquery attention
+    was awkward to shard for tensor-parallel training and inference.
+  fix: Pretrained 7B, 40B and 180B decoders on up to 3.5T mostly-web tokens, extending multiquery into
+    multigroup attention (KV heads per tensor-parallel group) with parallel attention/MLP blocks and rotary
+    embeddings.
+  builds_on:
+  - mqa
+  - gpt-j-parallel
+  - refinedweb
+  replaces: []
+  variant: GQA
+  title: The Falcon Series of Open Language Models
+  topic: kv-sharing
+  kind: method
+  shipped_in:
+  - Falcon 7B (multiquery)
+  - Falcon 40B/180B (multigroup, 8 KV heads)
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. Architecture details
+    are from the paper body (sec. 4.3.1 multigroup; recipe list with parallel attention/MLP and rotary),
+    not the abstract. The paper calls GQA (Ainslie et al.) concurrent work, so gqa is not listed as a
+    parent.
 - id: gla
   name: Gated linear attention
   lane: attention
@@ -2087,7 +2123,7 @@
 - id: qwen3-next
   name: Qwen3-Next hybrid (Gated DeltaNet + gated attention 3:1)
   lane: attention
-  source: https://qwen.ai/blog?id=4074cca80393150c248e508aa62983f9cb7d27cd
+  source: https://www.alibabacloud.com/blog/602580
   date: 2025-09
   authors_short: Qwen Team
   org: Alibaba Qwen
@@ -2110,8 +2146,10 @@
   - Qwen3.5
   also_lanes:
   - block
-  verified: false
-  verify_notes: null
+  verified: true
+  verify_notes: 'Source unified with the block-lane entry: Alibaba Cloud Community post, page title checked
+    2026-11-29 (Qwen3-Next: Towards Ultimate Training & Inference Efficiency). The original qwen.ai/blog
+    post is a JavaScript app whose title could not be machine-checked.'
 - id: kimi-linear
   name: Kimi Delta Attention hybrid
   lane: attention
@@ -2184,6 +2222,33 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: glm-5
+  name: GLM-5 (DSA on MLA)
+  lane: attention
+  source: '2602.15763'
+  date: 2026-02
+  authors_short: GLM-5 Team
+  org: Zhipu AI (Z.ai)
+  problem: Long-context agentic coding made training and inference costly, and synchronous RL slowed post-training.
+  fix: Adopted DeepSeek Sparse Attention to cut training and inference cost while keeping long-context
+    fidelity, and decoupled generation from training with asynchronous RL infrastructure and new asynchronous
+    agent RL algorithms.
+  builds_on:
+  - dsa
+  - mla
+  - glm45
+  replaces: []
+  variant: null
+  title: 'GLM-5: from Vibe Coding to Agentic Engineering'
+  topic: sparse-learned
+  kind: method
+  shipped_in:
+  - GLM-5
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. DSA adoption and
+    async RL from the abstract; the MLA backbone (with a Muon split adaptation) is from the paper body
+    and the zai-org/GLM-5 config.
 - id: hysparse
   name: HySparse (oracle selection from full layers)
   lane: attention
@@ -2207,6 +2272,35 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: step-3-5-flash
+  name: Step 3.5 Flash hybrid attention
+  lane: attention
+  source: '2602.10604'
+  date: 2026-02
+  authors_short: Huang et al.
+  org: StepFun
+  problem: Agentic workloads needed frontier-level reasoning with low long-context latency and serving
+    cost.
+  fix: A 196B-total, 11B-active MoE with 3:1 interleaved sliding-window to full attention, 96 instead
+    of 64 query heads in the SWA layers, head-wise gated attention and 3-layer multi-token prediction
+    (MTP-3).
+  builds_on:
+  - sparse-transformer
+  - gated-attention-qwen
+  - mtp-gloeckle
+  - deepseek-v3-mtp
+  replaces: []
+  variant: sliding_window
+  title: 'Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters'
+  topic: local-global
+  kind: method
+  shipped_in:
+  - Step 3.5 Flash
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. Query-head increase
+    and head-wise gating are from the paper body; parents are the works it cites for SWA (Child et al.),
+    gated attention (Qiu et al.) and MTP (Gloeckle et al., DeepSeek-V3). Pinned config window is 512 tokens.
 - id: deepseek-v4-csa-hca
   name: Compressed sparse + heavily compressed attention (DeepSeek-V4)
   lane: attention
@@ -2232,6 +2326,60 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: minimax-sparse-attention
+  name: MiniMax Sparse Attention (MSA)
+  lane: attention
+  source: '2606.13392'
+  date: 2026-06
+  authors_short: Lai et al.
+  org: MiniMax
+  problem: Quadratic softmax attention made contexts of hundreds of thousands to millions of tokens untenable
+    at deployment scale.
+  fix: A lightweight index branch scores key-value blocks and picks a top-k subset per GQA group; the
+    main branch runs exact block-sparse attention over them, matching GQA on a 109B multimodal model while
+    cutting per-token attention compute 28.4x at 1M context.
+  builds_on:
+  - gqa
+  - nsa
+  replaces: []
+  variant: null
+  title: MiniMax Sparse Attention
+  topic: sparse-learned
+  kind: method
+  shipped_in:
+  - MiniMax-M3
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. Problem and fix
+    from the abstract; the paper names NSA as the closest prior trained-sparse design.
+- id: gemma-4
+  name: Gemma 4 KV-cache design
+  lane: attention
+  source: '2607.02770'
+  date: 2026-07
+  authors_short: Gemma Team
+  org: Google DeepMind
+  problem: Extended contexts made the KV cache of small open multimodal models explode in memory.
+  fix: Kept a 5:1 local sliding-window to global attention ratio (4:1 at 2.3B), used p-RoPE, shared KV
+    caches and reused keys as values in global layers, cutting global KV cache by up to 37.5% across dense
+    and MoE models from 2.3B to 31B.
+  builds_on:
+  - gemma3-local-global
+  - round-and-round
+  - mqa
+  replaces: []
+  variant: null
+  title: Gemma 4 Technical Report
+  topic: local-global
+  kind: method
+  shipped_in:
+  - Gemma 4
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. KV-cache details
+    are from the paper contributions list (cites Barbero et al. for p-RoPE, i.e. round-and-round, and
+    Shazeer 2019 for KV cache sharing). The Gemma 4 models were released 2026-04; this date is the arXiv
+    v1 of the report.
 - id: multi-layer-indexer
   name: Multi-layer indexer for DSA
   lane: attention

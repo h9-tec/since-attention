@@ -23,6 +23,14 @@
   release_source: https://openai.com/index/better-language-models/
   arch_family: decoder
   params_b: 1.5
+- id: roberta
+  family: RoBERTa
+  hf_repo: FacebookAI/roberta-large
+  org: Meta AI (Facebook AI)
+  released: 2019-07
+  release_source: https://arxiv.org/abs/1907.11692
+  arch_family: encoder
+  params_b: 0.355
 - id: t5
   family: T5
   hf_repo: google-t5/t5-11b
@@ -31,6 +39,22 @@
   release_source: https://arxiv.org/abs/1910.10683
   arch_family: encoder-decoder
   params_b: 11
+- id: bart
+  family: BART
+  hf_repo: facebook/bart-large
+  org: Meta AI (Facebook AI)
+  released: 2019-10
+  release_source: https://arxiv.org/abs/1910.13461
+  arch_family: encoder-decoder
+  params_b: 0.406
+- id: mt5
+  family: mT5
+  hf_repo: google/mt5-xxl
+  org: Google
+  released: 2020-10
+  release_source: https://arxiv.org/abs/2010.11934
+  arch_family: encoder-decoder
+  params_b: 13
 - id: switch-transformer
   family: Switch Transformer
   hf_repo: google/switch-c-2048
@@ -47,6 +71,14 @@
   release_source: https://github.com/kingoflolz/mesh-transformer-jax
   arch_family: decoder
   params_b: 6
+- id: deberta-v3
+  family: DeBERTa-V3
+  hf_repo: microsoft/deberta-v3-large
+  org: Microsoft
+  released: 2021-11
+  release_source: https://arxiv.org/abs/2111.09543
+  arch_family: encoder
+  params_b: 0.435
 - id: gpt-neox-20b
   family: GPT-NeoX-20B
   hf_repo: EleutherAI/gpt-neox-20b
@@ -359,6 +391,14 @@
   release_source: https://techcommunity.microsoft.com/blog/aiplatformblog/introducing-phi-4-microsoft%E2%80%99s-newest-small-language-model-specializing-in-comple/4357090
   arch_family: decoder
   params_b: 14
+- id: modernbert
+  family: ModernBERT
+  hf_repo: answerdotai/ModernBERT-large
+  org: Answer.AI, LightOn
+  released: 2024-12
+  release_source: https://arxiv.org/abs/2412.13663
+  arch_family: encoder
+  params_b: 0.396
 - id: minimax-01
   family: MiniMax-01
   hf_repo: MiniMaxAI/MiniMax-Text-01
@@ -367,14 +407,6 @@
   release_source: https://www.minimax.io/news/minimax-01-series-2
   arch_family: decoder
   params_b: 456
-- id: deepseek-r1-model
-  family: DeepSeek-R1
-  hf_repo: deepseek-ai/DeepSeek-R1
-  org: DeepSeek
-  released: 2025-01
-  release_source: https://api-docs.deepseek.com/news/news250120
-  arch_family: decoder
-  params_b: 671
 - id: gemma-3
   family: Gemma 3
   hf_repo: google/gemma-3-27b-pt
@@ -487,12 +519,20 @@
   release_source: https://huggingface.co/meituan-longcat/LongCat-Flash-Chat
   arch_family: decoder
   params_b: 560
+- id: qwen3-vl
+  family: Qwen3-VL
+  hf_repo: Qwen/Qwen3-VL-235B-A22B-Instruct
+  org: Alibaba
+  released: 2025-09
+  release_source: https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct
+  arch_family: decoder
+  params_b: 236
 - id: deepseek-v3-2
-  family: DeepSeek-V3.2 (Exp and final)
+  family: DeepSeek-V3.2
   hf_repo: deepseek-ai/DeepSeek-V3.2
   org: DeepSeek
-  released: 2025-09
-  release_source: https://api-docs.deepseek.com/news/news250929
+  released: 2025-12
+  release_source: https://api-docs.deepseek.com/news/news251201
   arch_family: decoder
   params_b: 671
 - id: qwen3-next
@@ -598,7 +638,7 @@
   released: 2026-02
   release_source: https://huggingface.co/stepfun-ai/Step-3.5-Flash
   arch_family: decoder
-  params_b: null
+  params_b: 196
 - id: gemma-4
   family: Gemma 4
   hf_repo: google/gemma-4-31B

@@ -19,7 +19,7 @@
   - GPT-1
   - RoBERTa
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: wordpiece
   name: WordPiece (GNMT)
@@ -41,7 +41,7 @@
   - DistilBERT
   - ELECTRA
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: subword-regularization
   name: Unigram LM + subword regularization
@@ -65,7 +65,7 @@
   - XLNet
   - mT5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sentencepiece
   name: SentencePiece
@@ -92,7 +92,7 @@
   - Gemma
   - mT5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adaptive-input
   name: Adaptive input representations
@@ -138,7 +138,7 @@
   - Qwen
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: PDF first page checked 2026-11-29 (Language Models are Unsupervised Multitask Learners).
 - id: bbpe-nmt
   name: Byte-level subwords for NMT
   lane: tokenization
@@ -157,7 +157,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bpe-dropout
   name: BPE-dropout
@@ -178,7 +178,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bpe-suboptimal
   name: BPE vs unigram for pretraining
@@ -199,7 +199,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fast-wordpiece
   name: Fast WordPiece
@@ -220,7 +220,7 @@
   shipped_in:
   - TensorFlow Text
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: how-good-tokenizer
   name: Monolingual vs multilingual tokenizer quality
@@ -241,7 +241,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: canine
   name: CANINE
@@ -261,7 +261,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: byt5
   name: ByT5
@@ -283,7 +283,7 @@
   shipped_in:
   - ByT5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: charformer
   name: Charformer (GBST)
@@ -303,7 +303,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: between-words-chars
   name: Tokenization survey
@@ -323,7 +323,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: wechsel
   name: WECHSEL embedding transfer
@@ -344,7 +344,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tiktoken
   name: tiktoken cl100k / o200k
@@ -370,7 +370,8 @@
   - Llama 3 (base vocab)
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: GitHub repo title checked 2026-11-29 (tiktoken is a fast BPE tokeniser for use with OpenAI
+    models).
 - id: focus-transfer
   name: FOCUS embedding init
   lane: tokenization
@@ -389,7 +390,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tokenizer-unfairness
   name: Tokenizer unfairness across languages
@@ -409,7 +410,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tokenizer-choice
   name: Tokenizer choice for LLM training
@@ -430,7 +431,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mambabyte
   name: MambaByte
@@ -450,7 +451,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tokenization-arithmetic
   name: Number tokenization and arithmetic
@@ -470,7 +471,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tokenization-more-than-compression
   name: Tokenization is more than compression
@@ -491,7 +492,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tokenizer-domain-adapt
   name: Tokenizer for pretraining and domain adaptation
@@ -512,7 +513,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gemma-256k-vocab
   name: 256k SentencePiece vocabulary (Gemma)
@@ -538,7 +539,7 @@
   - Gemma 3
   - PaliGemma
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: spacebyte
   name: SpaceByte
@@ -558,7 +559,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: magikarp
   name: Under-trained token detection
@@ -578,7 +579,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: zett
   name: Zero-shot tokenizer transfer
@@ -599,7 +600,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: large-vocab-improves
   name: Large vocabulary improves LLMs
@@ -619,7 +620,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: t-free
   name: T-FREE
@@ -640,7 +641,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: vocab-scaling-law
   name: Scaling laws with vocabulary
@@ -661,7 +662,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: vocab-size-llama3
   name: 128k tiktoken vocabulary in Llama 3
@@ -684,7 +685,7 @@
   - Llama 3
   - Llama 3.1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: over-tokenized
   name: Over-tokenized transformer
@@ -704,7 +705,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: scone
   name: SCONE embedding scaling
@@ -725,7 +726,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: boundless-bpe
   name: Boundless BPE
@@ -746,7 +747,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: superbpe
   name: SuperBPE
@@ -767,7 +768,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: au-net
   name: AU-Net
@@ -787,7 +788,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: h-net
   name: H-Net dynamic chunking
@@ -808,7 +809,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: back-to-bytes
   name: UTF8Tokenizer (Back to Bytes)
@@ -828,7 +829,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bolmo
   name: Bolmo byteification
@@ -850,7 +851,7 @@
   shipped_in:
   - Bolmo 1B/7B
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: peek2
   name: Peek2 regex-free pretokenizer
@@ -871,7 +872,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: byteflow
   name: ByteFlow
@@ -892,7 +893,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: subword-vs-byte-2026
   name: Why subwords beat bytes
@@ -913,5 +914,5 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null

@@ -614,14 +614,14 @@
   topic: rope-scaling
   kind: method
   shipped_in:
-  - Qwen2.5
   - DeepSeek-V3
-  - Qwen3
   - gpt-oss
-  - Olmo 3
+  - Olmo 3 (full-attention layers)
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Qwen2.5 and Qwen3 removed from shipped_in: both document YaRN as an optional, user-enabled
+    extension (Qwen2.5 report pairs YaRN with DCA), but the pinned flagship configs (Qwen2.5-72B, Qwen3-235B-A22B)
+    have rope_scaling null. shipped_in lists shipped defaults only.'
 - id: abf-xiong
   name: Adjusted base frequency for long-context continual pretraining
   lane: positional
@@ -667,6 +667,33 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: qwen-1-report
+  name: Qwen training-free context extension
+  lane: positional
+  source: '2309.16609'
+  date: 2023-09
+  authors_short: Bai et al.
+  org: Alibaba
+  problem: Models trained at a fixed context length degraded on longer inputs at inference.
+  fix: Extended context at inference without training by combining dynamic NTK-aware RoPE interpolation
+    with LogN attention scaling and window attention, and kept QKV biases to help extrapolation.
+  builds_on:
+  - ntk-aware
+  - dynamic-ntk
+  - log-n-scaling
+  - longformer
+  replaces: []
+  variant: null
+  title: Qwen Technical Report
+  topic: length-generalization
+  kind: method
+  shipped_in:
+  - Qwen-7B (use_dynamic_ntk and use_logn_attn on in config)
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. The abstract covers
+    only the model series; the context-extension mechanism and QKV bias are from the paper body (architecture
+    and context-extension sections). Qwen-72B config has both flags off, so it is not listed.
 - id: clex
   name: CLEX
   lane: positional

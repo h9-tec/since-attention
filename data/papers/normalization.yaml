@@ -23,7 +23,7 @@
   - OPT
   - BLOOM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: postln
   name: Post-LN residual block
@@ -47,7 +47,7 @@
   - RoBERTa
   - original T2T models
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: preln-wang
   name: Pre-LN for deep Transformers
@@ -67,12 +67,13 @@
   topic: norm-placement
   kind: method
   shipped_in:
-  - GPT-2
   - GPT-3
   - most decoder LLMs
   also_lanes: []
-  verified: true
-  verify_notes: null
+  verified: null
+  verify_notes: 'Pre-LN predates this paper: GPT-2 (Feb 2019) already placed LayerNorm at sublayer inputs.
+    GPT-2 shares the technique rather than deploying this paper, so it is neither a parent nor a shipped_in
+    entry here.'
 - id: rmsnorm
   name: RMSNorm
   lane: normalization
@@ -98,7 +99,7 @@
   - DeepSeek
   - Gemma
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: scalenorm
   name: ScaleNorm
@@ -119,7 +120,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adanorm
   name: AdaNorm
@@ -140,7 +141,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: skipinit
   name: SkipInit
@@ -160,7 +161,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: xiong-preln
   name: Pre-LN analysis (warmup-free)
@@ -182,7 +183,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: powernorm
   name: PowerNorm
@@ -203,7 +204,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: rezero
   name: ReZero
@@ -225,7 +226,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: admin
   name: Admin
@@ -247,7 +248,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: t-fixup
   name: T-Fixup
@@ -269,7 +270,8 @@
   shipped_in: []
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: PMLR v119 page title checked 2026-11-29 (Improving Transformer Optimization Through Better
+    Initialization).
 - id: layerscale
   name: LayerScale
   lane: normalization
@@ -292,7 +294,7 @@
   - CaiT
   - DINOv2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bert-busters
   name: Outlier dimensions (BERT Busters)
@@ -338,7 +340,7 @@
   - Gemma 2
   - Gemma 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: normformer
   name: NormFormer
@@ -360,7 +362,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: swinv2-respostnorm
   name: Res-post-norm + cosine attention
@@ -383,7 +385,7 @@
   shipped_in:
   - Swin V2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepnet
   name: DeepNorm
@@ -406,7 +408,7 @@
   shipped_in:
   - GLM-130B
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mup
   name: muP (Tensor Programs V)
@@ -429,7 +431,7 @@
   - MiniCPM
   - Falcon-H1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: z-loss-palm
   name: Output z-loss
@@ -451,7 +453,7 @@
   - OLMo 2
   - Chameleon
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: b2t
   name: B2T connection
@@ -473,7 +475,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: signal-prop-rank-collapse
   name: Signal propagation and rank collapse
@@ -515,7 +517,7 @@
   shipped_in:
   - BLOOM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sigma-reparam
   name: sigmaReparam
@@ -535,7 +537,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: resi-dual
   name: ResiDual
@@ -556,7 +558,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: brody-ln-expressivity
   name: LayerNorm expressivity role
@@ -577,7 +579,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: pre-crmsnorm
   name: Pre-RMSNorm equivalence
@@ -599,7 +601,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: small-scale-proxies
   name: Small-scale instability proxies
@@ -624,7 +626,7 @@
   shipped_in: []
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepscalelm
   name: DeepScaleLM
@@ -646,7 +648,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: chameleon-norm
   name: Chameleon norm reordering
@@ -669,7 +671,7 @@
   shipped_in:
   - Chameleon
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gemma2-softcap
   name: Logit soft-capping + pre/post norm
@@ -693,7 +695,7 @@
   - Gemma 2
   - Grok-1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: u-mup
   name: u-muP
@@ -717,7 +719,7 @@
   shipped_in: []
   also_lanes:
   - training
-  verified: true
+  verified: null
   verify_notes: null
 - id: hyper-connections
   name: Hyper-Connections
@@ -739,7 +741,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: remove-ln-gpt2
   name: Removing LayerNorm by fine-tuning
@@ -759,7 +761,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: ngpt
   name: nGPT
@@ -781,7 +783,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: rybakov-stability
   name: LLM training stability methods
@@ -804,7 +806,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mix-ln
   name: Mix-LN
@@ -825,7 +827,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: olmo2-norm
   name: OLMo 2 reordered norm + QK-norm
@@ -850,7 +852,7 @@
   - OLMo 2
   - OLMo 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: curse-of-depth
   name: LayerNorm Scaling
@@ -872,7 +874,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: peri-ln
   name: Peri-LN
@@ -897,7 +899,7 @@
   - Gemma 2
   - Gemma 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: systematic-outliers
   name: Systematic outliers in LLMs
@@ -940,7 +942,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: frac-connections
   name: Frac-Connections
@@ -961,7 +963,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gemma3-qknorm
   name: Gemma 3 QK-norm replaces softcap
@@ -983,7 +985,7 @@
   shipped_in:
   - Gemma 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hybridnorm
   name: HybridNorm
@@ -1004,7 +1006,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: qwen3-qknorm
   name: Qwen3 QK-norm, no QKV bias
@@ -1027,7 +1029,7 @@
   - Qwen3
   - Qwen3-MoE
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: muonclip
   name: QK-Clip (MuonClip)
@@ -1049,7 +1051,7 @@
   shipped_in:
   - Kimi K2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bounded-tanh
   name: BHyT (bounded tanh)
@@ -1070,7 +1072,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: derf
   name: Derf
@@ -1090,7 +1092,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mhc
   name: mHC
@@ -1113,7 +1115,7 @@
   shipped_in:
   - DeepSeek-V4
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: spannorm
   name: SpanNorm
@@ -1135,7 +1137,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: attn-residuals
   name: Attention Residuals
@@ -1157,5 +1159,5 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null

@@ -18,7 +18,7 @@
   - Megatron-LM
   - nearly all LLM training
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: seq-kd
   name: Sequence-level knowledge distillation
@@ -59,28 +59,7 @@
   shipped_in:
   - Megatron-LM (1F1B)
   also_lanes: []
-  verified: true
-  verify_notes: null
-- id: blockwise-parallel-decoding
-  name: Blockwise parallel decoding
-  lane: kernels
-  source: '1811.03115'
-  date: 2018-11
-  authors_short: Stern et al.
-  org: Google Brain / UC Berkeley
-  problem: Autoregressive decoding generated one token per step.
-  fix: Predict several tokens in parallel and verify them with the base model, keeping the longest correct
-    prefix.
-  builds_on:
-  - mha
-  replaces: []
-  variant: null
-  title: Blockwise Parallel Decoding for Deep Autoregressive Models
-  topic: spec-decoding
-  kind: method
-  shipped_in: []
-  also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gpipe
   name: GPipe
@@ -102,7 +81,7 @@
   - Lingvo
   - T5 (mesh)
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: triton
   name: Triton
@@ -125,7 +104,8 @@
   - Liger
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'PDF first page checked 2026-11-29 (Triton: An Intermediate Language and Compiler for
+    Tiled Neural Network Computations, Tillet, Kung, Cox).'
 - id: megatron-tp
   name: Megatron-LM tensor parallelism
   lane: kernels
@@ -147,7 +127,7 @@
   - BLOOM
   - most LLM training stacks
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tinybert
   name: TinyBERT
@@ -215,7 +195,7 @@
   - BLOOM
   - Turing-NLG
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: minilm
   name: MiniLM
@@ -321,7 +301,7 @@
   shipped_in:
   - DeepSpeed
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: megatron-ptd
   name: Megatron 3D parallelism (PTD-P)
@@ -345,7 +325,7 @@
   - Megatron-Turing NLG 530B
   - NeMo
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nvidia-2-4
   name: 2:4 structured sparsity
@@ -387,7 +367,7 @@
   shipped_in:
   - DeepSpeed
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sequence-parallelism-li
   name: Sequence parallelism (ring self-attention)
@@ -408,7 +388,7 @@
   shipped_in:
   - ColossalAI
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: flashattention1
   name: FlashAttention
@@ -432,7 +412,7 @@
   - Llama
   - nearly all LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: selective-recompute-sp
   name: Megatron sequence parallel + selective recompute
@@ -455,7 +435,7 @@
   - Megatron-LM
   - NeMo
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fwsvd
   name: Fisher-weighted SVD
@@ -495,7 +475,7 @@
   shipped_in:
   - DeepSpeed-Inference
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: orca
   name: Orca iteration-level scheduling
@@ -506,8 +486,7 @@
   org: Seoul National University / FriendliAI
   problem: Request-level batching made short requests wait for long ones.
   fix: Schedule at each iteration (continuous batching) and batch selectively across requests.
-  builds_on:
-  - alpaca
+  builds_on: []
   replaces: []
   variant: continuous_batching
   title: 'Orca: A Distributed Serving System for Transformer-Based Generative Models'
@@ -517,10 +496,11 @@
   - vLLM
   - TGI
   - TensorRT-LLM
-  also_lanes:
-  - posttraining
+  also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'USENIX OSDI 2022 presentation page title checked 2026-11-29 (Orca: A Distributed Serving
+    System for Transformer-Based Generative Models). Not the 2023 Microsoft Orca distillation work, which
+    is orca-explanation.'
 - id: fp8-quantization-exponent
   name: FP8 quantization
   lane: kernels
@@ -539,7 +519,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: llm-int8
   name: LLM.int8()
@@ -560,7 +540,7 @@
   - bitsandbytes
   - Hugging Face Transformers
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gptq
   name: GPTQ
@@ -582,7 +562,7 @@
   - ExLlama
   - vLLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: smoothquant
   name: SmoothQuant
@@ -604,7 +584,7 @@
   - TensorRT-LLM
   - FasterTransformer
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: spec-decoding-leviathan
   name: Speculative decoding
@@ -628,7 +608,7 @@
   - vLLM
   - TensorRT-LLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sparsegpt
   name: SparseGPT
@@ -670,7 +650,7 @@
   shipped_in:
   - Chinchilla
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fsdp
   name: PyTorch FSDP
@@ -692,7 +672,7 @@
   - Llama 2/3
   - OLMo
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: llm-pruner
   name: LLM-Pruner
@@ -737,7 +717,7 @@
   - Guanaco
   also_lanes:
   - posttraining
-  verified: true
+  verified: null
   verify_notes: null
 - id: specinfer
   name: SpecInfer tree verification
@@ -758,7 +738,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: awq
   name: AWQ
@@ -782,7 +762,7 @@
   - TensorRT-LLM
   - llama.cpp ecosystem
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gkd
   name: Generalized knowledge distillation (on-policy)
@@ -874,7 +854,7 @@
   - Mistral
   - nearly all LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: pagedattention-vllm
   name: PagedAttention / vLLM
@@ -899,7 +879,7 @@
   - TensorRT-LLM
   - SGLang
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bitnet
   name: BitNet
@@ -918,7 +898,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deja-vu
   name: Deja Vu (contextual sparsity)
@@ -963,7 +943,8 @@
   - TensorRT-LLM
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Stanford CRFM post checked 2026-11-29: heading Flash-Decoding for long-context inference,
+    Tri Dao among authors.'
 - id: owl-sparsity
   name: OWL (outlier-weighted layerwise sparsity)
   lane: kernels
@@ -1027,7 +1008,7 @@
   shipped_in:
   - Azure
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: asvd
   name: ASVD
@@ -1110,7 +1091,7 @@
   - SGLang
   - xAI / DeepSeek serving (reported)
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: aqlm
   name: AQLM
@@ -1130,7 +1111,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: distserve
   name: DistServe
@@ -1153,7 +1134,7 @@
   - SGLang
   - vLLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: eagle
   name: EAGLE
@@ -1176,7 +1157,7 @@
   - vLLM
   - SGLang
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: slicegpt
   name: SliceGPT
@@ -1218,7 +1199,7 @@
   shipped_in:
   - BitNet b1.58 2B4T
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: lookahead-decoding
   name: Lookahead decoding
@@ -1238,7 +1219,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: megascale
   name: MegaScale
@@ -1260,7 +1241,7 @@
   shipped_in:
   - ByteDance LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: quip-sharp
   name: QuIP#
@@ -1280,7 +1261,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: quarot
   name: QuaRot
@@ -1301,7 +1282,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sarathi-serve
   name: Sarathi-Serve chunked prefill
@@ -1325,7 +1306,7 @@
   - SGLang
   - TensorRT-LLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: shortgpt
   name: ShortGPT (layer removal)
@@ -1410,7 +1391,7 @@
   shipped_in:
   - Llama 3.2 quantized
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: eagle2
   name: EAGLE-2
@@ -1432,7 +1413,7 @@
   - SGLang
   - vLLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mooncake
   name: Mooncake KV-centric serving
@@ -1454,7 +1435,7 @@
   shipped_in:
   - Kimi
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: flashattention3
   name: FlashAttention-3
@@ -1476,7 +1457,7 @@
   - vLLM
   - SGLang
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: minitron
   name: Minitron (prune + distill)
@@ -1566,7 +1547,7 @@
   - Hugging Face TRL
   - Axolotl
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: thunderkittens
   name: ThunderKittens
@@ -1587,7 +1568,7 @@
   shipped_in:
   - Hazy Research megakernels
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: puzzle-nas
   name: Puzzle (distillation-based NAS)
@@ -1656,7 +1637,7 @@
   - DeepSeek-V3
   - DeepSeek-R1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: flexattention-kernel
   name: FlexAttention
@@ -1680,7 +1661,7 @@
   - torchtune
   - gpt-fast
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: flashinfer
   name: FlashInfer
@@ -1704,7 +1685,7 @@
   - vLLM
   - TensorRT-LLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepep
   name: DeepEP
@@ -1728,7 +1709,8 @@
   - Megatron-LM
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'GitHub repo title checked 2026-11-29 (DeepEP: an efficient expert-parallel communication
+    library).'
 - id: deepgemm
   name: DeepGEMM
   lane: kernels
@@ -1750,7 +1732,8 @@
   - vLLM
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'GitHub repo checked 2026-11-29. The repo tagline now reads DeepGEMM: clean and efficient
+    BLAS kernel library on GPU; the stored title is the original FP8 GEMM tagline.'
 - id: flashmla
   name: FlashMLA
   lane: kernels
@@ -1773,7 +1756,8 @@
   - vLLM
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'GitHub repo checked 2026-11-29 (current tagline: FlashMLA: Efficient Multi-head Latent
+    Attention Kernels).'
 - id: kernelbench
   name: KernelBench
   lane: kernels
@@ -1791,7 +1775,7 @@
   kind: benchmark
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: eagle3
   name: EAGLE-3
@@ -1814,7 +1798,7 @@
   - vLLM
   - TensorRT-LLM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bitnet-2b4t
   name: BitNet b1.58 2B4T
@@ -1835,7 +1819,7 @@
   shipped_in:
   - BitNet b1.58 2B4T
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: tilelang
   name: TileLang
@@ -1856,7 +1840,7 @@
   shipped_in:
   - DeepSeek (kernels)
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hazy-megakernel
   name: No-bubbles megakernel
@@ -1877,7 +1861,8 @@
   shipped_in: []
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: Hazy Research blog page title checked 2026-11-29 (Look Ma, No Bubbles! Designing a Low-Latency
+    Megakernel for Llama-1B).
 - id: sageattention3
   name: SageAttention3 (FP4 attention)
   lane: kernels
@@ -1897,7 +1882,7 @@
   kind: kernel
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fp4-ptq-gap
   name: Microscaling FP4 PTQ gap
@@ -1918,7 +1903,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: on-policy-distillation-tm
   name: On-policy distillation (Thinking Machines)
@@ -1961,7 +1946,7 @@
   kind: kernel
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: p-eagle
   name: P-EAGLE parallel drafting
@@ -1981,7 +1966,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: flashattention4
   name: FlashAttention-4
@@ -2006,7 +1991,7 @@
   - vLLM
   - SGLang
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: specforge
   name: SpecForge
@@ -2027,7 +2012,7 @@
   shipped_in:
   - SGLang
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: specblock
   name: SpecBlock
@@ -2048,5 +2033,5 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null

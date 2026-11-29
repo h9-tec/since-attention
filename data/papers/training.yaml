@@ -19,7 +19,7 @@
   - Llama
   - nearly all LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adam
   name: Adam
@@ -41,7 +41,7 @@
   - BERT
   - GPT-2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: kd-hinton
   name: Knowledge distillation
@@ -63,7 +63,7 @@
   - Gemma 2
   - Llama 3.2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sgdr-cosine
   name: Cosine learning-rate schedule
@@ -85,7 +85,7 @@
   - Chinchilla
   - Llama 1/2/3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: large-minibatch-warmup
   name: Linear scaling + gradual warmup
@@ -106,7 +106,7 @@
   - BERT
   - GPT-3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: transformer-noam-schedule
   name: Inverse-sqrt warmup schedule
@@ -130,7 +130,7 @@
   - T5 (rsqrt)
   - fairseq models
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mixed-precision
   name: Mixed precision training (FP16)
@@ -152,7 +152,7 @@
   - Megatron-LM
   - GPT-3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adamw
   name: AdamW (decoupled weight decay)
@@ -176,7 +176,7 @@
   - Llama
   - nearly all LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hestness-scaling
   name: Empirical scaling is predictable
@@ -195,7 +195,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: shampoo
   name: Shampoo
@@ -215,7 +215,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adafactor
   name: Adafactor
@@ -238,7 +238,7 @@
   - PaLM
   - mT5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bert-mlm
   name: Masked language modeling (BERT)
@@ -263,7 +263,7 @@
   - DeBERTa
   - ModernBERT
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: large-batch-empirical
   name: Gradient noise scale / critical batch size
@@ -283,7 +283,7 @@
   shipped_in:
   - GPT-3 batch ramp
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: xlm
   name: XLM (cross-lingual LM pretraining)
@@ -324,7 +324,7 @@
   shipped_in:
   - BERT large-batch runs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bf16-study
   name: BFLOAT16 training
@@ -348,7 +348,7 @@
   - Llama
   - nearly all LLMs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: unilm-prefix-lm
   name: Prefix LM (UniLM)
@@ -373,7 +373,7 @@
   - PaLI
   - T5 prefix-LM variants
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: xlnet
   name: Permutation LM (XLNet)
@@ -395,7 +395,7 @@
   shipped_in:
   - XLNet
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: roberta
   name: RoBERTa training recipe
@@ -418,7 +418,7 @@
   - RoBERTa
   - XLM-R
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: spanbert
   name: SpanBERT
@@ -439,7 +439,7 @@
   shipped_in:
   - SpanBERT
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: bart
   name: BART denoising
@@ -463,7 +463,7 @@
   - BART
   - mBART
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: t5-span-corruption
   name: Span corruption (T5)
@@ -488,7 +488,7 @@
   - mT5
   - Flan-T5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: xlm-r
   name: XLM-R
@@ -534,7 +534,7 @@
   - GPT-3
   - Llama
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: electra
   name: ELECTRA replaced token detection
@@ -556,7 +556,7 @@
   - ELECTRA
   - DeBERTa-v3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gpt3
   name: GPT-3 training recipe
@@ -579,7 +579,7 @@
   shipped_in:
   - GPT-3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mmlu
   name: MMLU
@@ -759,7 +759,7 @@
   - OLMoE
   - many MoEs
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: unified-routed-scaling
   name: Scaling laws for routed (MoE) models
@@ -779,7 +779,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: chinchilla
   name: Chinchilla compute-optimal scaling
@@ -801,7 +801,7 @@
   - Chinchilla
   - Llama 1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: codegen
   name: CodeGen
@@ -847,7 +847,7 @@
   - MiniCPM
   - Grok
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: architecture-objective-zero-shot
   name: Architecture and objective for zero-shot
@@ -869,7 +869,7 @@
   shipped_in:
   - BLOOM
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: incoder
   name: InCoder causal masking
@@ -890,7 +890,7 @@
   shipped_in:
   - InCoder
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: palm-zloss
   name: Output z-loss + PaLM stability recipe
@@ -914,7 +914,7 @@
   - OLMo 2
   - Chameleon
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: opt
   name: OPT
@@ -985,7 +985,7 @@
   - DeepSeek-Coder
   - DeepSeek-V3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fp8-formats
   name: FP8 formats (E4M3/E5M2)
@@ -1006,7 +1006,7 @@
   shipped_in:
   - Hopper Transformer Engine
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: galactica
   name: Galactica
@@ -1048,7 +1048,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: adam-instability
   name: Adam instability theory
@@ -1069,7 +1069,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: pythia
   name: Pythia
@@ -1111,7 +1111,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: doremi
   name: DoReMi domain reweighting
@@ -1131,7 +1131,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: sophia
   name: Sophia
@@ -1151,7 +1151,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: starcoder
   name: StarCoder
@@ -1197,7 +1197,7 @@
   - phi-2
   - phi-3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: distributed-shampoo
   name: Distributed Shampoo
@@ -1218,7 +1218,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fp8-lm
   name: FP8-LM
@@ -1238,7 +1238,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mx-formats
   name: Microscaling (MX) formats
@@ -1260,7 +1260,7 @@
   - gpt-oss (MXFP4 weights)
   - Blackwell tensor cores
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: proving-contamination
   name: Proving test-set contamination
@@ -1302,7 +1302,7 @@
   shipped_in:
   - Llama 3 (over-trained)
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: spike-no-more
   name: Spike No More
@@ -1322,7 +1322,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepseek-llm-scaling
   name: Batch size and LR scaling (DeepSeek LLM)
@@ -1344,7 +1344,7 @@
   - DeepSeek LLM
   - DeepSeek-V2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fine-grained-moe-scaling
   name: Scaling laws for fine-grained MoE
@@ -1366,7 +1366,7 @@
   - DeepSeekMoE
   - Qwen3 MoE
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: olmo1
   name: OLMo
@@ -1409,7 +1409,7 @@
   shipped_in:
   - Llama 3
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: over-training-downstream
   name: Over-training scaling laws
@@ -1429,7 +1429,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: chinchilla-replication
   name: Chinchilla replication attempt
@@ -1449,7 +1449,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: minicpm-wsd
   name: Warmup-Stable-Decay schedule
@@ -1475,7 +1475,7 @@
   - Kimi K2
   - OLMo 2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: hagele-cooldown
   name: Constant LR + cooldown scaling
@@ -1496,7 +1496,7 @@
   shipped_in:
   - SmolLM2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: schedule-free
   name: Schedule-Free optimization
@@ -1516,7 +1516,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: weight-decay-scaling
   name: AdamW weight decay scaling
@@ -1537,7 +1537,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: reconcile-kaplan-chinchilla
   name: Reconciling Kaplan and Chinchilla
@@ -1558,7 +1558,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: resolving-discrepancies
   name: Resolving compute-optimal discrepancies
@@ -1579,7 +1579,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: why-warmup
   name: Why warmup the learning rate
@@ -1599,7 +1599,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: gemma2-distill
   name: Distillation for pretraining (Gemma 2)
@@ -1623,7 +1623,7 @@
   - Gemma 3
   - Llama 3.2 1B/3B
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: regmix
   name: RegMix data mixture regression
@@ -1643,7 +1643,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: ademamix
   name: AdEMAMix
@@ -1663,7 +1663,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fp8-trillion
   name: FP8 training at trillion tokens
@@ -1684,7 +1684,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: soap
   name: SOAP
@@ -1705,7 +1705,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: critical-batch-scaling
   name: How critical batch size scales
@@ -1725,7 +1725,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: river-valley-wsd
   name: River-valley view of WSD
@@ -1745,7 +1745,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: precision-scaling
   name: Scaling laws for precision
@@ -1767,7 +1767,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepseek-v3-fp8-mtp
   name: FP8 + MTP at scale (DeepSeek-V3)
@@ -1792,7 +1792,7 @@
   - DeepSeek-V3
   - DeepSeek-R1
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: muon
   name: Muon
@@ -1818,7 +1818,8 @@
   - DeepSeek-V4
   also_lanes: []
   verified: true
-  verify_notes: null
+  verify_notes: 'Blog page title checked 2026-11-29 (Muon: An optimizer for hidden layers in neural networks,
+    Keller Jordan blog).'
 - id: olmo2-stability
   name: OLMo 2 stability recipe
   lane: training
@@ -1840,7 +1841,7 @@
   shipped_in:
   - OLMo 2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fp4-training-ms
   name: FP4 LLM training
@@ -1861,7 +1862,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: distillation-scaling
   name: Distillation scaling laws
@@ -1882,7 +1883,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: linear-decay-zero
   name: Linear decay to zero
@@ -1903,7 +1904,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: moonlight-muon
   name: Muon is scalable (Moonlight)
@@ -1926,7 +1927,7 @@
   - Moonlight
   - Kimi K2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: dion
   name: Dion distributed orthonormalization
@@ -1946,7 +1947,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: muon-practical
   name: Practical efficiency of Muon
@@ -1968,7 +1969,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: quartet
   name: Quartet native FP4 training
@@ -1989,7 +1990,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: kimi-k2-muonclip
   name: MuonClip (Kimi K2)
@@ -2012,7 +2013,7 @@
   shipped_in:
   - Kimi K2
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: small-batch-sgd
   name: Small batch size training
@@ -2034,7 +2035,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: glm45-muon
   name: Muon in GLM-4.5
@@ -2056,7 +2057,7 @@
   shipped_in:
   - GLM-4.5
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: fantastic-optimizers
   name: Fantastic pretraining optimizers
@@ -2079,7 +2080,7 @@
   kind: benchmark
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: nvfp4-pretraining
   name: NVFP4 pretraining
@@ -2102,7 +2103,7 @@
   shipped_in:
   - Nemotron (NVFP4 runs)
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: muon-plus
   name: Muon+
@@ -2122,7 +2123,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: deepseek-v4-muon-fp4
   name: Muon + FP4 QAT (DeepSeek-V4)
@@ -2145,7 +2146,7 @@
   shipped_in:
   - DeepSeek-V4
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: mona
   name: MONA (Nesterov Muon)
@@ -2165,7 +2166,7 @@
   kind: method
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: prescriptive-data-constrained
   name: Prescriptive data-constrained scaling
@@ -2186,7 +2187,7 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null
 - id: muon-spectral-scaling
   name: Spectral scaling laws of Muon
@@ -2206,5 +2207,5 @@
   kind: analysis
   shipped_in: []
   also_lanes: []
-  verified: true
+  verified: null
   verify_notes: null

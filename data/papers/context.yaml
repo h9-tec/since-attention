@@ -347,6 +347,26 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: blockwise-parallel-transformer
+  name: Blockwise parallel transformer
+  lane: context
+  source: '2305.19370'
+  date: 2023-05
+  authors_short: Liu & Abbeel
+  org: UC Berkeley
+  problem: Feedforward and attention activations limited context length during training.
+  fix: Computed attention and feedforward blockwise with fusion, cutting memory to allow 4x longer sequences.
+  builds_on:
+  - flashattention
+  replaces: []
+  variant: null
+  title: Blockwise Parallel Transformer for Large Context Models
+  topic: sequence-parallel
+  kind: method
+  shipped_in: []
+  also_lanes: []
+  verified: true
+  verify_notes: null
 - id: landmark-attention
   name: Landmark attention
   lane: context
@@ -656,7 +676,7 @@
   fix: Distributed blocks across devices in a ring, passing key-value blocks while overlapping communication
     with blockwise attention.
   builds_on:
-  - blockwise-parallel
+  - blockwise-parallel-transformer
   replaces: []
   variant: null
   title: Ring Attention with Blockwise Transformers for Near-Infinite Context
@@ -1405,6 +1425,35 @@
   also_lanes: []
   verified: true
   verify_notes: null
+- id: olmo-3
+  name: Olmo 3 long-context recipe
+  lane: context
+  source: '2512.13961'
+  date: 2025-12
+  authors_short: Team Olmo
+  org: Allen Institute for AI
+  problem: Fully open models lagged on long-context reasoning, and no release exposed the full model flow
+    behind a strong thinking model.
+  fix: Released 7B and 32B models with every stage, checkpoint and data point, adding sliding-window attention
+    (4,096 tokens) in three of every four layers and applying YaRN only to the full-attention layers for
+    context extension.
+  builds_on:
+  - olmo2-norm
+  - longformer
+  - yarn
+  replaces: []
+  variant: null
+  title: Olmo 3
+  topic: long-context-training
+  kind: method
+  shipped_in:
+  - Olmo 3 7B
+  - Olmo 3 32B
+  also_lanes: []
+  verified: true
+  verify_notes: arXiv API metadata (title, v1 date, first author) checked 2026-11-29. SWA pattern (3 of
+    4 layers, last layer full) and YaRN-on-full-layers finding are from the paper body (architecture table
+    and long-context section); the abstract states only the open model flow and scales.
 - id: fast-kvzip
   name: Fast KVzip (gated KV eviction)
   lane: context
