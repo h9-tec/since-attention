@@ -240,6 +240,86 @@ def _bert(c: dict) -> dict:
     return out
 
 
+def _roberta(c: dict) -> dict:
+    # RoBERTa (arXiv 1907.11692) keeps the BERT block: post-LN (modeling_roberta.py
+    # RobertaSelfOutput: LayerNorm(hidden_states + input_tensor)), learned absolute positions,
+    # plain dense FFN (RobertaIntermediate); configuration_roberta.py defaults gelu, tied.
+    out = _bert(c)
+    # modeling_roberta.py create_position_ids_from_input_ids: positions start at
+    # padding_idx + 1 (pad_token_id 1), so max_position_embeddings 514 holds 512 positions.
+    n, pad = _int(c.get("max_position_embeddings")), _int(c.get("pad_token_id"))
+    if n is not None and pad is not None:
+        out["max_context"] = n - (pad + 1)
+    return out
+
+
+def _bart(c: dict) -> dict:
+    # BART (arXiv 1910.13461): post-LN encoder/decoder layers unless normalize_before
+    # (modeling_bart.py BartEncoderLayer: self_attn_layer_norm(residual + attn) ...),
+    # learned absolute positions (BartLearnedPositionalEmbedding, offset 2 rows, so
+    # max_position_embeddings is the usable length), plain fc1 -> act -> fc2 FFN.
+    # configuration_bart.py attribute_map: num_attention_heads -> encoder_attention_heads,
+    # num_hidden_layers -> encoder_layers, hidden_size -> d_model. As for T5, the layer and
+    # head counts describe the encoder stack. tie_word_embeddings defaults True.
+    c = dict(c)
+    for k, src in (("num_attention_heads", "encoder_attention_heads"),
+                   ("num_hidden_layers", "encoder_layers")):
+        if c.get(src) is not None:
+            c[k] = c[src]
+    out = _decoder(c, tied_default=True)
+    before = c.get("normalize_before") is True
+    out.update(norm="layernorm", norm_position="pre" if before else "post", positional="learned",
+               qk_norm=False, rope_theta=None, ffn_gated=False)
+    if out["activation"] == "unknown":
+        out["activation"] = "gelu"  # configuration_bart.py default activation_function
+    return out
+
+
+def _deberta_v2(c: dict) -> dict:
+    # DeBERTa-v2/v3 (arXiv 2006.03654, 2111.09543): post-LN (modeling_deberta_v2.py
+    # DebertaV2SelfOutput / DebertaV2Output: LayerNorm(hidden_states + input_tensor)), plain
+    # dense FFN (DebertaV2Intermediate). Positions: with relative_attention and
+    # position_biased_input false (deberta-v3 configs), no absolute embedding is added to the
+    # input (DebertaV2Embeddings) and position enters only through DisentangledSelfAttention,
+    # which adds content-to-position / position-to-content terms (pos_att_type "p2c|c2p")
+    # from log-bucketed relative-position embeddings to the attention logits.
+    # Mapped to "relative-bias", the vocabulary's only relative scheme: a relative-distance
+    # term added to the logits. Unlike T5 the term is content-dependent, not a scalar bias.
+    # configuration_deberta_v2.py defaults: relative_attention False, position_biased_input
+    # True, hidden_act gelu, tie_word_embeddings True.
+    out = _decoder(c, tied_default=True)
+    rel = c.get("relative_attention", False) is True
+    absolute = c.get("position_biased_input", True) is True
+    pos = {(True, False): "relative-bias", (False, True): "learned", (False, False): "nope"}
+    out.update(norm="layernorm", norm_position="post", qk_norm=False, rope_theta=None,
+               positional=pos.get((rel, absolute), "unknown"), ffn_gated=False)
+    if out["activation"] == "unknown":
+        out["activation"] = "gelu"
+    return out
+
+
+def _modernbert(c: dict) -> dict:
+    # ModernBERT (arXiv 2412.13663): pre-norm LayerNorm without bias (modeling_modernbert.py
+    # ModernBertEncoderLayer: x + attn(attn_norm(x)); layer 0's attn_norm is Identity after
+    # the embedding norm), GeGLU FFN (ModernBertMLP: Wi(x).chunk(2) -> act(input) * gate),
+    # RoPE on every layer. configuration_modernbert.py: layer i is sliding_attention when
+    # i % global_attn_every_n_layers (default 3) != 0, else full; full layers use
+    # global_rope_theta (default 160000), sliding ones local_rope_theta (10000);
+    # local_attention (default 128) is the total bidirectional window (64 each side).
+    out = _decoder(c, tied_default=True)
+    n = out["layers"] or 0
+    k = _int(c.get("global_attn_every_n_layers")) or 3
+    out["layer_mix"] = _mix_from_layer_types(c) or _mix(
+        ["sliding" if i % k else "full" for i in range(n)])
+    theta = _float(c.get("global_rope_theta"))
+    out.update(norm="layernorm", norm_position="pre", positional="rope", qk_norm=False,
+               ffn_gated=True, sliding_window=_int(c.get("local_attention")) or 128,
+               rope_theta=out["rope_theta"] or theta or 160_000.0)
+    if out["activation"] == "unknown":
+        out["activation"] = "gelu"  # configuration_modernbert.py default hidden_activation
+    return out
+
+
 def _gpt2(c: dict) -> dict:
     # GPT-2 moved LayerNorm to the input of each sub-block (Radford et al. 2019, §2.3;
     # modeling_gpt2.py GPT2Block ln_1 -> attn). Learned positions (wpe).
@@ -793,12 +873,25 @@ ADAPTERS: dict[str, Adapter] = {
     "bert": _bert, "gpt2": _gpt2, "openai-gpt": _openai_gpt, "opt": _opt, "bloom": _bloom,
     "t5": _t5, "switch_transformers": _switch, "gptj": _gptj, "gpt_neox": _gpt_neox,
     "phi": _phi, "falcon": _falcon, "hf_olmo": _hf_olmo, "qwen": _qwen1, "chatglm": _chatglm,
+    # encoders / encoder-decoders
+    "roberta": _roberta, "bart": _bart, "deberta-v2": _deberta_v2, "modernbert": _modernbert,
+    # mT5 (arXiv 2010.11934) is the T5 v1.1 recipe: modeling_mt5.py MT5LayerNorm (RMS),
+    # relative attention bias, gated-gelu default (configuration_mt5.py). Note
+    # configuration_mt5.py forces tie_word_embeddings True in transformers 5.x, but the
+    # checkpoint config states False and T5 v1.1 has no embedding/classifier sharing;
+    # the config value is reported.
+    "mt5": _t5,
     # Llama-block decoders (modeling_llama.py: pre-norm RMSNorm, RoPE, no QK-norm)
     # llama: a missing rope_theta is RotaryEmbeddingConfigMixin.default_theta = 10000
     # (modeling_rope_utils.py), the LLaMA-1/2 base.
     "llama": _llama_like(tied_default=False, theta_default=10_000.0), "mistral": _llama_like(tied_default=False),
     "mixtral": _llama_like(tied_default=False), "phi3": _llama_like(tied_default=False),
     "qwen2": _qwen2, "qwen3": _qwen3, "qwen3_moe": _qwen3, "granite": _granite,
+    # Qwen3-VL text towers: the Qwen3 block (modeling_qwen3_vl_moe.py Qwen3VLMoeTextAttention
+    # q_norm/k_norm, gate_proj/up_proj experts, no shared expert). MRoPE (interleaved
+    # mrope_section) is still RoPE; rope_type "default" means no context scaling.
+    "qwen3_vl_text": _qwen3, "qwen3_vl": _qwen3, "qwen3_vl_moe_text": _qwen3,
+    "qwen3_vl_moe": _qwen3,
     "ernie4_5_moe": _ernie45, "hy_v3": _hy_v3, "glm4_moe": _glm4_moe, "smollm3": _smollm3,
     # Gemma
     "gemma": _gemma, "gemma2": _gemma2, "gemma3_text": _gemma3, "gemma3": _gemma3,

@@ -374,3 +374,103 @@ def test_longcat_appends_warnings(monkeypatch):
     _, warnings = normalize(load("meituan-longcat__LongCat-Flash-Chat"))
     assert "base warning" in warnings
     assert "top-k includes 256 zero-compute experts" in warnings
+
+
+# ------------------------------------------------------------- encoder / multimodal (7c)
+
+def test_roberta_post_layernorm_learned():
+    """RoBERTa = BERT block; positions start at pad_token_id + 1, so 514 rows give 512."""
+    a = arch("FacebookAI__roberta-large")
+    assert (a.attention, a.positional, a.norm, a.norm_position) == ("MHA", "learned", "layernorm", "post")
+    assert a.ffn_gated is False
+    assert a.activation == "gelu"
+    assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab) == (24, 1024, 16, 64, 50265)
+    assert a.max_context == 512
+    assert a.tied_embeddings is True
+    assert unknown_fields(a) == []
+
+
+def test_bart_encoder_side_post_layernorm_learned():
+    a = arch("facebook__bart-large")
+    assert (a.attention, a.positional, a.norm, a.norm_position) == ("MHA", "learned", "layernorm", "post")
+    assert a.ffn_gated is False
+    assert a.activation == "gelu"
+    assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab, a.max_context) == (12, 1024, 16, 64, 50265, 1024)
+    assert a.tied_embeddings is True
+    assert unknown_fields(a) == []
+
+
+def test_mt5_relative_bias_gated_gelu():
+    a = arch("google__mt5-xxl")
+    assert (a.attention, a.positional, a.norm, a.norm_position) == ("MHA", "relative-bias", "rmsnorm", "pre")
+    assert a.ffn_gated is True
+    assert a.activation == "gelu_tanh"
+    assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab) == (24, 4096, 64, 64, 250112)
+    assert a.tied_embeddings is False  # T5 v1.1 recipe: untied LM head; config states False
+
+
+def test_deberta_v3_disentangled_relative_post_layernorm():
+    a = arch("microsoft__deberta-v3-large")
+    assert (a.attention, a.positional, a.norm, a.norm_position) == ("MHA", "relative-bias", "layernorm", "post")
+    assert a.ffn_gated is False
+    assert a.activation == "gelu"
+    assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab, a.max_context) == (24, 1024, 16, 64, 128100, 512)
+    assert a.rope_theta is None
+
+
+def test_deberta_absolute_input_positions_are_not_relative():
+    cfg = load("microsoft__deberta-v3-large") | {"relative_attention": False, "position_biased_input": True}
+    a, _ = normalize(cfg)
+    assert a.positional == "learned"
+    cfg["position_biased_input"] = False
+    a, _ = normalize(cfg)
+    assert a.positional == "nope"  # neither absolute input nor relative attention
+    cfg |= {"relative_attention": True, "position_biased_input": True}
+    a, _ = normalize(cfg)
+    assert a.positional == "unknown"  # both at once: no single honest label
+
+
+def test_modernbert_rope_local_global_geglu_prenorm():
+    a = arch("answerdotai__ModernBERT-large")
+    assert (a.attention, a.positional, a.norm, a.norm_position) == ("MHA", "rope", "layernorm", "pre")
+    assert a.ffn_gated is True
+    assert a.activation == "gelu"
+    assert a.layer_mix == {"full": 10, "sliding": 18}
+    assert a.sliding_window == 128
+    assert a.rope_theta == 160_000.0
+    assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab, a.max_context) == (28, 1024, 16, 64, 50368, 8192)
+    assert a.tied_embeddings is True
+    assert a.kv_bytes_per_token == 10 * 16 * 64 * 2 * 2
+    assert unknown_fields(a) == []
+
+
+def test_qwen3_vl_moe_reads_text_config():
+    a = arch("Qwen__Qwen3-VL-235B-A22B-Instruct")
+    assert (a.attention, a.kv_heads, a.positional, a.norm, a.norm_position) == ("GQA", 4, "rope", "rmsnorm", "pre")
+    assert a.qk_norm is True and a.ffn_gated is True
+    assert (a.moe_experts, a.moe_active, a.moe_shared) == (128, 8, 0)
+    assert (a.layers, a.hidden, a.heads, a.head_dim) == (94, 4096, 64, 128)
+    assert a.rope_theta == 5_000_000.0
+    assert a.tied_embeddings is False
+    assert unknown_fields(a) == []
+
+
+@pytest.mark.parametrize("rid,prefix", [
+    ("roberta", "FacebookAI__roberta-large"), ("bart", "facebook__bart-large"),
+    ("mt5", "google__mt5-xxl"), ("deberta-v3", "microsoft__deberta-v3-large"),
+    ("modernbert", "answerdotai__ModernBERT-large"),
+    ("qwen3-vl", "Qwen__Qwen3-VL-235B-A22B-Instruct"),
+])
+def test_arch_family_matches_config(rid, prefix):
+    """models.yaml arch_family agrees with what the config says the model is."""
+    import yaml
+    rows = {r["id"]: r for r in yaml.safe_load((RAW.parent / "models.yaml").read_text())}
+    cfg = load(prefix)
+    if cfg.get("is_encoder_decoder"):
+        expected = "encoder-decoder"
+    elif any("MaskedLM" in a for a in cfg.get("architectures") or []) or cfg["model_type"] == "deberta-v2":
+        expected = "encoder"
+    else:
+        expected = "decoder"
+    assert rows[rid]["arch_family"] == expected
+    assert rows[rid]["hf_repo"].replace("/", "__") == prefix
