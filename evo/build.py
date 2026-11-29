@@ -72,7 +72,7 @@ def shipped_records(models_file: Path, raw_dir: Path, report_file: Path | None
         rows.append(r.model_dump(mode="json") | {
             "config_url": config_url(m.hf_repo, sha) if sha else None,
             "normalize_warnings": notes,
-            "unknown_fields": unknown_fields(arch) if arch else [],
+            "unknown_fields": unknown_fields(arch, m.arch_family) if arch else [],
         })
     return records, rows, "fetch-report" if report is not None else "raw-files", warnings
 

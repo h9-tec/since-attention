@@ -70,7 +70,7 @@ def _arch(**kw):
         activation="silu", moe_experts=None, moe_active=None, moe_shared=None,
         sliding_window=None, layers=None, hidden=None, heads=None, head_dim=None,
         vocab=None, max_context=4096, tied_embeddings="unknown", kv_bytes_per_token=None,
-        ffn_gated="unknown", adapter="llama",
+        kv_bytes_growing=None, ffn_gated="unknown", adapter="llama",
     )
     base.update(kw)
     return Arch(**base)

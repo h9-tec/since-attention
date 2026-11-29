@@ -106,7 +106,7 @@ def test_deepseek_v3_mla_moe():
 
 def test_kv_bytes_mla_deepseek_v3():
     a = arch("deepseek-ai__DeepSeek-V3-Base")
-    assert a.kv_bytes_per_token == 61 * (512 + 64) * 2
+    assert a.kv_bytes_per_token == a.kv_bytes_growing == 61 * (512 + 64) * 2
 
 
 def test_mixtral_moe():
@@ -168,7 +168,7 @@ def test_nope_hybrids():
 
 def test_kv_bytes_count_only_full_layers_in_hybrids():
     a = arch("ibm-granite__granite-4.0-h-small")
-    assert a.kv_bytes_per_token == 2 * 4 * 8 * 128 * 2
+    assert a.kv_bytes_per_token == a.kv_bytes_growing == 2 * 4 * 8 * 128 * 2
 
 
 def test_grok2_mislabelled_model_type():
@@ -197,7 +197,8 @@ def test_unknown_model_type_does_not_raise():
 
 
 def test_kv_bytes_llama2_70b():
-    assert arch("meta-llama__Llama-2-70b-hf").kv_bytes_per_token == 2 * 80 * 8 * 128 * 2 == 327680
+    a = arch("meta-llama__Llama-2-70b-hf")
+    assert a.kv_bytes_per_token == a.kv_bytes_growing == 2 * 80 * 8 * 128 * 2 == 327680
 
 
 def test_all_raw_configs_normalize():
@@ -301,7 +302,7 @@ def test_falcon_h1_parallel_hybrid_counts_both():
     # every layer, so the counts sum to twice the layer count.
     a = arch("tiiuae__Falcon-H1-34B-Base")
     assert a.layer_mix == {"full": a.layers, "mamba2": a.layers}
-    assert a.kv_bytes_per_token == a.layers * a.kv_heads * a.head_dim * 2 * 2
+    assert a.kv_bytes_per_token == a.kv_bytes_growing == a.layers * a.kv_heads * a.head_dim * 2 * 2
 
 
 def test_deepseek_v4_qk_norm_and_theta():
@@ -316,7 +317,7 @@ def test_deepseek_v4_qk_norm_and_theta():
     assert a.qk_norm is True
     assert a.rope_theta == float(cfg["compress_rope_theta"]) == 160000.0
     assert a.rope_scaling == "yarn"
-    assert a.attention == "MQA" and a.kv_bytes_per_token is None
+    assert a.attention == "MQA" and a.kv_bytes_per_token is None and a.kv_bytes_growing is None
 
 
 def test_kv_bytes_minimax_m3_counts_sparse_layers():
@@ -327,21 +328,95 @@ def test_kv_bytes_minimax_m3_counts_sparse_layers():
     a = arch("MiniMaxAI__MiniMax-M3")
     n, kv, hd = t["num_hidden_layers"], t["num_key_value_heads"], t["head_dim"]
     assert (n, kv, hd) == (60, 4, 128)
-    assert a.kv_bytes_per_token == n * kv * hd * 2 * 2 == 122880
+    assert a.kv_bytes_growing == a.kv_bytes_per_token == n * kv * hd * 2 * 2 == 122880
 
 
 def test_kv_bytes_all_sliding_is_zero():
     """Every Mistral-7B-v0.1 / Phi-3-mini-4k layer is sliding-window: the cache stops
-    growing once the window fills, so nothing grows without bound."""
+    growing once the window fills, so nothing grows without bound (kv_bytes_growing 0),
+    but each cached token still costs K/V in every layer (kv_bytes_per_token)."""
     a = arch("mistralai__Mistral-7B-v0.1")
     assert a.sliding_window == 4096 and a.layer_mix is None
-    assert a.kv_bytes_per_token == 0
+    assert a.kv_bytes_growing == 0
+    assert a.kv_bytes_per_token == 32 * 8 * (128 + 128) * 2 == 131072
     p = arch("microsoft__Phi-3-mini-4k-instruct")
-    assert p.sliding_window == 2047 and p.kv_bytes_per_token == 0
-    # Sliding layers of a mixed model still count 0; only full layers grow.
+    assert p.sliding_window == 2047 and p.kv_bytes_growing == 0
+    assert p.kv_bytes_per_token == p.layers * p.kv_heads * p.head_dim * 2 * 2
+    # Sliding layers of a mixed model grow 0 but cost per token; only full layers grow.
     g = arch("google__gemma-2-27b")
-    assert g.kv_bytes_per_token == g.layer_mix["full"] * g.kv_heads * g.head_dim * 2 * 2
+    assert g.kv_bytes_growing == g.layer_mix["full"] * g.kv_heads * g.head_dim * 2 * 2
+    assert g.kv_bytes_per_token == g.layers * g.kv_heads * g.head_dim * 2 * 2
     assert "kv_bytes_per_token" not in unknown_fields(a)
+    assert "kv_bytes_growing" not in unknown_fields(a)
+
+
+def test_kv_per_kind_dims_gemma4():
+    """Gemma 4 sliding layers: num_key_value_heads x head_dim; global layers:
+    num_global_key_value_heads x global_head_dim (modeling_gemma4.py Gemma4TextAttention;
+    attention_k_eq_v reuses the K projection for V, but K and V are normalised differently
+    and both are cached)."""
+    a = arch("google__gemma-4-31B")
+    assert a.layer_mix == {"sliding": 50, "full": 10}
+    assert a.kv_bytes_growing == 10 * 4 * (512 + 512) * 2 == 81920
+    assert a.kv_bytes_per_token == 50 * 16 * (256 + 256) * 2 + 81920 == 901120
+
+
+def test_kv_per_kind_dims_mimo_v2():
+    """MiMo-V2-Flash SWA layers have twice the KV heads (swa_num_key_value_heads 8,
+    modeling_mimo_v2_flash.py: num_key_value_heads * 2 if is_swa) with K 192 / V 128."""
+    a = arch("XiaomiMiMo__MiMo-V2-Flash")
+    assert a.layer_mix == {"full": 9, "sliding": 39}
+    assert a.kv_bytes_growing == 9 * 4 * (192 + 128) * 2 == 23040
+    assert a.kv_bytes_per_token == 39 * 8 * (192 + 128) * 2 + 23040 == 222720
+
+
+def test_kv_gemma3n_shared_layers_cache_nothing():
+    """The last num_kv_shared_layers (15 of 35) reuse earlier caches (modeling_gemma3n.py)."""
+    a = arch("google__gemma-3n-E4B")
+    per_layer = 2 * (256 + 256) * 2
+    assert a.kv_bytes_growing == 4 * per_layer == 8192
+    assert a.kv_bytes_per_token == 20 * per_layer == 40960
+
+
+@pytest.mark.parametrize("prefix", [
+    "google-bert__bert-large-uncased", "FacebookAI__roberta-large", "microsoft__deberta-v3-large",
+    "answerdotai__ModernBERT-large", "facebook__bart-large", "google-t5__t5-11b", "google__mt5-xxl",
+])
+def test_encoders_have_no_kv_cache(prefix):
+    a, warnings = normalize(load(prefix))
+    assert a.kv_bytes_per_token is None and a.kv_bytes_growing is None
+    assert any("no autoregressive KV cache" in w for w in warnings)
+    assert "kv_bytes_per_token" not in unknown_fields(a, "encoder")
+
+
+def test_switch_encoder_stack_has_no_kv_cache():
+    cfg = {"model_type": "switch_transformers", "d_model": 768, "num_heads": 12, "num_layers": 12,
+           "d_kv": 64, "num_experts": 128, "vocab_size": 32128}
+    a, _ = normalize(cfg)
+    assert a.kv_bytes_per_token is None and a.kv_bytes_growing is None
+
+
+def test_unknown_mixer_kind_leaves_kv_none():
+    cfg = load("google__gemma-2-27b")
+    cfg["layer_types"] = ["mystery_attention"] * cfg["num_hidden_layers"]
+    cfg["layer_types"][0] = "full_attention"
+    a, warnings = normalize(cfg)
+    assert a.kv_bytes_per_token is None and a.kv_bytes_growing is None
+    assert any("mystery_attention" in w for w in warnings)
+
+
+def test_olmo_hybrid_norm_scope_warning():
+    a, warnings = normalize(load("allenai__Olmo-Hybrid-7B"))
+    assert a.norm_position == "post-sublayer"
+    assert ("norm_position describes the 8 full-attention layers; "
+            "the 24 Gated DeltaNet layers are pre-norm") in warnings
+
+
+def test_rope_scaling_unknown_when_positional_unknown():
+    cfg = load("google-bert__bert-large-uncased") | {"position_embedding_type": "relative_key"}
+    a, _ = normalize(cfg)
+    assert a.positional == "unknown" and a.rope_scaling == "unknown"
+    assert arch("google-bert__bert-large-uncased").rope_scaling == "none"  # learned: no RoPE
 
 
 def test_olmo_hybrid_top_level_fields_describe_full_layers():
@@ -387,7 +462,7 @@ def test_roberta_post_layernorm_learned():
     assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab) == (24, 1024, 16, 64, 50265)
     assert a.max_context == 512
     assert a.tied_embeddings is True
-    assert unknown_fields(a) == []
+    assert unknown_fields(a, "encoder") == []
 
 
 def test_bart_encoder_side_post_layernorm_learned():
@@ -397,7 +472,7 @@ def test_bart_encoder_side_post_layernorm_learned():
     assert a.activation == "gelu"
     assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab, a.max_context) == (12, 1024, 16, 64, 50265, 1024)
     assert a.tied_embeddings is True
-    assert unknown_fields(a) == []
+    assert unknown_fields(a, "encoder-decoder") == []
 
 
 def test_mt5_relative_bias_gated_gelu():
@@ -440,8 +515,8 @@ def test_modernbert_rope_local_global_geglu_prenorm():
     assert a.rope_theta == 160_000.0
     assert (a.layers, a.hidden, a.heads, a.head_dim, a.vocab, a.max_context) == (28, 1024, 16, 64, 50368, 8192)
     assert a.tied_embeddings is True
-    assert a.kv_bytes_per_token == 10 * 16 * 64 * 2 * 2
-    assert unknown_fields(a) == []
+    assert a.kv_bytes_per_token is None and a.kv_bytes_growing is None  # encoder: no KV cache
+    assert unknown_fields(a, "encoder") == []
 
 
 def test_qwen3_vl_moe_reads_text_config():

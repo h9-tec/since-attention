@@ -136,6 +136,8 @@ class Arch(BaseModel):
     moe_experts: int | None
     moe_active: int | None
     moe_shared: int | None
+    # Window length of the sliding-window layers. Decoders: the one-sided look-back.
+    # ModernBERT: the total bidirectional window (local_attention 128 = 64 each side).
     sliding_window: int | None
     layers: int | None
     hidden: int | None
@@ -144,14 +146,22 @@ class Arch(BaseModel):
     vocab: int | None
     max_context: int | None
     tied_embeddings: bool | Literal["unknown"]
-    # BF16 bytes of K/V cache per token that grow without bound at long context, summed over
-    # layers; excludes index / auxiliary caches (sparse-attention indexer keys, compressor
-    # state). Full-attention layers count; sparse-selection layers that still cache every
-    # token's K/V count fully (MiniMax-M3 block-sparse: all 60 layers). Sliding-window layers
-    # contribute 0 (cache bounded by the window), as do recurrent / linear-attention states,
-    # so an all-sliding model (Mistral-7B-v0.1, Phi-3-mini-4k) is 0. None = undeterminable
-    # (e.g. DeepSeek-V4 compressed caches).
+    # BF16 bytes of K/V cache one token costs, summed over every layer that caches K/V:
+    # full, sliding-window and sparse-selection layers (each with its own KV heads / head
+    # dims, e.g. Gemma 4 global vs sliding layers); MLA layers cache
+    # (kv_lora_rank + qk_rope_head_dim) * 2. Recurrent / linear-attention states and layers
+    # that reuse another layer's cache (Gemma 3n shared layers) add 0; index / auxiliary
+    # caches (sparse-attention indexer keys, compressor state) are excluded.
+    # None = undeterminable (DeepSeek-V4 compressed caches, an unknown mixer kind) or no
+    # autoregressive KV cache: encoders (BERT, RoBERTa, DeBERTa, ModernBERT) attend
+    # bidirectionally over a fixed input, and for BART / T5 / mT5 / Switch the layer and
+    # head counts describe the encoder stack, which caches nothing.
     kv_bytes_per_token: int | None
+    # The part of kv_bytes_per_token that grows without bound with context: full-attention
+    # layers and sparse-selection layers that still cache every token (MiniMax-M3
+    # block-sparse: all 60 layers). Sliding-window layers contribute 0 (cache bounded by the
+    # window), so an all-sliding model (Mistral-7B-v0.1, Phi-3-mini-4k) is 0. None as above.
+    kv_bytes_growing: int | None
     # Layers per token-mixer kind, e.g. {"gated_deltanet": 45, "full": 15}; None when homogeneous.
     # Parallel hybrids (attention and Mamba2 heads inside every layer, e.g. Falcon-H1) count each
     # layer once per kind, so the counts may sum to more than `layers`.

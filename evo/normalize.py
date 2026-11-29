@@ -15,16 +15,20 @@ Conventions
   (global) attention layers; ``layer_mix`` counts layers per token-mixer kind. For a
   parallel hybrid (several mixers inside one layer, e.g. Falcon-H1) every kind present
   in a layer counts it, so the counts may sum to more than ``layers``.
-* ``kv_bytes_per_token`` (bf16) is the K/V cache that grows without bound with context,
-  excluding index / auxiliary caches (e.g. sparse-attention indexer keys). Per layer kind
-  (:data:`_GROWING_KINDS`): full-attention layers count, and so do sparse-selection layers
-  that still cache every token's K/V (MiniMax-M3 ``block_sparse``); sliding-window layers
-  (cache capped at the window, cache_utils.py DynamicSlidingWindowLayer) and recurrent /
-  linear states count 0. A homogeneous model whose every layer is sliding (no
-  ``layer_mix``, ``sliding_window`` set: Mistral-7B-v0.1, Phi-3-mini-4k) is therefore 0.
-  MLA: ``layers * (kv_lora_rank + qk_rope_head_dim) * 2``;
-  otherwise ``layers * kv_heads * (head_dim + v_head_dim) * 2`` (``v_head_dim`` defaults
-  to ``head_dim``, giving the usual ``2 * layers * kv_heads * head_dim * 2``).
+* KV cache (bf16), two fields. ``kv_bytes_per_token`` sums the K/V one token costs over
+  every layer that caches K/V: full, sliding-window and sparse-selection layers (each kind
+  with its own KV heads / head dims where the config gives them, e.g. Gemma 4 and
+  MiMo-V2 sliding layers). ``kv_bytes_growing`` keeps only the layer kinds whose cache grows
+  without bound (:data:`_GROWING_KINDS`): full attention, and sparse-selection layers that
+  still cache every token's K/V (MiniMax-M3 ``block_sparse``); sliding-window layers (cache
+  capped at the window, cache_utils.py DynamicSlidingWindowLayer) count 0 there. A
+  homogeneous model whose every layer is sliding (no ``layer_mix``, ``sliding_window`` set:
+  Mistral-7B-v0.1, Phi-3-mini-4k) therefore has growing 0. Recurrent / linear states
+  (:data:`_NO_CACHE_KINDS`), layers that reuse another layer's cache, and index / auxiliary
+  caches (sparse-attention indexer keys) add 0 to both. Per layer:
+  MLA ``(kv_lora_rank + qk_rope_head_dim) * 2``; otherwise ``kv_heads * (head_dim +
+  v_head_dim) * 2`` (``v_head_dim`` defaults to ``head_dim``). Encoders and the encoder
+  stacks of encoder-decoders (``_no_kv_cache``) have no autoregressive KV cache: both None.
 * MoE: ``moe_shared`` is 0 for an MoE without shared experts; all three are ``None``
   for a dense model.
 """
@@ -54,7 +58,10 @@ _ACT = {
 _ARCH_FIELDS = tuple(Arch.model_fields)
 # Fields that every config should let us fill; None there counts as unknown.
 _ALWAYS = ("kv_heads", "layers", "hidden", "heads", "head_dim", "vocab", "max_context",
-           "kv_bytes_per_token")
+           "kv_bytes_per_token", "kv_bytes_growing")
+_KV_FIELDS = ("kv_bytes_per_token", "kv_bytes_growing")
+_NO_KV_WARNING = ("kv_bytes_per_token / kv_bytes_growing None: the described stack has no "
+                  "autoregressive KV cache (encoder)")
 
 
 # --------------------------------------------------------------------------- helpers
@@ -236,7 +243,8 @@ def _bert(c: dict) -> dict:
     pos = c.get("position_embedding_type", "absolute")
     out.update(norm="layernorm", norm_position="post", qk_norm=False, rope_theta=None,
                positional="learned" if pos == "absolute" else "unknown",
-               ffn_gated=False)  # modeling_bert.py BertIntermediate: plain dense + act
+               ffn_gated=False,  # modeling_bert.py BertIntermediate: plain dense + act
+               _no_kv_cache=True)  # bidirectional encoder: no autoregressive KV cache
     if out["activation"] == "unknown":
         out["activation"] = "gelu"  # configuration_bert.py default hidden_act
     return out
@@ -271,7 +279,8 @@ def _bart(c: dict) -> dict:
     out = _decoder(c, tied_default=True)
     before = c.get("normalize_before") is True
     out.update(norm="layernorm", norm_position="pre" if before else "post", positional="learned",
-               qk_norm=False, rope_theta=None, ffn_gated=False)
+               qk_norm=False, rope_theta=None, ffn_gated=False,
+               _no_kv_cache=True)  # counts describe the encoder stack, which caches nothing
     if out["activation"] == "unknown":
         out["activation"] = "gelu"  # configuration_bart.py default activation_function
     return out
@@ -294,7 +303,8 @@ def _deberta_v2(c: dict) -> dict:
     absolute = c.get("position_biased_input", True) is True
     pos = {(True, False): "relative-bias", (False, True): "learned", (False, False): "nope"}
     out.update(norm="layernorm", norm_position="post", qk_norm=False, rope_theta=None,
-               positional=pos.get((rel, absolute), "unknown"), ffn_gated=False)
+               positional=pos.get((rel, absolute), "unknown"), ffn_gated=False,
+               _no_kv_cache=True)  # bidirectional encoder: no autoregressive KV cache
     if out["activation"] == "unknown":
         out["activation"] = "gelu"
     return out
@@ -307,7 +317,11 @@ def _modernbert(c: dict) -> dict:
     # RoPE on every layer. configuration_modernbert.py: layer i is sliding_attention when
     # i % global_attn_every_n_layers (default 3) != 0, else full; full layers use
     # global_rope_theta (default 160000), sliding ones local_rope_theta (10000);
-    # local_attention (default 128) is the total bidirectional window (64 each side).
+    # local_attention (default 128) is the total bidirectional window (64 each side), so
+    # sliding_window here is NOT the one-sided look-back a decoder's sliding_window means
+    # (configuration_modernbert.py: the sliding_window property is local_attention // 2, the
+    # half-window each side; ModernBertAttention attends that far on both sides, is_causal
+    # False). The stored value is local_attention, the total window.
     out = _decoder(c, tied_default=True)
     n = out["layers"] or 0
     k = _int(c.get("global_attn_every_n_layers")) or 3
@@ -316,7 +330,8 @@ def _modernbert(c: dict) -> dict:
     theta = _float(c.get("global_rope_theta"))
     out.update(norm="layernorm", norm_position="pre", positional="rope", qk_norm=False,
                ffn_gated=True, sliding_window=_int(c.get("local_attention")) or 128,
-               rope_theta=out["rope_theta"] or theta or 160_000.0)
+               rope_theta=out["rope_theta"] or theta or 160_000.0,
+               _no_kv_cache=True)  # bidirectional encoder: no autoregressive KV cache
     if out["activation"] == "unknown":
         out["activation"] = "gelu"  # configuration_modernbert.py default hidden_activation
     return out
@@ -379,7 +394,8 @@ def _t5(c: dict) -> dict:
     act = "gelu_tanh" if ff == "gated-gelu" else _act(ff)
     out.update(norm="rmsnorm", norm_position="pre", positional="relative-bias", qk_norm=False,
                rope_theta=None, activation=act, head_dim=_int(c.get("d_kv")),
-               ffn_gated=isinstance(ff, str) and ff.startswith("gated-"))
+               ffn_gated=isinstance(ff, str) and ff.startswith("gated-"),
+               _no_kv_cache=True)  # counts describe the encoder stack, which caches nothing
     return out
 
 
@@ -532,7 +548,8 @@ def _gemma3n(c: dict) -> dict:
     lt, n = c.get("layer_types") or [], out["layers"] or 0
     shared = _int(c.get("num_kv_shared_layers")) or 0
     if lt and shared:
-        out["_kv_layers"] = sum(1 for t in lt[: n - shared] if t == "full_attention")
+        # Shared layers read an earlier layer's cache and store none (modeling_gemma3n.py).
+        out["_kv_layer_counts"] = dict(Counter(_KIND.get(t, str(t)) for t in lt[: n - shared]))
     return out
 
 
@@ -540,8 +557,14 @@ def _gemma4(c: dict) -> dict:
     # Gemma 4 text: global layers have their own KV heads and head dim
     # (num_global_key_value_heads, global_head_dim; modeling_gemma4.py). Sandwich norm + QK-norm.
     out = _llama_like(norm_position="sandwich", qk_norm=True, tied_default=True)(c)
+    swa_kv, swa_hd = out["kv_heads"], out["head_dim"]
     out["kv_heads"] = _int(c.get("num_global_key_value_heads")) or out["kv_heads"]
     out["head_dim"] = _int(c.get("global_head_dim")) or out["head_dim"]
+    # Sliding layers keep num_key_value_heads x head_dim (Gemma4TextAttention); with
+    # attention_k_eq_v the global V reuses the K projection but is normalised separately
+    # and cached, so both K and V count.
+    if swa_kv and swa_hd:
+        out["_kv_dims"] = {"sliding": (swa_kv, swa_hd, swa_hd)}
     out["layer_mix"] = _mix_from_layer_types(c)
     out.update(_moe(c, experts=("num_experts",), active=("top_k_experts",)))
     return out
@@ -614,7 +637,7 @@ def _deepseek_v4(c: dict) -> dict:
     if isinstance(ratios, list):
         out["layer_mix"] = _mix([names.get(r, f"compressed_x{r}") for r in ratios[:n]])
     out["_kv_bytes"] = None  # compressed cache: the per-token formula does not apply
-    out["_warnings"] = ["kv_bytes_per_token left None: compressed KV cache"]
+    out["_warnings"] = ["kv_bytes_per_token / kv_bytes_growing left None: compressed KV cache"]
     return out
 
 
@@ -675,6 +698,14 @@ def _mimo_v2(c: dict) -> dict:
     if isinstance(pat, list):
         out["layer_mix"] = _mix(["sliding" if p else "full" for p in pat[: out["layers"]]])
     out["_v_head_dim"] = _int(c.get("v_head_dim"))
+    # SWA layers: twice the KV heads (modeling_mimo_v2_flash.py: num_key_value_heads * 2 if
+    # is_swa; the config also states swa_num_key_value_heads), swa_head_dim / swa_v_head_dim.
+    swa_kv = _int(c.get("swa_num_key_value_heads")) or (
+        2 * out["kv_heads"] if out["kv_heads"] else None)
+    swa_hd = _int(c.get("swa_head_dim")) or out["head_dim"]
+    swa_vd = _int(c.get("swa_v_head_dim")) or out["_v_head_dim"] or swa_hd
+    if swa_kv and swa_hd:
+        out["_kv_dims"] = {"sliding": (swa_kv, swa_hd, swa_vd)}
     out["norm"] = "rmsnorm"
     return out
 
@@ -704,6 +735,12 @@ def _olmo_hybrid(c: dict) -> dict:
     out["layer_mix"] = _mix_from_layer_types(c, linear="gated_deltanet")
     if out["rope_theta"] is None:
         out.update(positional="nope", rope_scaling="none")
+    mix = out["layer_mix"] or {}
+    if mix.get("full") and mix.get("gated_deltanet"):
+        # Top-level norm fields describe the full-attention layers (schema Arch docstring).
+        out.setdefault("_warnings", []).append(
+            f"norm_position describes the {mix['full']} full-attention layers; "
+            f"the {mix['gated_deltanet']} Gated DeltaNet layers are pre-norm")
     return out
 
 
@@ -929,7 +966,7 @@ def _unknown_arch() -> dict:
                 activation="unknown", moe_experts=None, moe_active=None, moe_shared=None,
                 sliding_window=None, layers=None, hidden=None, heads=None, head_dim=None,
                 vocab=None, max_context=None, tied_embeddings="unknown", kv_bytes_per_token=None,
-                layer_mix=None, ffn_gated="unknown", adapter=None)
+                kv_bytes_growing=None, layer_mix=None, ffn_gated="unknown", adapter=None)
 
 
 def _attention(f: dict) -> str:
@@ -947,34 +984,62 @@ def _attention(f: dict) -> str:
     return "unknown"
 
 
-# layer_mix kinds whose K/V cache grows with every token (see module docstring).
+# layer_mix kinds that cache K/V per token, those whose cache grows without bound, and
+# those that cache nothing per token (recurrent / linear states, FFN-only layers).
+_CACHING_KINDS = frozenset({"full", "sliding", "block_sparse"})
 _GROWING_KINDS = frozenset({"full", "block_sparse"})
+_NO_CACHE_KINDS = frozenset({"mamba", "mamba2", "gated_deltanet", "kda", "lightning", "linear",
+                             "ffn_only"})
 
 
-def _kv_bytes(f: dict) -> int | None:
-    if "_kv_bytes" in f:
-        return f["_kv_bytes"]
-    layers = f.get("_kv_layers")
-    if layers is None:
-        mix = f.get("layer_mix")
-        if mix:
-            layers = sum(n for k, n in mix.items() if k in _GROWING_KINDS)
-        elif f.get("sliding_window") is not None:
-            return 0  # every layer is sliding-window: the cache is bounded by the window
-        else:
-            layers = f.get("layers")
-    if layers == 0:
-        return 0
-    if not layers:
-        return None
+def _kv_layer_bytes(f: dict, kind: str) -> int | None:
+    """BF16 K/V bytes per token for one layer of `kind`."""
     if f["attention"] == "MLA":
         r, rope = f.get("_kv_lora_rank"), f.get("_qk_rope_head_dim")
-        return layers * (r + rope) * 2 if r is not None and rope is not None else None
-    kv, hd = f.get("kv_heads"), f.get("head_dim")
-    if kv is None or hd is None:
+        return (r + rope) * 2 if r is not None and rope is not None else None
+    dims = (f.get("_kv_dims") or {}).get(kind)
+    if dims is not None:
+        kv, hd, vd = dims
+    else:
+        kv, hd = f.get("kv_heads"), f.get("head_dim")
+        vd = f.get("_v_head_dim") or hd
+    if kv is None or hd is None or vd is None:
         return None
-    vd = f.get("_v_head_dim") or hd
-    return layers * kv * (hd + vd) * 2
+    return kv * (hd + vd) * 2
+
+
+def _kv_bytes(f: dict, warnings: list[str]) -> tuple[int | None, int | None]:
+    """(kv_bytes_per_token, kv_bytes_growing); see the module docstring."""
+    if f.get("_no_kv_cache"):
+        warnings.append(_NO_KV_WARNING)
+        return None, None
+    if "_kv_bytes" in f:
+        return f["_kv_bytes"], f["_kv_bytes"]
+    if f.get("_kv_layer_counts") is not None:
+        counts = dict(f["_kv_layer_counts"])
+    elif f.get("_kv_layers") is not None:
+        counts = {"full": f["_kv_layers"]}
+    elif f.get("layer_mix"):
+        counts = dict(f["layer_mix"])
+    elif f.get("layers"):
+        counts = {"sliding" if f.get("sliding_window") is not None else "full": f["layers"]}
+    else:
+        return None, None
+    unknown = sorted(k for k in counts if k not in _CACHING_KINDS | _NO_CACHE_KINDS)
+    if unknown:
+        warnings.append(f"kv_bytes left None: unknown layer kind(s) {', '.join(unknown)}")
+        return None, None
+    per_token = growing = 0
+    for kind, n in counts.items():
+        if kind not in _CACHING_KINDS or not n:
+            continue
+        b = _kv_layer_bytes(f, kind)
+        if b is None:
+            return None, None
+        per_token += n * b
+        if kind in _GROWING_KINDS:
+            growing += n * b
+    return per_token, growing
 
 
 def normalize(cfg: dict) -> tuple[Arch, list[str]]:
@@ -1004,21 +1069,26 @@ def normalize(cfg: dict) -> tuple[Arch, list[str]]:
         if f.get("head_dim") is None and f.get("hidden") and f.get("heads"):
             f["head_dim"] = f["hidden"] // f["heads"]
         f["attention"] = _attention(f)
-        f["kv_bytes_per_token"] = _kv_bytes(f)
-        if f["positional"] != "rope" and f["positional"] != "nope-mixed":
-            f["rope_theta"], f["rope_scaling"] = None, "none"
         warnings.extend(f.get("_warnings", []))
+        f["kv_bytes_per_token"], f["kv_bytes_growing"] = _kv_bytes(f, warnings)
+        if f["positional"] == "unknown":
+            # No positional scheme known: whether a RoPE scaling applies is unknown too.
+            f["rope_theta"], f["rope_scaling"] = None, "unknown"
+        elif f["positional"] != "rope" and f["positional"] != "nope-mixed":
+            f["rope_theta"], f["rope_scaling"] = None, "none"
         return Arch(**{k: f[k] for k in _ARCH_FIELDS}), warnings
     except Exception as err:  # noqa: BLE001 - contract: never raise on a well-formed dict
         warnings.append(f"adapter failed for model_type={mt}: {type(err).__name__}: {err}")
         return Arch(**_unknown_arch()), warnings
 
 
-def unknown_fields(arch: Arch) -> list[str]:
-    """Fields that are "unknown", or None where every config should give a value."""
+def unknown_fields(arch: Arch, arch_family: str = "decoder") -> list[str]:
+    """Fields that are "unknown", or None where every config should give a value. The KV
+    cache fields are None by design for encoders and encoder-decoders (encoder stack)."""
     out = [k for k in _ARCH_FIELDS if getattr(arch, k) == "unknown"]
     out += [k for k in _ALWAYS if getattr(arch, k) is None
-            and not (k == "kv_heads" and arch.attention == "MLA")]
+            and not (k == "kv_heads" and arch.attention == "MLA")
+            and not (k in _KV_FIELDS and arch_family != "decoder")]
     if arch.positional in ("rope", "nope-mixed") and arch.rope_theta is None:
         out.append("rope_theta")
     return out

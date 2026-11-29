@@ -12,7 +12,7 @@ BASE = dict(
     norm="rmsnorm", norm_position="pre", qk_norm=False, activation="silu", ffn_gated=True,
     moe_experts=None, moe_active=None, moe_shared=None, sliding_window=None, layers=32,
     hidden=4096, heads=32, head_dim=128, vocab=32000, max_context=4096,
-    tied_embeddings=False, kv_bytes_per_token=None, layer_mix=None,
+    tied_embeddings=False, kv_bytes_per_token=None, kv_bytes_growing=None, layer_mix=None,
     adapter="llama",
 )
 
@@ -227,3 +227,22 @@ def test_build_report_ok_but_raw_absent_is_missing(tree: Path):
     m1 = next(r for r in shipped["records"] if r["release"]["id"] == "m1")
     assert m1["access"] == "missing"
     assert any("m1" in w for w in shipped["build_warnings"])
+
+
+def test_build_csv_has_both_kv_columns_and_encoder_kv_not_unknown(tree: Path):
+    import csv
+    (tree / "data/models.yaml").write_text(MODELS_YAML + """\
+- {id: enc, family: E, hf_repo: org/enc, org: Org, released: 2019-01,
+   release_source: https://example.org, arch_family: encoder, params_b: 0.3}
+""")
+    (tree / "data/raw/org__enc@sha2.json").write_text(json.dumps(
+        {"model_type": "bert", "hidden_size": 1024, "num_attention_heads": 16,
+         "num_hidden_layers": 24, "vocab_size": 30522, "max_position_embeddings": 512}))
+    run_build(tree, report=False)
+    rows = list(csv.DictReader((tree / "dist/shipped.csv").open()))
+    by = {r["id"]: r for r in rows}
+    assert by["m1"]["kv_bytes_per_token"] == by["m1"]["kv_bytes_growing"] == str(32 * 8 * 256 * 2)
+    assert by["enc"]["kv_bytes_per_token"] == by["enc"]["kv_bytes_growing"] == ""
+    shipped = json.loads((tree / "dist/shipped.json").read_text())
+    enc = next(r for r in shipped["records"] if r["release"]["id"] == "enc")
+    assert not {"kv_bytes_per_token", "kv_bytes_growing"} & set(enc["unknown_fields"])
