@@ -1,7 +1,9 @@
-"""Command line: `evo validate`, `evo check-arxiv`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo fetch`."""
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -10,6 +12,9 @@ from pydantic import ValidationError
 from evo.papers import check_graph, load_papers
 
 PAPERS_DIR = Path("data/papers")
+MODELS_FILE = Path("data/models.yaml")
+RAW_DIR = Path("data/raw")
+REPORT = Path("dist/fetch_report.json")
 
 
 def _load(root: Path):
@@ -42,13 +47,45 @@ def cmd_check_arxiv(root: Path) -> int:
     return 1 if errors else 0
 
 
+def cmd_import_models(src: Path, dst: Path) -> int:
+    from evo.importer import import_models
+
+    n = import_models(src, dst)
+    print(f"ok: wrote {n} releases to {dst}")
+    return 0
+
+
+def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
+    from evo.fetch import fetch_all, load_models
+
+    try:
+        models = load_models(models_file)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    rows = fetch_all(models, raw_dir, os.environ.get("HF_TOKEN") or None)
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps(rows, indent=1) + "\n")
+    counts = {a: sum(r["access"] == a for r in rows) for a in ("ok", "refused", "missing")}
+    print(f"fetched {len(rows)} releases: {counts}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evo")
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate", help="schema + graph checks (offline)")
     sub.add_parser("check-arxiv", help="verify against the arXiv API (network)")
+    imp = sub.add_parser("import-models", help="generate models.yaml from the inventory")
+    imp.add_argument("src", type=Path)
+    imp.add_argument("dst", type=Path)
+    sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
     args = ap.parse_args(argv)
+    if args.cmd == "import-models":
+        return cmd_import_models(args.src, args.dst)
+    if args.cmd == "fetch":
+        return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
     fn = cmd_validate if args.cmd == "validate" else cmd_check_arxiv
     return fn(args.papers)
 
