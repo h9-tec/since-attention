@@ -13,6 +13,7 @@ BASE = dict(
     moe_experts=None, moe_active=None, moe_shared=None, sliding_window=None, layers=32,
     hidden=4096, heads=32, head_dim=128, vocab=32000, max_context=4096,
     tied_embeddings=False, kv_bytes_per_token=None, layer_mix=None,
+    adapter="llama",
 )
 
 
@@ -97,6 +98,32 @@ def test_derived_and_bool_variants():
     assert variants_of(moe, "moe") == ["true"] and variants_of(dense, "moe") == ["false"]
     assert variants_of(moe, "qk_norm") == ["true"]
     assert variants_of(dense, "ffn_gated") == ["unknown"]
+
+
+LLAMA4_LIKE = {  # no adapter for llama4 / llama4_text: everything must read "unknown"
+    "model_type": "llama4", "architectures": ["Llama4ForConditionalGeneration"],
+    "text_config": {"model_type": "llama4_text", "hidden_size": 5120, "num_attention_heads": 40,
+                    "num_key_value_heads": 8, "num_hidden_layers": 48, "num_local_experts": 128,
+                    "num_experts_per_tok": 1, "vocab_size": 202048},
+}
+
+
+def test_no_adapter_record_is_unknown_not_dense_or_homogeneous():
+    from evo.normalize import normalize
+
+    a, warnings = normalize(LLAMA4_LIKE)
+    assert a.adapter is None and any("no adapter" in w for w in warnings)
+    r = rec("llama-4").model_copy(update={"arch": a})
+    for field in ("moe", "layer_mix", "attention_mix"):
+        assert variants_of(r, field) == ["unknown"], field
+    pts = adoption([r], "moe", "year", "decoder")
+    assert [(p.variant, p.count) for p in pts] == [("unknown", 1)]
+
+
+def test_moe_unknown_when_adapter_cannot_tell():
+    # A routing top-k with no expert count: the adapter cannot tell dense from MoE.
+    assert variants_of(rec("x", moe_active=2), "moe") == ["unknown"]
+    assert variants_of(rec("y"), "moe") == ["false"]
 
 
 def test_lane_fields_cover_five_lanes():

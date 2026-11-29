@@ -3,7 +3,9 @@
 Counting rules (spec §10b): only `access == "ok"` records; one denominator per
 `arch_family`; `"unknown"` is its own variant and is never dropped; multi-label fields
 (`layer_mix`) add one count per variant a release uses while `total` stays the number
-of releases in the period.
+of releases in the period. Derived series (`moe`, `layer_mix`, `attention_mix`) read
+"unknown" for a record no adapter read (`Arch.adapter is None`), never "false" /
+"homogeneous".
 
 dist/adoption.json shape (written by evo.build): one series per (lane, field), so
 `{lane: {field: {arch_family: {"year"|"quarter": [AdoptionPoint, ...]}}}}`.
@@ -59,8 +61,13 @@ def variants_of(record: ShippedRecord, field: str) -> list[str]:
     a = record.arch
     if a is None:
         return ["unknown"]
+    if field in DERIVED and a.adapter is None:
+        return ["unknown"]  # no adapter read this config: absence of facts is not "dense"
     if field == "moe":
-        return [_str(a.moe_experts is not None)]
+        if a.moe_experts is not None:
+            return ["true"]
+        # A top-k without an expert count: the adapter cannot tell dense from MoE.
+        return ["unknown"] if a.moe_active is not None else ["false"]
     if field == "layer_mix":
         return sorted(a.layer_mix) if a.layer_mix else ["homogeneous"]
     if field == "attention_mix":

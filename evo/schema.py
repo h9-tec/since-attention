@@ -156,6 +156,11 @@ class Arch(BaseModel):
     # Parallel hybrids (attention and Mamba2 heads inside every layer, e.g. Falcon-H1) count each
     # layer once per kind, so the counts may sum to more than `layers`.
     layer_mix: dict[str, int] | None = None
+    # The ADAPTERS key (normalised model_type) that produced these facts; None when no adapter
+    # exists for the config or the adapter failed. With None every field is "unknown" / None
+    # by construction, so derived series (moe, layer_mix, attention_mix) must read "unknown",
+    # never "dense" or "homogeneous".
+    adapter: str | None
 
 
 class ShippedRecord(BaseModel):

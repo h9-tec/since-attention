@@ -153,10 +153,12 @@ def _mix_from_layer_types(c: dict, linear: str = "linear", n: int | None = None)
 def _moe(c: dict, experts: tuple = (), active: tuple = (), shared: tuple = ()) -> dict:
     e = _int(_first(c, *(experts or ("num_local_experts", "n_routed_experts", "num_experts",
                                      "moe_num_experts"))))
-    if not e:
-        return {"moe_experts": None, "moe_active": None, "moe_shared": None}
     k = _int(_first(c, *(active or ("num_experts_per_tok", "experts_per_token",
                                     "num_experts_per_token", "moe_k", "moe_top_k", "moe_topk"))))
+    if not e:
+        # A routing top-k without an expert count: dense or MoE cannot be told apart, so
+        # moe_active keeps the top-k and the adoption "moe" series reads "unknown".
+        return {"moe_experts": None, "moe_active": k if k else None, "moe_shared": None}
     s = _int(_first(c, *(shared or ("n_shared_experts", "num_shared_experts",
                                     "moe_num_shared_experts"))))
     return {"moe_experts": e, "moe_active": k, "moe_shared": s if s is not None else 0}
@@ -927,7 +929,7 @@ def _unknown_arch() -> dict:
                 activation="unknown", moe_experts=None, moe_active=None, moe_shared=None,
                 sliding_window=None, layers=None, hidden=None, heads=None, head_dim=None,
                 vocab=None, max_context=None, tied_embeddings="unknown", kv_bytes_per_token=None,
-                layer_mix=None, ffn_gated="unknown")
+                layer_mix=None, ffn_gated="unknown", adapter=None)
 
 
 def _attention(f: dict) -> str:
@@ -998,6 +1000,7 @@ def normalize(cfg: dict) -> tuple[Arch, list[str]]:
         return Arch(**_unknown_arch()), warnings
     try:
         f = _unknown_arch() | adapter(c)
+        f["adapter"] = mt
         if f.get("head_dim") is None and f.get("hidden") and f.get("heads"):
             f["head_dim"] = f["hidden"] // f["heads"]
         f["attention"] = _attention(f)
