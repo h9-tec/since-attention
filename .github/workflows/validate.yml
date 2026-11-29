@@ -25,3 +25,5 @@ jobs:
         run: uv run pytest -q
       - name: Validate data
         run: uv run evo validate
+      - name: Build dist (offline)
+        run: uv run evo build
