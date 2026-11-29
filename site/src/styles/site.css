@@ -303,11 +303,11 @@ input[type="range"]:focus-visible { outline: 2px solid var(--color-focus); outli
 .t-essay { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-sm) var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .t-essay h3 { grid-column: 1; grid-row: 1; font-size: var(--text-title); font-weight: 400; line-height: 1.25; max-width: 22ch; }
 .t-essay details { grid-column: 2; }
-.t-essay details:not([open]) > p { display: none; } /* Chrome lays out closed content; keep it out of layout */
+.t-essay details:not([open]) > p { display: none; } /* Chrome keeps closed details content laid out (content-visibility), which counts against the Hallmark 80-word screen floor (rule 58); display:none costs find-in-page inside closed readings */
 .t-table summary, .t-essay summary { cursor: pointer; display: inline-flex; align-items: baseline; gap: var(--space-sm); min-height: 32px; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.18em; list-style: none; }
 .t-table summary::-webkit-details-marker, .t-essay summary::-webkit-details-marker { display: none; }
-.t-table summary::before, .t-essay summary::before { content: "+"; font-family: var(--font-outlier); color: var(--color-accent); text-decoration: none; }
-.t-table details[open] summary::before, .t-essay details[open] summary::before { content: "−"; }
+.t-table summary::before, .t-essay summary::before { content: "+" / ""; font-family: var(--font-outlier); color: var(--color-accent); text-decoration: none; }
+.t-table details[open] summary::before, .t-essay details[open] summary::before { content: "−" / ""; }
 .t-table details:not([open]) > ul { display: none; }
 .t-table summary { font-size: var(--text-sm); }
 .t-table summary:hover, .t-essay summary:hover { text-decoration-thickness: 2px; }

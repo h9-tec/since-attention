@@ -40,6 +40,13 @@ describe('trendRows', () => {
     expect(fading.map((r) => r.variant)).toEqual(['homogeneous', 'GQA']);
     expect(rising[1]).toMatchObject({ lane: 'ffn', laneName: 'Feed-forward and MoE', field: 'moe', label: 'mixture of experts', n_now: 18, n_before: 12 });
   });
+  it('leaves a change smaller than one release in the latest window unranked', () => {
+    const t = structuredClone(trends);
+    t.lanes.ffn.fields.moe.rising.push(v('false', 18, 20)); // 95% -> 95%: +0.5 points, under 1/21
+    const r = trendRows(t, lanes);
+    expect(r.rising.map((x) => x.variant)).toEqual(['full', 'true']);
+    expect(r.withinOne.map((x) => x.variant)).toEqual(['false']);
+  });
   it('phrases a fading single attention type as hybrid models rising', () => {
     const h = trendRows(trends, lanes).fading[0];
     expect(h.label).toBe('single attention type');

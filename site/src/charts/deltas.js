@@ -21,9 +21,14 @@ function label(labels, field, variant) {
   return labels?.[field]?.[String(variant)] ?? String(variant);
 }
 
-/** {rising, fading}: every ranked row across lanes, rising by delta (largest first), fading by most negative. */
+/**
+ * {rising, fading, withinOne}: every ranked row across lanes, rising by delta (largest first), fading
+ * by most negative. A change smaller than one release in the latest window (|delta| < 1/n) is below
+ * the data's resolution: it goes to withinOne, not to either list.
+ */
 export function trendRows(trends, lanesJson) {
-  const rising = [], fading = [];
+  const rising = [], fading = [], withinOne = [];
+  const step = trends?.n_releases?.now ? 1 / trends.n_releases.now : 0;
   const lanes = lanesJson?.lanes || [];
   for (const l of lanes) {
     const fields = trends?.lanes?.[l.id]?.fields || {};
@@ -31,6 +36,7 @@ export function trendRows(trends, lanesJson) {
       if (f.duplicate_of) continue;
       for (const [list, out] of [[f.rising, rising], [f.fading, fading]]) {
         for (const x of list || []) {
+          if (Math.abs(x.delta) < step - 5e-4) { withinOne.push({ ...x, field, label: label(lanesJson.labels, field, x.variant) }); continue; }
           const note = NOTE[`${field}:${x.variant}`];
           out.push({
             ...x, lane: l.id, laneName: l.name, color: l.color, field, fieldName: FIELD[field] || field,
@@ -43,7 +49,7 @@ export function trendRows(trends, lanesJson) {
   }
   rising.sort((a, b) => b.delta - a.delta || a.label.localeCompare(b.label));
   fading.sort((a, b) => a.delta - b.delta || a.label.localeCompare(b.label));
-  return { rising, fading };
+  return { rising, fading, withinOne };
 }
 
 function points(delta) {
@@ -90,7 +96,7 @@ export function trendsSections(trends, lanesJson, { newest = 5 } = {}) {
     + `<div><dt>Latest window</dt><dd><span class="t-big num">${nr.now}</span> releases, ${month(now.from)} to ${month(now.to)}</dd></div>`
     + `<div><dt>Earlier window</dt><dd><span class="t-big num">${nr.before}</span> releases, ${month(before.from)} to ${month(before.to)}</dd></div>`
     + `<div><dt>Needed to rank</dt><dd><span class="t-big num">${trends.min_n}</span> releases in both windows</dd></div></dl>`
-    + `<p class="t-caveat">Each window holds about 20 releases, so one model moves a share by about five points: read every change as indicative.</p>`;
+    + `<p class="t-caveat">Windows hold about ${Math.round((nr.now + nr.before) / 10) * 5} releases: one model moves a share about ${Math.round(200 / (nr.now + nr.before))} points. Smaller changes are not ranked; the rest are indicative.</p>`;
 
   const { rising, fading } = trendRows(trends, lanesJson);
 
@@ -115,7 +121,7 @@ export function trendsSections(trends, lanesJson, { newest = 5 } = {}) {
     const words = a.paragraphs.join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length;
     const cites = (a.paragraphs.join(' ').match(/href="lane\.html/g) || []).length;
     return `<article class="t-essay"><h3 id="t-${esc(a.id)}">${esc(a.title)}</h3>`
-      + `<details><summary>Read it <span class="t-meta num">${words} words, ${cites} paper${cites === 1 ? '' : 's'} cited</span></summary>${a.paragraphs.map((p) => `<p>${p}</p>`).join('')}</details></article>`;
+      + `<details><summary>Read it<span class="visually-hidden">: ${esc(a.title)}</span> <span class="t-meta num">${words} words, ${cites} paper${cites === 1 ? '' : 's'} cited</span></summary>${a.paragraphs.map((p) => `<p>${p}</p>`).join('')}</details></article>`;
   }).join('')
     || '<p class="t-empty">The written analysis is not exported yet.</p>';
 
