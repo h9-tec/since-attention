@@ -84,3 +84,32 @@ def test_write_lanes_roundtrip(tmp_path):
     back = load_papers(dst)
     assert {p.id for p in back} == {p.id for p in papers}
     assert check_graph(back) == []
+
+
+def test_missing_verified_stays_none(tmp_path):
+    _write(tmp_path, "attention.yaml", [_e("a", "attention"),
+                                        _e("b", "attention", verified=True),
+                                        _e("c", "attention", verified=False)])
+    papers = {p.id: p for p in import_papers(tmp_path)}
+    assert papers["a"].verified is None
+    assert (papers["b"].verified, papers["c"].verified) == (True, False)
+    dst = tmp_path / "out"
+    write_lanes(list(papers.values()), dst)
+    back = {p.id: p for p in load_papers(dst)}
+    assert back["a"].verified is None
+
+
+def test_same_id_different_source_is_rejected(tmp_path, capsys):
+    from evo.cli import main
+    _write(tmp_path, "attention.yaml", [_e("dup", "attention", source="2001.00001"),
+                                        _e("ok", "attention")])
+    _write(tmp_path, "ffn.yaml", [_e("dup", "ffn", source="https://example.org/x"),
+                                  _e("ok", "ffn")])
+    papers = {p.id: p for p in import_papers(tmp_path)}
+    err = capsys.readouterr().err
+    assert "dup" not in papers  # not merged
+    assert papers["ok"].also_lanes == ["ffn"]  # same id + same source still merges
+    line = next(l for l in err.splitlines() if "dup" in l and "collision" in l)
+    for s in ("attention.yaml", "ffn.yaml", "2001.00001", "https://example.org/x"):
+        assert s in line
+    assert main(["import-papers", str(tmp_path), str(tmp_path / "out")]) == 1

@@ -102,12 +102,20 @@ def _union(a: list, b: list) -> list:
 
 
 def import_papers(src: Path) -> list[Paper]:
+    return import_papers_report(src)[0]
+
+
+def import_papers_report(src: Path) -> tuple[list[Paper], list[str]]:
+    """Merge lane files into papers. Returns (papers, collisions): a collision is one id
+    used in two files with different `source`; such ids are rejected, not merged."""
     files = sorted((f for f in Path(src).glob("*.yaml") if f.name not in NOT_PAPER_FILES),
                    key=_file_order)
     merged: dict[str, dict] = {}
     origin: dict[str, str] = {}
     dropped_keys: Counter[str] = Counter()
     rejected: list[str] = []
+    collisions: list[str] = []
+    collided: set[str] = set()
     for f in files:
         entries = yaml.safe_load(f.read_text()) or []
         for i, e in enumerate(entries):
@@ -119,8 +127,20 @@ def import_papers(src: Path) -> list[Paper]:
                 dropped_keys[k] += 1
                 del row[k]
             ident = row["id"]
+            if ident in collided:
+                collisions.append(f"id collision: {ident!r} also in {f.name} "
+                                  f"(source {row.get('source')!r})")
+                continue
             if ident in merged:
                 first = merged[ident]
+                a, b = first.get("source"), row.get("source")
+                if a is not None and b is not None and a != b:
+                    collisions.append(
+                        f"id collision: {ident!r} in {origin[ident]} (source {a!r}) and "
+                        f"{f.name} (source {b!r}); not merged")
+                    collided.add(ident)
+                    del merged[ident]
+                    continue
                 for k in ("builds_on", "shipped_in", "replaces", "also_lanes"):
                     first[k] = _union(first.get(k, []), row.get(k, []))
                 lane = row.get("lane")
@@ -155,11 +175,12 @@ def import_papers(src: Path) -> list[Paper]:
     if dropped_keys:
         listing = ", ".join(f"{k} x{n}" for k, n in sorted(dropped_keys.items()))
         print(f"dropped keys not in Paper schema: {listing}", file=sys.stderr)
+    rejected += collisions
     if rejected:
         print(f"rejected {len(rejected)} entries:", file=sys.stderr)
         for r in rejected:
             print(f"  rejected: {r}", file=sys.stderr)
-    return papers
+    return papers, collisions
 
 
 def write_lanes(papers: list[Paper], dst: Path) -> dict[str, int]:

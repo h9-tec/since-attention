@@ -80,3 +80,28 @@ def test_arch_unknown_literal():
     a = _arch()
     assert Arch.model_validate_json(a.model_dump_json()) == a
     assert a.attention == "unknown"
+
+
+@pytest.mark.parametrize("bad", ["2025-02-29", "2024-04-31", "2023-02-30", "0000-01", "1899-12",
+                                 "２０２３-01", "2023-0１"])
+def test_partial_date_rejects_impossible_days(bad):
+    with pytest.raises(ValueError):
+        PartialDate(bad)
+    with pytest.raises(ValidationError):
+        paper(date=bad)
+
+
+def test_partial_date_accepts_leap_day():
+    assert PartialDate("2024-02-29").quarter == "2024Q1"
+    assert PartialDate("1900-01").year == 1900
+
+
+@pytest.mark.parametrize("bad", ["2023-07\n", "2023-07-01\n", " 2023-07", "2023-07 "])
+def test_partial_date_rejects_trailing_newline(bad):
+    with pytest.raises(ValueError):
+        PartialDate(bad)
+
+
+def test_paper_verified_defaults_to_none():
+    assert paper().verified is None
+    assert paper(verified=True).verified is True

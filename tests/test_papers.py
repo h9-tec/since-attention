@@ -71,3 +71,30 @@ def test_cli_validate_bad_date_exits_1(tmp_path: Path, capsys):
     (tmp_path / "attention.yaml").write_text(yaml.safe_dump([bad]))
     assert main(["--papers", str(tmp_path), "validate"]) == 1
     assert "attention.yaml" in capsys.readouterr().err
+
+
+def test_validate_missing_dir_exits_1(tmp_path: Path, capsys):
+    from evo.cli import main
+    missing = tmp_path / "nope"
+    assert main(["--papers", str(missing), "validate"]) == 1
+    err = capsys.readouterr().err
+    assert "does not exist" in err and str(missing) in err
+    assert main(["--papers", str(missing), "check-arxiv"]) == 1
+    assert "does not exist" in capsys.readouterr().err
+
+
+def test_validate_empty_dir_exits_1(tmp_path: Path, capsys):
+    from evo.cli import main
+    assert main(["--papers", str(tmp_path), "validate"]) == 1
+    assert "no papers" in capsys.readouterr().err
+    (tmp_path / "attention.yaml").write_text("[]\n")
+    assert main(["--papers", str(tmp_path), "validate"]) == 1
+    assert main(["--papers", str(tmp_path), "check-arxiv"]) == 1
+    assert "no papers" in capsys.readouterr().err
+
+
+def test_validate_ok_counts_papers(tmp_path: Path, capsys):
+    from evo.cli import main
+    (tmp_path / "attention.yaml").write_text(yaml.safe_dump([mk("a").model_dump(mode="json")]))
+    assert main(["--papers", str(tmp_path), "validate"]) == 0
+    assert "ok: 1 papers" in capsys.readouterr().out

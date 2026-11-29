@@ -18,10 +18,16 @@ REPORT = Path("dist/fetch_report.json")
 
 
 def _load(root: Path):
+    root = Path(root)
+    if not root.is_dir():
+        return [], [f"papers directory {root} does not exist"]
     try:
-        return load_papers(root), []
+        papers = load_papers(root)
     except (ValidationError, ValueError) as e:
         return [], [str(e)]
+    if not papers:
+        return [], [f"no papers found in {root}"]
+    return papers, []
 
 
 def cmd_validate(root: Path) -> int:
@@ -38,8 +44,11 @@ def cmd_check_arxiv(root: Path) -> int:
     from evo.arxiv import check_arxiv, polite_fetch
 
     papers, errors = _load(root)
-    if not errors:
-        errors = check_arxiv(papers, polite_fetch(3.0))
+    if errors:
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    errors = check_arxiv(papers, polite_fetch(3.0))
     for e in errors:
         print(f"mismatch: {e}", file=sys.stderr)
     if not errors:
@@ -56,9 +65,13 @@ def cmd_import_models(src: Path, dst: Path) -> int:
 
 
 def cmd_import_papers(src: Path, dst: Path) -> int:
-    from evo.importer import import_papers, write_lanes
+    from evo.importer import import_papers_report, write_lanes
 
-    papers = import_papers(src)
+    papers, collisions = import_papers_report(src)
+    if collisions:
+        print(f"error: {len(collisions)} id collision(s) with different sources; "
+              f"nothing written to {dst}", file=sys.stderr)
+        return 1
     counts = write_lanes(papers, dst)
     print(f"ok: wrote {len(papers)} papers to {dst}: {counts}")
     return 0
