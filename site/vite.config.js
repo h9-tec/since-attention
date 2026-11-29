@@ -28,7 +28,7 @@ const HEAD = `<script>(function(){var d=document.documentElement;try{var m=local
 function nav(page) {
   const links = NAV.map(([id, href, label]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ');
   return `<header class="nav container">
-  <a class="wordmark" href="./" aria-label="Transformer evolution, home">transformer<span class="wordmark-sep">/</span>evolution</a>
+  <a class="wordmark" href="./" aria-label="Since Attention, home">since<span class="wordmark-sep">/</span>attention</a>
   <nav aria-label="Site">
     ${links}
     <button type="button" class="mode" id="mode" aria-pressed="false" hidden>Blackboard</button>

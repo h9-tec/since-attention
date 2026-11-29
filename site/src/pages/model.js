@@ -147,7 +147,7 @@ function wirePickers(a, b) {
 
 function setHead(title, ...lead) {
   $('head').replaceChildren(h('h1', { text: title }), h('p', { class: 'lead' }, ...lead));
-  document.title = `${title} · Transformer evolution`;
+  document.title = `${title} · Since Attention`;
 }
 
 function leadFor(m) {

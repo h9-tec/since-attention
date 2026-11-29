@@ -1,4 +1,6 @@
-# transformer-evolution
+# Since Attention
+
+Live site: https://h9-tec.github.io/since-attention/
 
 How each part of the 2017 Transformer changed, which paper changed it, and how many open models ship each change, read from their own `config.json` files.
 
@@ -67,6 +69,8 @@ One line per part, one station per paper at its arXiv v1 month. Filled stations 
 `uv run evo build` writes `dist/` (shipped, adoption and papers as JSON and CSV, plus `papers.bib`). `uv run evo export-site` writes the JSON files the site reads. Both run offline.
 
 Code is MIT ([`LICENSE`](LICENSE)). Data and text are CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)).
+
+**Licence notes:** the model configs in `data/raw/` are copied from their Hugging Face repos and stay under those repos' own licences (some are gated, e.g. Llama, the Mistral Research License, Cohere non-commercial). Only `config.json` files are included, no weights.
 
 ## Develop
 

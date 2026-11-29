@@ -116,7 +116,7 @@ function paperTable(list) {
 }
 
 function notFound(main, id, lanes) {
-  document.title = 'Part not found · Transformer evolution';
+  document.title = 'Part not found · Since Attention';
   main.replaceChildren(
     el('h1', { text: 'Part not found' }),
     el('p', { class: 'lead' }, 'No part of the block is called ', el('code', { text: `“${id}”` }), '.'),
@@ -131,7 +131,7 @@ function partsList(lanes, current) {
 
 // lane.html with no ?l: every part in the order of the map, each with a bar for how many papers it holds
 function partsIndex(main, lanes, papers) {
-  document.title = 'Parts of the block · Transformer evolution';
+  document.title = 'Parts of the block · Since Attention';
   const count = (id) => papers.filter((p) => p.lane === id || (p.also_lanes || []).includes(id)).length;
   const counts = lanes.map((l) => count(l.id));
   const max = Math.max(1, ...counts);
@@ -209,7 +209,7 @@ async function main() {
   const lane = lanes.find((l) => l.id === id);
   if (!lane) { notFound(main, id, lanes); main.dataset.ready = ''; return; }
   const lanesById = new Map(lanes.map((l) => [l.id, l]));
-  document.title = `${lane.name} · Transformer evolution`;
+  document.title = `${lane.name} · Since Attention`;
   const toDate = dataYear(meta);
   const groups = storyGroups(papers, lane.id);
   const all = groups.flatMap((g) => g.papers);
