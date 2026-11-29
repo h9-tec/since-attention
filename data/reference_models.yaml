@@ -6,12 +6,16 @@
 #   paper_facts  fallback spec facts used only when neither the pinned config nor a
 #                reported claim gives the fact; `source` is the paper (arXiv id or URL)
 #   notes        appended in brackets to a fact's display, e.g. layers "61 (3 dense, 58 MoE)"
+#   short_display  replaces a fact's display (must start with the fact's value), for the
+#                figure's narrow spec columns
+#   caption      figure caption; omitted means "<label>. Numbers mark what changed in <year>."
 #   figure       the figure state the site draws (field names match the figure code)
 #   changes      what changed this year: text, paper_id (data/papers/), boxes (figure keys)
 - year: 2017
   model: transformer-2017
   label: Transformer (base)
   cite: Vaswani et al., 2017
+  caption: The Transformer, model architecture (2017).
   paper_facts:
     source: '1706.03762'
     context: n/a (sentence-level translation)
@@ -81,7 +85,7 @@
   changes:
   - {text: RMSNorm, paper_id: rmsnorm, boxes: [d-n1, d-n2]}
   - {text: 'Grouped-query attention, 64 Q to 8 KV', paper_id: gqa, boxes: [d-attn]}
-  - {text: Back to sequential sublayers, paper_id: llama2, boxes: [d-ffn]}
+  - {text: Back to sequential sublayers, paper_id: llama-recipe, boxes: [d-ffn]}
 - year: 2024
   model: deepseek-v3
   label: DeepSeek-V3, 671B
@@ -100,6 +104,8 @@
     pos: rope
     ropeTag: decoupled RoPE
     mtp: true
+    mtpName: MTP module
+    mtpSub: predicts token t+2
   changes:
   - {text: Multi-head latent attention, paper_id: mla, boxes: [d-attn]}
   - {text: Fine-grained experts plus a shared one, paper_id: deepseekmoe, boxes: [d-ffn]}
@@ -129,6 +135,8 @@
   model: qwen-3-5
   label: Qwen3.5, 397B
   cite: Qwen Team, 2026
+  short_display:
+    layers: '60: 45 Gated DeltaNet, 15 full'
   figure:
     norm: pre
     normName: RMSNorm
@@ -142,6 +150,10 @@
     pos: rope
     ropeTag: partial RoPE
     hybrid: true
+    linName: Gated DeltaNet
+    linSub: linear attention, fixed state
+    innerLabel: 3×
+    innerTop: l-ffn
   changes:
   - {text: Gated DeltaNet in 3 of every 4 layers, paper_id: gated-deltanet, boxes: [l-lin]}
   - {text: Output-gated full attention, paper_id: gated-attention-qwen, boxes: [d-attn]}

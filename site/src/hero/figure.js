@@ -76,8 +76,8 @@ function drawRow(g, d, mark) {
   b.append('rect').attr('width', W).attr('height', d.h).attr('class', cls);
   if (d.kind === 'norm') b.append('text').attr('x', W / 2).attr('y', d.h / 2).text(d.label);
   if (d.kind === 'lin') {
-    b.append('text').attr('x', W / 2).attr('y', 18).text('Gated DeltaNet');
-    b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 36).text('linear attention, fixed state');
+    b.append('text').attr('x', W / 2).attr('y', 18).text(d.label);
+    b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 36).text(d.sub);
   }
   if (d.kind === 'attn') {
     const s = d.s, lab = attnLabel(d);
@@ -138,7 +138,8 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
 
     const frames = [{ key: 'dec', x: decCx - W / 2 - 18, y: decTop, w: W + 36, h: FB - decTop, nx: decCx + W / 2 + 26, label: s.nLabel || 'N×' }];
     if (s.encdec) frames.push({ key: 'enc', x: encCx - W / 2 - 18, y: encTop, w: W + 36, h: FB - encTop, nx: encCx - W / 2 - 42, label: 'N×' });
-    if (s.hybrid) { const top = t.dec[3]; frames.push({ key: 'inner', x: decCx - W / 2 - 10, y: top.y - 8, w: W + 20, h: FB - PAD + 8 - (top.y - 8), nx: decCx - W / 2 - 40, label: '3×', inner: true }); }
+    const top = st.inner && t.dec.find((r) => r.key === st.inner.top);
+    if (top) frames.push({ key: 'inner', x: decCx - W / 2 - 10, y: top.y - 8, w: W + 20, h: FB - PAD + 8 - (top.y - 8), nx: decCx - W / 2 - 40, label: st.inner.label, inner: true });
     const fr = gFrame.selectAll('g.fr').data(frames, (d) => d.key);
     fr.interrupt();
     const frIn = fr.enter().append('g').attr('class', 'fr').style('opacity', 0);
@@ -191,18 +192,18 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
 
     const minY = Math.min(0, decTop - 156);
     tr(svg).attr('viewBox', `0 ${minY} 560 ${900 - minY}`);
-    drawTop(s, decCx, decTop, marks, later, exitLater);
+    drawTop(st, decCx, decTop, marks, later, exitLater);
     drawBottom(s, encCx, decCx, marks, later, exitLater);
     currentState = st;
   }
 
-  function drawTop(s, decCx, decTop, marks, later, exitLater) {
+  function drawTop(st, decCx, decTop, marks, later, exitLater) {
     const items = [
       { key: 'lin', cls: 'f-linear', label: 'Linear', x: decCx - W / 2, y: decTop - 70, w: W },
       { key: 'soft', cls: 'f-softmax', label: 'Softmax', x: decCx - W / 2, y: decTop - 118, w: W },
       { key: 'out', label: 'Output probabilities', x: decCx - W / 2, y: decTop - 136, w: W },
     ];
-    if (s.mtp) items.push({ key: 'mtp', cls: 'f-linear', label: 'MTP module', sub: 'predicts token t+2', x: decCx - W / 2 - 150, y: decTop - 76, w: 132 });
+    if (st.mtp) items.push({ key: 'mtp', cls: 'f-linear', label: st.mtp.name, sub: st.mtp.sub, x: decCx - W / 2 - 150, y: decTop - 76, w: 132 });
     const g = gTop.selectAll('g.top').data(items, (d) => d.key);
     g.interrupt();
     const gi = g.enter().append('g').attr('class', 'top morph').attr('data-key', (d) => d.key).style('opacity', 0).style('transform', (d) => tf(d.x, d.y));
@@ -216,6 +217,8 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
       } else e.append('text').attr('class', 'lbl').attr('x', d.w / 2).attr('y', 0).text(d.label);
     });
     const ga = gi.merge(g);
+    ga.select('.bx > text:not(.sub)').text((d) => d.label); // a kept key (mtp) may change model
+    ga.select('.bx > text.sub').text((d) => d.sub);
     later(() => ga.style('opacity', 1).style('transform', (d) => tf(d.x, d.y)));
     ga.each(function (d) { fnMark(select(this), marks.get(d.key), d.w + 6, 4); });
     exitLater(g.exit());

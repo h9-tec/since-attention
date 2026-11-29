@@ -20,7 +20,8 @@ papers.bib      all BibTeX entries (download link).
 reported.json   {model_id: [{field, value, source_url, source_type, date, confidence}]} for
                 closed models. Shown only on the closed-models page and spec sheets.
 reference.json  [one row per year, 2017-2026]:
-                {year, model, label, cite,
+                {year, model, label, cite, caption | null (figure caption; null means the site
+                   writes "<label>. Numbers mark what changed in <year>."),
                  access: "ok"|"refused"|"missing" (models.yaml release) | "closed" (reported
                    only) | "paper" (transformer-2017),
                  basis: "config"|"reported"|"paper"|"unknown" (config when the pinned config
@@ -29,9 +30,11 @@ reference.json  [one row per year, 2017-2026]:
                  facts: {context, vocab, layers, experts: {value, display, basis, source, source_field? (config key used),
                    confidence?, source_type?}} (fact basis: config -> reported -> paper ->
                    unknown; value is an int when numeric, display is always a string and is
-                   "unknown" when nothing gives the fact),
+                   "unknown" when nothing gives the fact; a reference `short_display` replaces
+                   display and must start with the value),
                  figure: {encdec, norm, normName, attn, q, kv, ffn, moe, moeNote, nLabel,
-                   shared, pos, ropeTag, parallel, hybrid, mtp, qk, gated, tag} (keys present
+                   shared, pos, ropeTag, parallel, hybrid, mtp, qk, gated, tag, linName,
+                   linSub, innerLabel, innerTop, mtpName, mtpSub} (keys present
                    only when set; the figure code reads them),
                  changes: [{text, paper_id, lane (the paper's lane id, for the
                    lane.html?l=<lane>#<paper_id> link), boxes: [figure box keys]}]}.
@@ -275,11 +278,17 @@ def reference_json(ref: list[dict], shipped_rows: list[dict],
             if name in notes:
                 f["display"] = f"{f['display']} ({notes[name]})"
             facts[name] = f
+        for name, short in (r.get("short_display") or {}).items():
+            v = facts[name]["value"]
+            if v is None or not str(short).startswith(_num(v)):
+                raise ValueError(f"reference {r['year']}: short_display {name!r} {short!r} "
+                                 f"does not start with the fact's value {v!r}")
+            facts[name]["display"] = str(short)
         bases = {f["basis"] for f in facts.values()}
         basis = ("config" if config else "reported" if "reported" in bases
                  else "paper" if "paper" in bases else "unknown")
         out.append({"year": r["year"], "model": r["model"], "label": r["label"],
-                    "cite": r["cite"], "access": access, "basis": basis,
+                    "cite": r["cite"], "caption": r.get("caption"), "access": access, "basis": basis,
                     "config_url": row["config_url"] if config else None, "facts": facts,
                     "figure": r.get("figure") or {},
                     "changes": [{**c, "lane": (lanes_by_paper or {}).get(c["paper_id"])}

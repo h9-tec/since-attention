@@ -67,7 +67,7 @@ def test_reference_2017_paper_facts(ref):
 
 def test_reference_layer_notes(ref):
     assert ref[2024]["facts"]["layers"]["display"] == "61 (3 dense, 58 MoE)"
-    assert ref[2026]["facts"]["layers"]["display"] == "60 (45 Gated DeltaNet, 15 full attention)"
+    assert ref[2026]["facts"]["layers"]["display"] == "60: 45 Gated DeltaNet, 15 full"  # short_display
     assert ref[2024]["facts"]["experts"]["display"] == "256 routed + 1 shared, 8 active"
 
 
@@ -151,3 +151,36 @@ def test_reference_changes_carry_paper_lane():
     changes = [c for y in out for c in y["changes"]]
     assert changes and all(c["lane"] == lanes[c["paper_id"]] for c in changes)
     assert {c["paper_id"]: c["lane"] for c in changes}["mha"] == "attention"
+
+
+def test_reference_caption_from_yaml(ref):
+    assert ref[2017]["caption"] == "The Transformer, model architecture (2017)."
+    assert ref[2024]["caption"] is None
+
+
+def test_reference_short_display_keeps_config_value(ref):
+    layers = ref[2026]["facts"]["layers"]
+    assert layers["value"] == 60 and layers["basis"] == "config"
+    assert layers["display"] == "60: 45 Gated DeltaNet, 15 full"
+
+
+def test_short_display_must_start_with_value(tmp_path):
+    _, rows, _, _ = shipped_records(DATA / "models.yaml", DATA / "raw", DATA / "fetch_report.json")
+    bad = [dict(r) for r in load_reference(REF)]
+    y = next(r for r in bad if r["year"] == 2026)
+    y["short_display"] = {"layers": "61: drifted"}
+    with pytest.raises(ValueError, match="short_display"):
+        reference_json(bad, rows, load_reported(DATA / "reported"), DATA / "raw")
+
+
+def test_reference_hybrid_and_mtp_text_in_figure(ref):
+    f = ref[2026]["figure"]
+    assert (f["linName"], f["linSub"], f["innerLabel"], f["innerTop"]) == (
+        "Gated DeltaNet", "linear attention, fixed state", "3×", "l-ffn")
+    assert (ref[2024]["figure"]["mtpName"], ref[2024]["figure"]["mtpSub"]) == (
+        "MTP module", "predicts token t+2")
+
+
+def test_2023_sequential_change_points_to_llama_paper(ref):
+    c = next(c for c in ref[2023]["changes"] if c["text"] == "Back to sequential sublayers")
+    assert c["paper_id"] == "llama-recipe"

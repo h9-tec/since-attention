@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { stateFor, rowsFor } from '../../src/hero/state.js';
 
-const reference = JSON.parse(readFileSync(new URL('../../public/data/reference.json', import.meta.url)));
+const REF = new URL('../../public/data/reference.json', import.meta.url);
+const hasData = existsSync(REF);
+if (!hasData) console.warn('figure.test.js: public/data/reference.json is missing, so the reference tests are skipped. Run `npm run data` (uv run evo export-site) first.');
+const reference = hasData ? JSON.parse(readFileSync(REF)) : [];
 const keys = (s) => s.rows.enc.concat(s.rows.dec).map((r) => r.key);
 
-describe('stateFor', () => {
+describe.skipIf(!hasData)('stateFor on reference.json', () => {
   it('2026 rows include the linear-attention layer and the full attention layer', () => {
     const s = stateFor(reference, 2026);
     expect(keys(s)).toContain('l-lin');
@@ -46,6 +49,41 @@ describe('stateFor', () => {
     expect(ctx.basis).toBe('reported');
     expect(ctx.confidence).toBe('confirmed');
     expect(s.access).toBe('closed');
+  });
+
+  it('2026 hybrid text comes from the data', () => {
+    const s = stateFor(reference, 2026);
+    expect(s.rows.dec.find((r) => r.key === 'l-lin')).toMatchObject({ label: 'Gated DeltaNet', sub: 'linear attention, fixed state' });
+    expect(s.inner).toEqual({ label: '3×', top: 'l-ffn' });
+    expect(s.spec.find((f) => f.key === 'layers').display).toBe('60: 45 Gated DeltaNet, 15 full');
+  });
+
+  it('2024 MTP box text comes from the data', () => {
+    expect(stateFor(reference, 2024).mtp).toEqual({ name: 'MTP module', sub: 'predicts token t+2' });
+  });
+
+  it('2023 sequential sublayers points at the LLaMA block recipe', () => {
+    expect(stateFor(reference, 2023).changes.find((c) => c.text === 'Back to sequential sublayers').href).toBe('lane.html?l=block#llama-recipe');
+  });
+});
+
+describe('stateFor on hand-made rows', () => {
+  const base = { year: 2030, model: 'x', label: 'X', cite: 'c', access: 'missing', basis: 'unknown', config_url: null, facts: {}, changes: [] };
+
+  it('a hybrid with a different linear layer draws its own name and frame label', () => {
+    const fig = { norm: 'pre', normName: 'RMSNorm', attn: 'gqa', q: 32, kv: 4, ffn: 'swiglu', pos: 'rope', hybrid: true, linName: 'Kimi Delta Attention', linSub: 'delta rule, fixed state', innerLabel: '2×', innerTop: 'l-n2' };
+    const s = stateFor([{ ...base, figure: fig }], 2030);
+    expect(s.rows.dec.find((r) => r.key === 'l-lin')).toMatchObject({ label: 'Kimi Delta Attention', sub: 'delta rule, fixed state' });
+    expect(s.inner).toEqual({ label: '2×', top: 'l-n2' });
+  });
+
+  it('falls back to the Qwen3.5 strings and the default caption', () => {
+    const s = stateFor([{ ...base, figure: { norm: 'pre', normName: 'RMSNorm', attn: 'gqa', ffn: 'moe', pos: 'rope', hybrid: true, mtp: true } }], 2030);
+    expect(s.rows.dec.find((r) => r.key === 'l-lin')).toMatchObject({ label: 'Gated DeltaNet', sub: 'linear attention, fixed state' });
+    expect(s.inner).toEqual({ label: '3×', top: 'l-ffn' });
+    expect(s.mtp).toEqual({ name: 'MTP module', sub: 'predicts token t+2' });
+    expect(s.caption).toBe('X. Numbers mark what changed in 2030.');
+    expect(stateFor([{ ...base, caption: 'Custom.', figure: {} }], 2030).caption).toBe('Custom.');
   });
 
   it('missing facts read "unknown", unknown years give null', () => {

@@ -5,13 +5,21 @@
 //   year, model, label, cite, access, basis, configUrl,
 //   fig:     the figure fields (encdec, norm, normName, attn, q, kv, ffn, moe, moeNote, nLabel,
 //            shared, pos, ropeTag, parallel, hybrid, mtp, qk, gated, tag),
-//   rows:    {enc: [row], dec: [row]}, row = {key, kind: norm|attn|ffn|pair|lin, h, s, masked?, cross?, label?}
+//   rows:    {enc: [row], dec: [row]}, row = {key, kind: norm|attn|ffn|pair|lin, h, s, masked?, cross?,
+//            label? (norm and lin rows), sub? (lin rows)}
 //            listed bottom to top,
 //   spec:    [{key, name, display, basis, href, confidence}] for context, vocab, layers, experts,
 //   changes: [{n, text, paperId, lane, href, boxes}],
 //   marks:   {boxKey: n} (first change that touches each box),
+//   inner:   {label, top} for hybrids (the inner frame's repeat label and the row key it closes over) | null,
+//   mtp:     {name, sub} when the model has a multi-token-prediction head | null,
 //   caption: string,
 // }
+
+// Fallbacks: the Qwen3.5 / DeepSeek-V3 strings, used only when reference figure fields are absent.
+const LIN = { name: 'Gated DeltaNet', sub: 'linear attention, fixed state' };
+const INNER = { label: '3×', top: 'l-ffn' };
+const MTP = { name: 'MTP module', sub: 'predicts token t+2' };
 
 export const FACTS = [['context', 'Context'], ['vocab', 'Vocabulary'], ['layers', 'Layers'], ['experts', 'Experts']];
 
@@ -25,7 +33,7 @@ export function rowsFor(s) {
     dec = [a('d-attn', true), n('d-n1'), { key: 'd-cross', kind: 'attn', h: 60, s: { attn: 'mha' }, cross: true }, n('d-n2'), f('d-ffn'), n('d-n3')];
   } else if (s.norm === 'post') dec = [a('d-attn', true), n('d-n1'), f('d-ffn'), n('d-n2')];
   else if (s.parallel) dec = [n('d-n1'), { key: 'd-pair', kind: 'pair', h: 60, s }];
-  else if (s.hybrid) dec = [n('l-n1'), { key: 'l-lin', kind: 'lin', h: 50, s }, n('l-n2'), f('l-ffn'), n('d-n1'), a('d-attn', true), n('d-n2'), f('d-ffn')];
+  else if (s.hybrid) dec = [n('l-n1'), { key: 'l-lin', kind: 'lin', h: 50, s, label: s.linName ?? LIN.name, sub: s.linSub ?? LIN.sub }, n('l-n2'), f('l-ffn'), n('d-n1'), a('d-attn', true), n('d-n2'), f('d-ffn')];
   else dec = [n('d-n1'), a('d-attn', true), n('d-n2'), f('d-ffn')];
   return { enc, dec };
 }
@@ -61,6 +69,8 @@ export function stateFor(reference, year) {
   return {
     year, model: r.model, label: r.label, cite: r.cite, access: r.access, basis: r.basis,
     configUrl: r.config_url ?? null, fig, rows: rowsFor(fig), spec, changes, marks,
-    caption: year === 2017 ? 'The Transformer, model architecture (2017).' : `${r.label}. Numbers mark what changed in ${year}.`,
+    inner: fig.hybrid ? { label: fig.innerLabel ?? INNER.label, top: fig.innerTop ?? INNER.top } : null,
+    mtp: fig.mtp ? { name: fig.mtpName ?? MTP.name, sub: fig.mtpSub ?? MTP.sub } : null,
+    caption: r.caption ?? `${r.label}. Numbers mark what changed in ${year}.`,
   };
 }
