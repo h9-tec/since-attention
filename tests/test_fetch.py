@@ -9,6 +9,9 @@ from evo.fetch import fetch_all, fetch_config, load_models
 from evo.schema import ModelRelease
 
 
+SHA_ABC = "abc" + "0" * 37
+
+
 class Resp:
     def __init__(self, status=200, body=None):
         self.status_code = status
@@ -34,7 +37,7 @@ def script(monkeypatch, handler):
     return calls
 
 
-def ok_handler(sha="abc"):
+def ok_handler(sha="a" * 40):
     def h(url, kw):
         if "/api/models/" in url:
             return Resp(200, {"sha": sha})
@@ -49,10 +52,10 @@ def rel(i, repo=None):
 
 
 def test_fetch_ok_pins_sha(monkeypatch):
-    calls = script(monkeypatch, ok_handler("abc"))
+    calls = script(monkeypatch, ok_handler(SHA_ABC))
     cfg, sha, status = fetch_config("o/n", requests.Session(), None)
-    assert (cfg, sha, status) == ({"model_type": "x"}, "abc", "ok")
-    assert calls[1][0] == "https://huggingface.co/o/n/resolve/abc/config.json"
+    assert (cfg, sha, status) == ({"model_type": "x"}, SHA_ABC, "ok")
+    assert calls[1][0] == f"https://huggingface.co/o/n/resolve/{SHA_ABC}/config.json"
     assert calls[0][1]["timeout"] == 20
 
 
@@ -72,10 +75,10 @@ def test_fetch_missing_404(monkeypatch):
 
 
 def test_fetch_retries_then_ok(monkeypatch):
-    seq = [Resp(503), Resp(503), Resp(200, {"sha": "abc"}), Resp(200, {"a": 1})]
+    seq = [Resp(503), Resp(503), Resp(200, {"sha": SHA_ABC}), Resp(200, {"a": 1})]
     calls = script(monkeypatch, lambda u, k: seq.pop(0))
     cfg, sha, status = fetch_config("o/n", requests.Session(), None)
-    assert status == "ok" and sha == "abc"
+    assert status == "ok" and sha == SHA_ABC
     assert len(calls) == 4  # 3 api calls (2x 503 + ok) + 1 config
 
 
@@ -89,25 +92,25 @@ def test_fetch_all_continues_after_refused(monkeypatch, tmp_path):
     def h(url, kw):
         if "org1/" in url:
             return Resp(403)
-        return ok_handler("abc")(url, kw)
+        return ok_handler(SHA_ABC)(url, kw)
     script(monkeypatch, h)
     rows = fetch_all([rel(0), rel(1), rel(2)], tmp_path, None)
     assert len(rows) == 3
     assert [r["access"] for r in rows] == ["ok", "refused", "ok"]
     assert len(list(tmp_path.glob("*.json"))) == 2
-    assert (tmp_path / "org0__name0@abc.json").exists()
+    assert (tmp_path / f"org0__name0@{SHA_ABC}.json").exists()
 
 
 def test_cache_hit_skips_config_download(monkeypatch, tmp_path):
-    (tmp_path / "org0__name0@abc.json").write_text('{"cached": true}')
-    calls = script(monkeypatch, ok_handler("abc"))
+    (tmp_path / f"org0__name0@{SHA_ABC}.json").write_text('{"cached": true}')
+    calls = script(monkeypatch, ok_handler(SHA_ABC))
     rows = fetch_all([rel(0)], tmp_path, None)
-    assert rows[0]["access"] == "ok" and rows[0]["config_sha"] == "abc"
+    assert rows[0]["access"] == "ok" and rows[0]["config_sha"] == SHA_ABC
     assert not any("/resolve/" in c[0] for c in calls)
 
 
 def test_token_not_in_report(monkeypatch, tmp_path):
-    calls = script(monkeypatch, ok_handler("abc"))
+    calls = script(monkeypatch, ok_handler(SHA_ABC))
     rows = fetch_all([rel(0)], tmp_path, "hf_secret")
     assert "hf_secret" not in json.dumps(rows)
     assert calls[0][1]["headers"]["Authorization"] == "Bearer hf_secret"
@@ -132,7 +135,7 @@ def test_load_models_error_names_id(tmp_path):
 
 
 def test_chunked_encoding_error_retries_then_ok(monkeypatch):
-    seq = [requests.exceptions.ChunkedEncodingError("x"), Resp(200, {"sha": "abc"}), Resp(200, {"a": 1})]
+    seq = [requests.exceptions.ChunkedEncodingError("x"), Resp(200, {"sha": SHA_ABC}), Resp(200, {"a": 1})]
 
     def h(u, k):
         r = seq.pop(0)
@@ -147,17 +150,84 @@ def test_persistent_request_exception_does_not_abort(monkeypatch, tmp_path):
     def h(url, kw):
         if "org0/" in url:
             raise requests.exceptions.ChunkedEncodingError("boom")
-        return ok_handler("abc")(url, kw)
+        return ok_handler(SHA_ABC)(url, kw)
     script(monkeypatch, h)
     rows = fetch_all([rel(0), rel(1)], tmp_path, None)
     assert [r["access"] for r in rows] == ["missing", "ok"]
 
 
 def test_corrupt_cache_file_redownloads(monkeypatch, tmp_path):
-    (tmp_path / "org0__name0@abc.json").write_text("{not json")
-    calls = script(monkeypatch, ok_handler("abc"))
+    (tmp_path / f"org0__name0@{SHA_ABC}.json").write_text("{not json")
+    calls = script(monkeypatch, ok_handler(SHA_ABC))
     rows = fetch_all([rel(0)], tmp_path, None)
     assert rows[0]["access"] == "ok"
     assert any("/resolve/" in c[0] for c in calls)
-    assert json.loads((tmp_path / "org0__name0@abc.json").read_text()) == {"model_type": "x"}
+    assert json.loads((tmp_path / f"org0__name0@{SHA_ABC}.json").read_text()) == {"model_type": "x"}
     assert not list(tmp_path.glob("*.tmp"))
+
+
+SHA = "a" * 40
+
+
+def test_metadata_list_is_malformed(monkeypatch, tmp_path):
+    script(monkeypatch, lambda u, k: Resp(200, []))
+    assert fetch_config("o/n", requests.Session(), None) == (None, None, "missing")
+    rows = fetch_all([rel(0)], tmp_path, None)
+    assert (rows[0]["access"], rows[0]["reason"]) == ("missing", "malformed")
+
+
+@pytest.mark.parametrize("sha", [None, "", "abc", "g" * 40, 123, "A" * 41])
+def test_null_sha_is_malformed(monkeypatch, tmp_path, sha):
+    script(monkeypatch, lambda u, k: Resp(200, {"sha": sha}) if "/api/" in u
+           else Resp(200, {"a": 1}))
+    rows = fetch_all([rel(0)], tmp_path, None)
+    assert (rows[0]["access"], rows[0]["reason"], rows[0]["config_sha"]) == (
+        "missing", "malformed", None)
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_config_list_is_malformed(monkeypatch, tmp_path):
+    script(monkeypatch, lambda u, k: Resp(200, {"sha": SHA}) if "/api/" in u else Resp(200, []))
+    rows = fetch_all([rel(0)], tmp_path, None)
+    assert (rows[0]["access"], rows[0]["reason"]) == ("missing", "malformed")
+    assert rows[0]["config_sha"] == SHA  # resolved sha kept for provenance
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_cached_list_is_cache_miss(monkeypatch, tmp_path):
+    (tmp_path / f"org0__name0@{SHA}.json").write_text("[]")
+    calls = script(monkeypatch, ok_handler(SHA))
+    rows = fetch_all([rel(0)], tmp_path, None)
+    assert rows[0]["access"] == "ok" and rows[0]["reason"] is None
+    assert any("/resolve/" in c[0] for c in calls)
+    assert json.loads((tmp_path / f"org0__name0@{SHA}.json").read_text()) == {"model_type": "x"}
+
+
+def test_reason_field_values(monkeypatch, tmp_path):
+    def h(url, kw):
+        if "org0/" in url:
+            return Resp(403)
+        if "org1/" in url:
+            return Resp(404)
+        if "org2/" in url:  # repo exists, config.json absent
+            return Resp(200, {"sha": SHA}) if "/api/" in url else Resp(404)
+        if "org3/" in url:
+            return Resp(503)
+        if "org4/" in url:  # metadata ok, config keeps failing
+            return Resp(200, {"sha": SHA}) if "/api/" in url else Resp(429)
+        if "org5/" in url:  # repo exists, config gated
+            return Resp(200, {"sha": SHA}) if "/api/" in url else Resp(401)
+        return ok_handler(SHA)(url, kw)
+    script(monkeypatch, h)
+    rows = fetch_all([rel(i) for i in range(7)], tmp_path, None)
+    got = [(r["access"], r["reason"], r["config_sha"]) for r in rows]
+    assert got == [
+        ("refused", "gated", None),
+        ("missing", "not_found", None),
+        ("missing", "no_config", SHA),
+        ("missing", "retries_exhausted", None),
+        ("missing", "retries_exhausted", SHA),
+        ("refused", "gated", SHA),
+        ("ok", None, SHA),
+    ]
+    assert all(r["note"] for r in rows[:6])
