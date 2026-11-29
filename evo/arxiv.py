@@ -16,6 +16,7 @@ NS = {"a": "http://www.w3.org/2005/Atom"}
 USER_AGENT = "transformer-evolution/0.1"
 API = "https://export.arxiv.org/api/query"
 _ID_RE = re.compile(r"^\d{4}\.\d{4,5}$")
+RETRIES = 3
 
 
 @dataclass
@@ -50,9 +51,19 @@ def check_arxiv(papers: list[Paper], fetch: Callable[[list[str]], str]) -> list[
     errors: list[str] = []
     meta: dict[str, ArxivMeta] = {}
     ids = sorted({p.source for p in targets})
+    failed: set[str] = set()
     for i in range(0, len(ids), 50):
-        meta.update(parse_arxiv_atom(fetch(ids[i:i + 50])))
+        batch = ids[i:i + 50]
+        got = parse_arxiv_atom(fetch(batch))
+        if not got:
+            # An empty feed for a non-empty id list is an API failure, not "every id is gone".
+            errors.append(f"arXiv returned no entries for {len(batch)} id(s) "
+                          f"({batch[0]} .. {batch[-1]}); not checked")
+            failed.update(batch)
+        meta.update(got)
     for p in targets:
+        if p.source in failed:
+            continue
         m = meta.get(p.source)
         if m is None:
             errors.append(f"{p.id}: arXiv id {p.source} not found")
@@ -81,10 +92,24 @@ def bibtex(paper: Paper, meta: ArxivMeta) -> str:
 
 
 def http_fetch(ids: list[str]) -> str:
-    r = requests.get(API, params={"id_list": ",".join(ids), "max_results": len(ids)},
-                     headers={"User-Agent": USER_AGENT}, timeout=60)
-    r.raise_for_status()
-    return r.text
+    """One arXiv API query; network errors and 5xx/429 are retried RETRIES times with
+    backoff (2, 4, 8 s), then the last error is raised. Other 4xx raise at once."""
+    for attempt in range(RETRIES + 1):
+        try:
+            r = requests.get(API, params={"id_list": ",".join(ids), "max_results": len(ids)},
+                             headers={"User-Agent": USER_AGENT}, timeout=60)
+            if r.status_code < 500 and r.status_code != 429:
+                r.raise_for_status()
+                return r.text
+            if attempt == RETRIES:
+                r.raise_for_status()
+        except requests.HTTPError:
+            raise
+        except requests.RequestException:
+            if attempt == RETRIES:
+                raise
+        time.sleep(2 ** (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def polite_fetch(delay: float = 3.0) -> Callable[[list[str]], str]:

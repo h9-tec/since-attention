@@ -50,7 +50,13 @@ def cmd_check_arxiv(root: Path) -> int:
         for e in errors:
             print(f"error: {e}", file=sys.stderr)
         return 1
-    errors = check_arxiv(papers, polite_fetch(3.0))
+    import requests
+
+    try:
+        errors = check_arxiv(papers, polite_fetch(3.0))
+    except requests.RequestException as e:
+        print(f"error: arXiv API unreachable after retries: {e}", file=sys.stderr)
+        return 1
     for e in errors:
         print(f"mismatch: {e}", file=sys.stderr)
     if not errors:
