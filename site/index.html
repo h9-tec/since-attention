@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every part of the Transformer, since 2017</title>
+<meta name="description" content="How each part of the 2017 Transformer changed, year by year, with the paper behind every change.">
+<!--head-->
+<noscript><style>.year-ctl { display: none !important; }</style></noscript>
+<script type="module" src="/src/pages/home.js"></script>
+</head>
+<body>
+<!--nav-->
+
+<main id="top">
+  <section class="scrolly" id="figure" aria-labelledby="h-hero">
+    <div class="sticky container">
+      <div class="hero-text">
+        <h1 id="h-hero">Every part of the Transformer, since&nbsp;2017</h1>
+        <p class="lead">Drag the year. Figure 1 becomes the block models ship today.</p>
+        <a class="primary" href="#parts">Explore all {{papers}} papers</a>
+        <div class="year-ctl">
+          <output class="year num" id="year-out" for="year">2017</output>
+          <label class="visually-hidden" for="year">Year</label>
+          <input type="range" id="year" min="2017" max="2026" step="1" value="2017" aria-describedby="changes-h">
+          <div class="ticks num" aria-hidden="true"><span>2017</span><span>2020</span><span>2023</span><span>2026</span></div>
+        </div>
+        <h2 class="changes-h" id="changes-h"><span id="ref-model"><!--hero:model--></span></h2>
+        <p class="ref-cite" id="ref-cite"><!--hero:cite--></p>
+        <ol class="changes" id="changes" aria-live="polite"><!--hero:changes--></ol>
+      </div>
+      <figure class="fig">
+        <svg id="block" viewBox="0 0 560 900" role="img" aria-labelledby="fig-cap">
+          <title>The Transformer block as drawn in Figure 1 of the 2017 paper, redrawn for the selected year</title>
+        </svg>
+        <noscript><p class="noscript">The diagram is drawn with JavaScript. The model, its changes and its facts for 2017 are listed beside it.</p></noscript>
+        <p class="fig-error" id="fig-error" hidden></p>
+        <dl class="spec" id="spec"><!--hero:spec--></dl>
+        <figcaption id="fig-cap"><span class="fig-n">Figure 1.</span> <span id="fig-cap-text"><!--hero:caption--></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="parts container" id="parts" aria-labelledby="h-parts">
+    <div class="parts-head">
+      <h2 id="h-parts">{{papers}} papers, {{lanes}} parts of the block</h2>
+      <p>Each part has a page: the problem each paper solved, its fix, and how many open releases ship it.</p>
+    </div>
+    <ol class="toc">
+      <!--parts-->
+    </ol>
+  </section>
+</main>
+
+<!--footer-->
+</body>
+</html>

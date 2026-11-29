@@ -141,3 +141,13 @@ def test_config_facts_name_source_field(ref):
 
 def test_2017_context_is_not_sentence_pairs(ref):
     assert ref[2017]["facts"]["context"]["display"] == "n/a (sentence-level translation)"
+
+
+def test_reference_changes_carry_paper_lane():
+    _, rows, _, _ = shipped_records(DATA / "models.yaml", DATA / "raw", DATA / "fetch_report.json")
+    lanes = {p.id: p.lane for p in load_papers(DATA / "papers")}
+    out = reference_json(load_reference(REF), rows, load_reported(DATA / "reported"), DATA / "raw",
+                         lanes_by_paper=lanes)
+    changes = [c for y in out for c in y["changes"]]
+    assert changes and all(c["lane"] == lanes[c["paper_id"]] for c in changes)
+    assert {c["paper_id"]: c["lane"] for c in changes}["mha"] == "attention"

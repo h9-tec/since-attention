@@ -33,7 +33,8 @@ reference.json  [one row per year, 2017-2026]:
                  figure: {encdec, norm, normName, attn, q, kv, ffn, moe, moeNote, nLabel,
                    shared, pos, ropeTag, parallel, hybrid, mtp, qk, gated, tag} (keys present
                    only when set; the figure code reads them),
-                 changes: [{text, paper_id, boxes: [figure box keys]}]}.
+                 changes: [{text, paper_id, lane (the paper's lane id, for the
+                   lane.html?l=<lane>#<paper_id> link), boxes: [figure box keys]}]}.
 lanes.json      {lanes: [{id, name, color (CSS custom property name), lead (one sentence),
                  fields: [adoption field] or [] when config.json shows nothing for the lane,
                  headline: {field, variant, label, show_as: "share"|"inverse", note} | null}],
@@ -238,7 +239,8 @@ def _claim_fact(c: Claim) -> dict:
 
 
 def reference_json(ref: list[dict], shipped_rows: list[dict],
-                   reported: dict[str, list[Claim]], raw_dir: Path | None = None) -> list[dict]:
+                   reported: dict[str, list[Claim]], raw_dir: Path | None = None,
+                   lanes_by_paper: dict[str, str] | None = None) -> list[dict]:
     by_id = {r["release"]["id"]: r for r in shipped_rows}
     out = []
     for r in ref:
@@ -279,7 +281,9 @@ def reference_json(ref: list[dict], shipped_rows: list[dict],
         out.append({"year": r["year"], "model": r["model"], "label": r["label"],
                     "cite": r["cite"], "access": access, "basis": basis,
                     "config_url": row["config_url"] if config else None, "facts": facts,
-                    "figure": r.get("figure") or {}, "changes": r["changes"]})
+                    "figure": r.get("figure") or {},
+                    "changes": [{**c, "lane": (lanes_by_paper or {}).get(c["paper_id"])}
+                                for c in r["changes"]]})
     return out
 
 
@@ -313,8 +317,9 @@ def export_site(out_dir: Path = SITE_DATA, data: Path = Path("data")) -> dict:
     reported = load_reported(data / "reported")
     _dump(out / "reported.json",
           {k: [c.model_dump(mode="json") for c in v] for k, v in sorted(reported.items())})
+    lanes_by_paper = {p["id"]: p["lane"] for p in json.loads((out / "papers.json").read_text())}
     ref = reference_json(load_reference(data / "reference_models.yaml"), rows, reported,
-                         data / "raw")
+                         data / "raw", lanes_by_paper)
     _dump(out / "reference.json", ref)
     _dump(out / "lanes.json", lanes_json())
     sha, dirty = _git()
