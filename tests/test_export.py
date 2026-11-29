@@ -1,0 +1,109 @@
+"""Tests for evo.export (repo data on disk, tmp output dirs, no network)."""
+import json
+from pathlib import Path
+
+import pytest
+
+from evo.adoption import LANE_FIELDS
+from evo.export import (EXPORT_FILES, LANES, export_site, lanes_json, load_reference,
+                        reference_json)
+from evo.papers import load_papers
+from evo.reported import load_reported
+from evo.build import shipped_records
+
+DATA = Path("data")
+REF = DATA / "reference_models.yaml"
+
+
+@pytest.fixture(scope="module")
+def ref():
+    _, rows, _, _ = shipped_records(DATA / "models.yaml", DATA / "raw", DATA / "fetch_report.json")
+    return {y["year"]: y for y in reference_json(load_reference(REF), rows,
+                                                  load_reported(DATA / "reported"))}
+
+
+def test_reference_years_cover_2017_to_2026():
+    assert [r["year"] for r in load_reference(REF)] == list(range(2017, 2027))
+
+
+def test_reference_paper_ids_exist():
+    ids = {p.id for p in load_papers(DATA / "papers")}
+    missing = [(r["year"], c["paper_id"]) for r in load_reference(REF)
+               for c in r["changes"] if c["paper_id"] not in ids]
+    assert missing == []
+
+
+def test_reference_models_exist():
+    _, rows, _, _ = shipped_records(DATA / "models.yaml", DATA / "raw", DATA / "fetch_report.json")
+    known = {r["release"]["id"] for r in rows} | set(load_reported(DATA / "reported"))
+    for r in load_reference(REF):
+        assert r["model"] == "transformer-2017" or r["model"] in known, r["model"]
+
+
+def test_reference_basis_config_when_fetched(ref):
+    y = ref[2023]
+    assert y["model"] == "llama-2" and y["basis"] == "config"
+    assert y["config_url"].startswith("https://huggingface.co/meta-llama/Llama-2-70b-hf/blob/")
+    assert y["facts"]["layers"]["value"] == 80 and y["facts"]["layers"]["basis"] == "config"
+    assert y["facts"]["experts"]["display"] == "none"
+
+
+def test_reference_basis_reported_for_closed(ref):
+    y = ref[2020]
+    assert y["model"] == "gpt-3" and y["basis"] in ("reported", "paper")
+    assert y["config_url"] is None
+    for name, f in y["facts"].items():
+        assert f["basis"] in ("reported", "paper"), name
+        assert f["source"], name
+    assert y["facts"]["context"]["basis"] == "reported"
+    assert y["facts"]["context"]["confidence"] == "confirmed"
+
+
+def test_reference_2017_paper_facts(ref):
+    y = ref[2017]
+    assert y["basis"] == "paper"
+    assert {f["source"] for f in y["facts"].values()} == {"1706.03762"}
+
+
+def test_reference_layer_notes(ref):
+    assert ref[2024]["facts"]["layers"]["display"] == "61 (3 dense, 58 MoE)"
+    assert ref[2026]["facts"]["layers"]["display"] == "60 (45 Gated DeltaNet, 15 full attention)"
+    assert ref[2024]["facts"]["experts"]["display"] == "256 routed + 1 shared, 8 active"
+
+
+def test_lanes_without_fields_empty():
+    lanes = {l["id"]: l for l in lanes_json()["lanes"]}
+    assert len(lanes) == 12
+    for lane_id, lane in lanes.items():
+        assert lane["fields"] == LANE_FIELDS.get(lane_id, [])
+        assert lane["name"] and lane["color"].startswith("--color-") and lane["lead"]
+        assert (lane["headline"] is None) == (lane_id not in LANE_FIELDS)
+    assert lanes["tokenization"]["fields"] == [] and lanes["tokenization"]["headline"] is None
+    assert lanes["block"]["headline"]["show_as"] == "inverse"
+
+
+def test_labels_cover_examples():
+    labels = lanes_json()["labels"]
+    assert labels["attention_mix"]["homogeneous"] == "single attention type"
+    assert labels["attention_mix"]["gated_deltanet"] == "Gated DeltaNet"
+    assert labels["positional"]["nope"] == "no positional encoding"
+
+
+def test_export_writes_all_files(tmp_path):
+    out = tmp_path / "site-data"
+    summary = export_site(out)
+    names = {p.name for p in out.iterdir()}
+    assert set(EXPORT_FILES) <= names
+    for n in EXPORT_FILES:
+        if n.endswith(".json"):
+            json.loads((out / n).read_text())
+    papers = json.loads((out / "papers.json").read_text())
+    assert all("bibkey" in p and "lane" in p for p in papers)
+    meta = json.loads((out / "meta.json").read_text())
+    assert meta["counts"]["reference_years"] == 10
+    assert meta["counts"]["papers"] == len(papers)
+    assert set(meta) >= {"build_date", "git_sha", "counts"}
+    assert len(json.loads((out / "lanes.json").read_text())["lanes"]) == len(LANES)
+    reported = json.loads((out / "reported.json").read_text())
+    assert reported["gpt-3"][0]["source_url"]
+    assert summary["files"] == sorted(EXPORT_FILES)

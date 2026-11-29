@@ -1,4 +1,4 @@
-"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo import-reported`, `evo fetch`, `evo build`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo import-reported`, `evo fetch`, `evo build`, `evo export-site`."""
 from __future__ import annotations
 
 import argparse
@@ -152,6 +152,20 @@ def cmd_build(models_file: Path, raw_dir: Path, papers_dir: Path, dist: Path, re
     return 0
 
 
+def cmd_export_site(out_dir: Path) -> int:
+    from evo.export import export_site
+
+    try:
+        s = export_site(out_dir)
+    except (ValidationError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    for w in s["warnings"]:
+        print(f"warning: {w}", file=sys.stderr)
+    print(f"exported {len(s['files'])} files to {s['out']}/: {s['counts']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evo")
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
@@ -171,7 +185,11 @@ def main(argv: list[str] | None = None) -> int:
     ir.add_argument("dst", type=Path)
     sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
+    ex = sub.add_parser("export-site", help="write the site's JSON data files (offline)")
+    ex.add_argument("out_dir", type=Path, nargs="?", default=Path("site/public/data"))
     args = ap.parse_args(argv)
+    if args.cmd == "export-site":
+        return cmd_export_site(args.out_dir)
     if args.cmd == "build":
         return cmd_build(MODELS_FILE, RAW_DIR, args.papers, DIST, REPORT, META_FILE)
     if args.cmd == "import-models":
