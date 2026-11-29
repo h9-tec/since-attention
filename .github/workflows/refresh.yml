@@ -32,13 +32,19 @@ jobs:
         run: uv run --frozen evo fetch
       - name: Build refreshed data
         run: uv run --frozen evo build
+      - name: Regenerate README from the refreshed data
+        run: uv run --frozen evo readme
       - name: Test and validate before proposing the data
-        run: uv run --frozen pytest -q && uv run --frozen evo validate
+        # The SVG figures are redrawn in a browser (site/scripts/export-svgs.mjs), so
+        # the check that they agree with the data is left to the reviewer.
+        run: |
+          uv run --frozen pytest -q --deselect tests/test_readme.py::test_svgs_agree_with_data
+          uv run --frozen evo validate
       - name: Open a pull request for changed snapshots
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git add --all -- data/raw data/fetch_report.json
+          git add --all -- data/raw data/fetch_report.json README.md
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -54,7 +60,7 @@ jobs:
           open_pr=$(gh pr list --base main --head "$branch" --state open --limit 1 --json number --jq '.[].number')
           if [ -z "$open_pr" ]; then
             gh pr create --base main --head "$branch" --title 'Refresh Hugging Face configs' \
-              --body 'Weekly refresh of pinned config snapshots and their fetch report. The offline data build, the test suite and evo validate passed.'
+              --body 'Weekly refresh of pinned config snapshots, their fetch report and the regenerated README. The offline data build, the test suite (minus the SVG-vs-data check) and evo validate passed. Before merging, redraw the figures with `cd site && node scripts/export-svgs.mjs` and run `uv run pytest -q tests/test_readme.py`.'
           fi
       - name: Find new release candidates
         run: |
@@ -65,7 +71,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -s dist/candidates.md ]; then
-            gh issue create --title "New Hugging Face release candidates ($(date -u +%F))" \
-              --body-file dist/candidates.md
+          if [ ! -s dist/candidates.md ]; then
+            exit 0
           fi
+          title="New Hugging Face release candidates ($(date -u +%F))"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --limit 20 \
+            --json title --jq "map(select(.title == \"$title\")) | length")
+          if [ "${existing:-0}" -gt 0 ]; then
+            echo "An open issue titled '$title' already exists"
+            exit 0
+          fi
+          gh issue create --title "$title" --body-file dist/candidates.md
