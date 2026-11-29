@@ -402,11 +402,11 @@
  {
   "id": "llama-3-1",
   "hf_repo": "meta-llama/Llama-3.1-405B",
-  "access": "refused",
-  "reason": "gated",
+  "access": "ok",
+  "reason": null,
   "config_sha": "b906e4dc842aa489c962f9db26554dcfdde901fe",
-  "note": "401/403: gated or private; no mirror used",
-  "http_status": 403,
+  "note": null,
+  "http_status": null,
   "stale": false
  },
  {
@@ -532,11 +532,11 @@
  {
   "id": "llama-4",
   "hf_repo": "meta-llama/Llama-4-Maverick-17B-128E",
-  "access": "refused",
-  "reason": "gated",
+  "access": "ok",
+  "reason": null,
   "config_sha": "10751cb97a4d7c90f7ed89196b98eb8220cfa1c2",
-  "note": "401/403: gated or private; no mirror used",
-  "http_status": 403,
+  "note": null,
+  "http_status": null,
   "stale": false
  },
  {

@@ -12,14 +12,23 @@ const noBlanks = async (page) => {
   expect(text).not.toMatch(/\bundefined\b|\bnull\b|NaN/);
 };
 
-test('gated model shows not-fetched message', async ({ page }) => {
+test('formerly gated Llama 3.1 and Llama 4 draw their spec sheets', async ({ page }) => {
+  // Both configs were fetched after the licences were accepted (data/fetch_report.json), so
+  // neither page shows the not-fetched message any more.
   const errors = watchErrors(page);
   await page.goto('./model.html?m=llama-3-1');
   await ready(page);
   await expect(page.locator('h1')).toHaveText('Llama 3.1');
-  await expect(page.locator('.not-fetched')).toContainText('Config not fetched: gated (licence not accepted)');
-  await expect(page.locator('svg.block')).toHaveCount(0);
+  await expect(page.locator('.not-fetched')).toHaveCount(0);
+  await expect(page.locator('svg.block')).toHaveCount(1);
   await expect(page.locator('main')).toContainText('Meta');
+  await noBlanks(page);
+  await page.goto('./model.html?m=llama-4');
+  await ready(page);
+  await expect(page.locator('h1')).toHaveText('Llama 4');
+  await expect(page.locator('.not-fetched')).toHaveCount(0);
+  await expect(page.locator('svg.block')).toHaveCount(1);
+  await expect(page.locator('main')).toContainText('chunked local attention');
   await noBlanks(page);
   expect(errors).toEqual([]);
 });
@@ -97,14 +106,14 @@ test('unknown model not found', async ({ page }) => {
   await expect(page.locator('main a[href="model.html"]')).toHaveCount(1);
 });
 
-test('index groups models by year and marks gated ones', async ({ page }) => {
+test('index groups models by year', async ({ page }) => {
   await page.goto('./model.html');
   await ready(page);
   await expect(page.locator('#index h2', { hasText: '2023' })).toHaveCount(1);
   const llama = page.locator('#index a[href="model.html?m=llama-2"]');
   await expect(llama).toHaveCount(1);
   await expect(page.locator('#index li', { has: page.locator('a[href="model.html?m=llama-2"]') })).toContainText(/GQA\s*RoPE\s*dense/);
-  await expect(page.locator('#index li', { has: page.locator('a[href="model.html?m=llama-3-1"]') })).toContainText('gated');
+  await expect(page.locator('#index li', { has: page.locator('a[href="model.html?m=llama-3-1"]') })).toContainText(/GQA\s*RoPE\s*dense/);
   await expect(page.locator('#index a[href="model.html?m=gpt-4"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

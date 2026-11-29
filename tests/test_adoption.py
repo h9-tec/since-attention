@@ -100,9 +100,9 @@ def test_derived_and_bool_variants():
     assert variants_of(dense, "ffn_gated") == ["unknown"]
 
 
-LLAMA4_LIKE = {  # no adapter for llama4 / llama4_text: everything must read "unknown"
-    "model_type": "llama4", "architectures": ["Llama4ForConditionalGeneration"],
-    "text_config": {"model_type": "llama4_text", "hidden_size": 5120, "num_attention_heads": 40,
+NO_ADAPTER_MOE = {  # made-up model_type with no adapter: everything must read "unknown"
+    "model_type": "zzz_moe", "architectures": ["ZzzMoeForConditionalGeneration"],
+    "text_config": {"model_type": "zzz_moe_text", "hidden_size": 5120, "num_attention_heads": 40,
                     "num_key_value_heads": 8, "num_hidden_layers": 48, "num_local_experts": 128,
                     "num_experts_per_tok": 1, "vocab_size": 202048},
 }
@@ -111,9 +111,9 @@ LLAMA4_LIKE = {  # no adapter for llama4 / llama4_text: everything must read "un
 def test_no_adapter_record_is_unknown_not_dense_or_homogeneous():
     from evo.normalize import normalize
 
-    a, warnings = normalize(LLAMA4_LIKE)
+    a, warnings = normalize(NO_ADAPTER_MOE)
     assert a.adapter is None and any("no adapter" in w for w in warnings)
-    r = rec("llama-4").model_copy(update={"arch": a})
+    r = rec("zzz-moe").model_copy(update={"arch": a})
     for field in ("moe", "layer_mix", "attention_mix"):
         assert variants_of(r, field) == ["unknown"], field
     pts = adoption([r], "moe", "year", "decoder")

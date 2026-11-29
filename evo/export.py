@@ -136,6 +136,7 @@ HEADLINES: dict[str, dict] = {
 
 _MIX = {
     "full": "full attention", "sliding": "sliding-window attention",
+    "chunked": "chunked local attention",
     "gated_deltanet": "Gated DeltaNet", "kda": "Kimi Delta Attention",
     "lightning": "lightning attention", "linear": "linear attention", "mamba": "Mamba",
     "mamba2": "Mamba-2", "block_sparse": "block-sparse attention",

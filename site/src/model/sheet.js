@@ -15,7 +15,7 @@ const L = {
   norm: { layernorm: 'LayerNorm', rmsnorm: 'RMSNorm' },
   norm_position: { post: 'post-norm (after the residual add)', 'post-sublayer': 'post-sublayer norm (inside the residual branch)', pre: 'pre-norm', sandwich: 'sandwich norm (before and after)' },
   activation: { gelu: 'GELU', gelu_tanh: 'GELU (tanh approximation)', relu: 'ReLU', relu2: 'squared ReLU', silu: 'SiLU', swigluoai: 'clamped SwiGLU (gpt-oss)', situ: 'SITU (Kimi-K3 activation)' },
-  mix: { full: 'full attention', sliding: 'sliding-window attention', gated_deltanet: 'Gated DeltaNet', kda: 'Kimi Delta Attention', lightning: 'lightning attention', linear: 'linear attention', mamba: 'Mamba', mamba2: 'Mamba-2', block_sparse: 'block-sparse attention', compressed_sparse: 'compressed sparse attention', heavily_compressed: 'heavily compressed attention', ffn_only: 'feed-forward only' },
+  mix: { full: 'full attention', sliding: 'sliding-window attention', chunked: 'chunked local attention', gated_deltanet: 'Gated DeltaNet', kda: 'Kimi Delta Attention', lightning: 'lightning attention', linear: 'linear attention', mamba: 'Mamba', mamba2: 'Mamba-2', block_sparse: 'block-sparse attention', compressed_sparse: 'compressed sparse attention', heavily_compressed: 'heavily compressed attention', ffn_only: 'feed-forward only' },
 };
 const lab = (group, v) => L[group][v] ?? v;
 

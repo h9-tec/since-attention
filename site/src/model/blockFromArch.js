@@ -15,6 +15,7 @@ export const MIX_BOX = {
   mamba: ['Mamba', 'state-space layer, fixed state'],
   mamba2: ['Mamba-2', 'state-space layer, fixed state'],
   sliding: ['Sliding-window attention', 'local window'],
+  chunked: ['Chunked local attention', 'attends within its chunk'],
   block_sparse: ['Block-sparse attention', 'attends to selected blocks'],
   compressed_sparse: ['Compressed sparse attention', 'attends to compressed keys'],
   heavily_compressed: ['Heavily compressed attention', 'attends to compressed keys'],

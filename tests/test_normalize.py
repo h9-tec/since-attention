@@ -583,3 +583,37 @@ def test_command_a_sliding_pattern():
     assert a.sliding_window == 4096
     plus = arch("CohereLabs__command-a-plus-05-2026-bf16")
     assert plus.positional == "nope-mixed"
+
+
+def test_llama4_maverick():
+    # Llama 4 Maverick (model_type llama4, text_config llama4_text). Facts the config leaves
+    # to the config class / modeling code (transformers models/llama4):
+    # * no_rope_layers [] -> configuration_llama4.py fills it from no_rope_layer_interval 4:
+    #   every 4th layer (idx 3, 7, ...) has no RoPE; layer_types then marks RoPE layers
+    #   "chunked_attention" (attention_chunk_size 8192) and NoPE layers "full_attention".
+    # * cache_utils.py: chunked layers use DynamicSlidingWindowLayer -> bounded cache.
+    # * modeling_llama4.py Llama4TextMoe always builds one shared_expert; MoE sits on layers
+    #   interleave_moe_layer_step-1, +step, ... (24 of 48), dense MLP on the others.
+    # * use_qk_norm false (the 128E model has no qk_norm; Llama4TextAttention).
+    a, warnings = normalize(load("meta-llama__Llama-4-Maverick-17B-128E"))
+    assert a.adapter == "llama4_text"  # inner text_config model_type, as for gemma3_text
+    assert a.attention == "GQA"
+    assert (a.heads, a.kv_heads, a.head_dim) == (40, 8, 128)
+    assert (a.layers, a.hidden, a.vocab, a.max_context) == (48, 5120, 202048, 262144)
+    assert a.positional == "nope-mixed"
+    assert a.layer_mix == {"chunked": 36, "full": 12}
+    assert a.sliding_window is None
+    assert (a.moe_experts, a.moe_active, a.moe_shared) == (128, 1, 1)
+    assert any("every 2nd layer" in w and "24 of 48" in w for w in warnings), warnings
+    assert any("8192" in w and "chunk" in w for w in warnings), warnings
+    assert (a.norm, a.norm_position) == ("rmsnorm", "pre")
+    assert a.qk_norm is False
+    assert a.ffn_gated is True
+    assert a.activation == "silu"
+    assert a.rope_theta == 500000.0
+    assert a.rope_scaling == "none"  # rope_scaling: null in this config
+    assert a.tied_embeddings is False
+    # 8 kv heads x (128 + 128) x 2 bytes = 4096 per layer; chunked layers bounded.
+    assert a.kv_bytes_per_token == 48 * 4096
+    assert a.kv_bytes_growing == 12 * 4096
+    assert unknown_fields(a) == []

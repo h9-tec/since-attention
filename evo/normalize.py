@@ -20,8 +20,9 @@ Conventions
   with its own KV heads / head dims where the config gives them, e.g. Gemma 4 and
   MiMo-V2 sliding layers). ``kv_bytes_growing`` keeps only the layer kinds whose cache grows
   without bound (:data:`_GROWING_KINDS`): full attention, and sparse-selection layers that
-  still cache every token's K/V (MiniMax-M3 ``block_sparse``); sliding-window layers (cache
-  capped at the window, cache_utils.py DynamicSlidingWindowLayer) count 0 there. A
+  still cache every token's K/V (MiniMax-M3 ``block_sparse``); sliding-window and chunked
+  local layers (Llama 4; cache capped at the window / chunk, cache_utils.py
+  DynamicSlidingWindowLayer) count 0 there. A
   homogeneous model whose every layer is sliding (no ``layer_mix``, ``sliding_window`` set:
   Mistral-7B-v0.1, Phi-3-mini-4k) therefore has growing 0. Recurrent / linear states
   (:data:`_NO_CACHE_KINDS`), layers that reuse another layer's cache, and index / auxiliary
@@ -767,6 +768,60 @@ def _smollm3(c: dict) -> dict:
     return out
 
 
+def _llama4(c: dict) -> dict:
+    # Llama 4 text (llama4_text; Llama4TextConfig in configuration_llama4.py fills what the
+    # config leaves out). Pre-norm RMSNorm (Llama4TextDecoderLayer input_layernorm /
+    # post_attention_layernorm), gated MLP and experts (Llama4TextMLP gate/up/down,
+    # Llama4TextExperts gate_up_proj), untied by default (tie_word_embeddings False).
+    out = _llama_like(tied_default=False)(c)
+    n = out["layers"] or 0
+    # iRoPE: no_rope_layers[i] == 1 means layer i uses RoPE. Empty / missing -> every
+    # no_rope_layer_interval-th layer (default 4) has none. layer_types then marks RoPE
+    # layers "chunked_attention" and NoPE layers "full_attention" (configuration_llama4.py
+    # __post_init__); cache_utils.py caches chunked layers like sliding ones (bounded).
+    nrl = c.get("no_rope_layers")
+    if not (isinstance(nrl, list) and nrl):
+        interval = _int(c.get("no_rope_layer_interval")) or 4
+        nrl = [int((i + 1) % interval != 0) for i in range(n)]
+    # attention_chunk_size missing -> class default 8192; explicit null -> no chunking.
+    chunk = _int(c.get("attention_chunk_size", 8192))
+    lt = c.get("layer_types")
+    if isinstance(lt, list) and lt:
+        kinds = [{"chunked_attention": "chunked"}.get(t, _KIND.get(t, str(t))) for t in lt[:n]]
+    else:
+        kinds = ["chunked" if (r and chunk) else "full" for r in nrl[:n]]
+    out["layer_mix"] = _mix(kinds)
+    if any(nrl[:n]) and not all(nrl[:n]):
+        out["positional"] = "nope-mixed"
+    elif not any(nrl[:n]):
+        out.update(positional="nope", rope_scaling="none")
+    warnings = out.setdefault("_warnings", [])
+    # use_qk_norm (class default True) adds an L2 qk_norm on RoPE layers only
+    # (Llama4TextAttention: `if config.use_qk_norm and self.use_rope`).
+    qk = c.get("use_qk_norm", True)
+    out["qk_norm"] = qk if isinstance(qk, bool) else "unknown"
+    if out["qk_norm"] is True:
+        warnings.append("qk_norm: L2 norm on q/k in the RoPE layers only, not the NoPE layers")
+    if out["layer_mix"] and chunk:
+        warnings.append(f"positional describes the {out['layer_mix'].get('full', 0)} global NoPE "
+                        f"layers; the {out['layer_mix'].get('chunked', 0)} RoPE layers attend "
+                        f"within {chunk}-token chunks")
+    # Llama4TextMoe always builds one shared_expert next to the routed experts.
+    out.update(_moe(c, experts=("num_local_experts",), active=("num_experts_per_tok",)))
+    if out["moe_experts"]:
+        out["moe_shared"] = 1
+        moe_layers = c.get("moe_layers")
+        step = _int(c.get("interleave_moe_layer_step")) or 1
+        if not isinstance(moe_layers, list):
+            moe_layers = list(range(step - 1, n, step))
+        if len(moe_layers) != n:
+            every = f"every {step}{'nd' if step == 2 else 'th'} layer" if step > 1 else "listed layers"
+            warnings.append(f"moe_experts/moe_active/moe_shared describe the MoE layers only: "
+                            f"MoE in {every} ({len(moe_layers)} of {n}), dense MLP "
+                            f"(intermediate_size_mlp) in the rest")
+    return out
+
+
 def _granite(c: dict) -> dict:
     return _llama_like(tied_default=False)(c)  # modeling_granite.py: Llama block
 
@@ -966,7 +1021,7 @@ ADAPTERS: dict[str, Adapter] = {
     "olmo2": _olmo2, "olmo3": _olmo2, "olmo_hybrid": _olmo_hybrid,
     "granitemoehybrid": _granite_hybrid, "jamba": _jamba, "nemotron_h": _nemotron_h,
     "falcon_h1": _falcon_h1, "mimo_v2_flash": _mimo_v2, "gpt_oss": _gpt_oss,
-    "step3p5": _step3p5, "grok": _grok,
+    "step3p5": _step3p5, "grok": _grok, "llama4_text": _llama4, "llama4": _llama4,
 }
 
 # Configs whose model_type is missing or wrong; the architectures list decides.
@@ -1001,7 +1056,7 @@ def _attention(f: dict) -> str:
 
 # layer_mix kinds that cache K/V per token, those whose cache grows without bound, and
 # those that cache nothing per token (recurrent / linear states, FFN-only layers).
-_CACHING_KINDS = frozenset({"full", "sliding", "block_sparse"})
+_CACHING_KINDS = frozenset({"full", "sliding", "chunked", "block_sparse"})
 _GROWING_KINDS = frozenset({"full", "block_sparse"})
 _NO_CACHE_KINDS = frozenset({"mamba", "mamba2", "gated_deltanet", "kda", "lightning", "linear",
                              "ffn_only"})
