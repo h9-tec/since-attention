@@ -1,4 +1,4 @@
-"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo fetch`."""
+"""Command line: `evo validate`, `evo check-arxiv`, `evo import-models`, `evo import-papers`, `evo fetch`."""
 from __future__ import annotations
 
 import argparse
@@ -55,6 +55,15 @@ def cmd_import_models(src: Path, dst: Path) -> int:
     return 0
 
 
+def cmd_import_papers(src: Path, dst: Path) -> int:
+    from evo.importer import import_papers, write_lanes
+
+    papers = import_papers(src)
+    counts = write_lanes(papers, dst)
+    print(f"ok: wrote {len(papers)} papers to {dst}: {counts}")
+    return 0
+
+
 def cmd_fetch(models_file: Path, raw_dir: Path, report: Path) -> int:
     from evo.fetch import fetch_all, load_models
 
@@ -80,10 +89,15 @@ def main(argv: list[str] | None = None) -> int:
     imp = sub.add_parser("import-models", help="generate models.yaml from the inventory")
     imp.add_argument("src", type=Path)
     imp.add_argument("dst", type=Path)
+    ip = sub.add_parser("import-papers", help="generate data/papers/<lane>.yaml from the inventory")
+    ip.add_argument("src", type=Path)
+    ip.add_argument("dst", type=Path)
     sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
     args = ap.parse_args(argv)
     if args.cmd == "import-models":
         return cmd_import_models(args.src, args.dst)
+    if args.cmd == "import-papers":
+        return cmd_import_papers(args.src, args.dst)
     if args.cmd == "fetch":
         return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
     fn = cmd_validate if args.cmd == "validate" else cmd_check_arxiv
