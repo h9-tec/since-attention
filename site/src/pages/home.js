@@ -38,8 +38,21 @@ async function main() {
   await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
   const input = $('year'), out = $('year-out'), section = $('figure');
   const wide = matchMedia('(min-width: 60.01rem)');
+  const phone = matchMedia('(max-width: 40rem)');
+  const towerCtl = $('tower-ctl');
+  const syncTower = (st) => {
+    towerCtl.hidden = !(phone.matches && st?.fig?.encdec);
+    for (const b of towerCtl.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tower === fig.tower()));
+  };
   const fig = mountFigure($('block'), reference, {
-    onYear(st) { input.value = String(st.year); out.textContent = String(st.year); renderText(st); },
+    phone: () => phone.matches,
+    onYear(st) { input.value = String(st.year); out.textContent = String(st.year); renderText(st); syncTower(st); },
+  });
+  towerCtl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tower]');
+    if (!b) return;
+    fig.setTower(b.dataset.tower);
+    syncTower(fig.state());
   });
   const [lo, hi] = fig.range;
   input.min = String(lo); input.max = String(hi);
@@ -68,36 +81,56 @@ async function main() {
   }, { passive: true });
   set(lo, true);
   // the hero frames itself differently on wide (height-bound) and narrow (width-bound) screens
-  wide.addEventListener?.('change', () => { const st = fig.state(); if (st) fig.render(st); });
+  const redraw = () => { const st = fig.state(); if (st) { fig.render(st); syncTower(st); } };
+  wide.addEventListener?.('change', redraw);
+  phone.addEventListener?.('change', redraw);
+  // phones draw Figure 1 at 1:1, so a new width (rotation) needs a new layout
+  let lastW = $('block').getBoundingClientRect().width;
+  addEventListener('resize', () => {
+    const w = $('block').getBoundingClientRect().width;
+    if (phone.matches && Math.abs(w - lastW) > 1) { lastW = w; redraw(); } else lastW = w;
+  }, { passive: true });
   window.__setYear = (y) => set(y, false);
 }
 
 // Figure 2 needs papers.json (about 1.2 MB): fetch it, and the map code, only as the map section nears.
+// Phones get a vertical timeline instead of the zoomable map; each is built the first time it is needed.
 function lazyMap() {
   const section = $('lanes');
   if (!section) return;
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
-    Promise.all([import('../map/subway.js'), loadData('papers'), loadData('lanes')])
-      .then(([{ mountMap }, papers, lanes]) => {
-        const map = mountMap(papers, lanes);
-        window.__selectPaper = map.select;
-        window.__mapZoom = map.transform;
-        window.__mapZoomTo = map.zoomTo;
-        window.__mapReset = map.reset;
-      })
-      .catch((e) => {
-        const p = $('map-error');
-        p.hidden = false;
-        p.textContent = `Figure 2 could not load its data (${e.message}).`;
-        throw e;
-      });
+  const phone = matchMedia('(max-width: 40rem)');
+  let near = false, mapDone = false, tlDone = false;
+  const fail = (e) => {
+    const p = $('map-error');
+    p.hidden = false;
+    p.textContent = `Figure 2 could not load its data (${e.message}).`;
+    throw e;
   };
-  if (!('IntersectionObserver' in window)) { start(); return; }
+  const start = () => {
+    if (!near) return;
+    if (phone.matches && !tlDone) {
+      tlDone = true;
+      Promise.all([import('../map/timeline.js'), loadData('papers'), loadData('lanes')])
+        .then(([{ mountTimeline }, papers, lanes]) => { mountTimeline($('timeline'), papers, lanes); })
+        .catch(fail);
+    } else if (!phone.matches && !mapDone) {
+      mapDone = true;
+      Promise.all([import('../map/subway.js'), loadData('papers'), loadData('lanes')])
+        .then(([{ mountMap }, papers, lanes]) => {
+          const map = mountMap(papers, lanes);
+          window.__selectPaper = map.select;
+          window.__mapZoom = map.transform;
+          window.__mapZoomTo = map.zoomTo;
+          window.__mapReset = map.reset;
+        })
+        .catch(fail);
+    }
+  };
+  phone.addEventListener?.('change', start);
+  const go = () => { near = true; start(); };
+  if (!('IntersectionObserver' in window)) { go(); return; }
   const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); go(); }
   }, { rootMargin: '400px 0px' });
   io.observe(section);
 }

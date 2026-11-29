@@ -12,6 +12,10 @@ import { stateFor } from './state.js';
 // has the frame to itself; render() sets it before laying out a state.
 let W = 166, IN = W - 14; // IN: text measure inside a full-width box
 const setW = (w) => { W = w; IN = w - 14; };
+// Phones (the home hero at 40rem or less) draw one tower at 1:1 scale: the viewBox is as wide as the
+// SVG's own pixel width, so every label renders at its CSS size. The head-glyph and expert-cell rows
+// and their mono sub-labels are left out there (the year's facts and changes are listed as text).
+let PHONE = false;
 const GAP = 18, PAD = 16, FB = 700; // FB: frame bottom
 const VW = 460; // hero viewBox width: the 2017 encoder-decoder fits it edge to edge
 const FS = 18, FS_SUB = 15, FS_TAG = 15, LH = 20, LH_SUB = 16.5; // label, mono sub-label, tag pill sizes
@@ -135,6 +139,7 @@ function layout(d) {
     const s = d.cross ? { attn: 'mha' } : d.s;
     const lab = attnLabel(d), note = headsNote(s);
     const tl = nLines(lab, FS, false, IN), nl = nLines(note, FS_SUB, true, IN);
+    if (PHONE) return { lab, note, s, h: 19 + LH * (tl - 1) + 19 };
     const headsY = 19 + LH * (tl - 1) + 14, noteY = headsY + 16 + 15;
     return { lab, note, s, headsY, noteY, h: noteY + LH_SUB * (nl - 1) + 15 };
   }
@@ -142,6 +147,7 @@ function layout(d) {
     const s = d.s;
     if (s.ffn === 'moe') {
       const tl = nLines('Mixture of Experts', FS, false, IN);
+      if (PHONE) return { exY: 0, subs: [], h: 19 + LH * (tl - 1) + 19 };
       const exY = 19 + LH * (tl - 1) + 13;
       let y = exY + 14 + 16;
       const subs = [s.moe, s.moeNote].filter(Boolean).map((t) => { const r = { t, y }; y += LH_SUB * nLines(t, FS_SUB, true, IN); return r; });
@@ -198,8 +204,10 @@ function drawRow(g, d, mark) {
     const s = d.s, dy = d.cross ? 0 : attnTagTop(s);
     const inner = b.append('g').attr('transform', dy ? `translate(0,${dy})` : null);
     lines(inner, L.lab, { x: W / 2, y: 19, maxW: IN });
-    heads(inner, L.s, L.headsY);
-    lines(inner, L.note, { x: W / 2, y: L.noteY, mono: true, size: FS_SUB, cls: 'sub', maxW: IN });
+    if (!PHONE) {
+      heads(inner, L.s, L.headsY);
+      lines(inner, L.note, { x: W / 2, y: L.noteY, mono: true, size: FS_SUB, cls: 'sub', maxW: IN });
+    }
     if (!d.cross) {
       for (const t of attnTags(s)) tag(g, t.text, t.cls, t.x, t.edge === 'top' ? -TAG_H / 2 : d.h - TAG_H / 2, t.side);
     }
@@ -208,6 +216,7 @@ function drawRow(g, d, mark) {
     const s = d.s;
     if (s.ffn === 'moe') {
       lines(b, 'Mixture of Experts', { x: W / 2, y: 19, maxW: IN });
+      if (PHONE) { fnMark(g, mark, markX, 4); return; }
       const n = 12, ew = 8.5, gp = 2.5, extra = s.shared ? ew + 6 : 0, x0 = (W - (n * ew + (n - 1) * gp) - extra) / 2;
       if (s.shared) b.append('rect').attr('class', 'expert shared').attr('x', x0).attr('y', L.exY).attr('width', ew).attr('height', 14).attr('rx', 2);
       for (let i = 0; i < n; i++) b.append('rect').attr('class', i === 2 || i === 7 ? 'expert on' : 'expert').attr('x', x0 + extra + i * (ew + gp)).attr('y', L.exY).attr('width', ew).attr('height', 14).attr('rx', 2);
@@ -223,7 +232,7 @@ function drawRow(g, d, mark) {
 let last = null;
 
 /** Draws Figure 1 into svgEl. Returns {setYear, render(state), state()}. */
-export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = false } = {}) {
+export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = false, phone = null } = {}) {
   const svg = select(svgEl);
   svg.selectAll(':scope > :not(title):not(desc)').remove();
   const defs = svg.append('defs');
@@ -231,17 +240,36 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     .attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto-start-reverse')
     .append('path').attr('d', 'M0,0 L10,5 L0,10 z').attr('class', 'wire-arrow');
   const gWire = svg.append('g'), gFrame = svg.append('g'), gRes = svg.append('g'), gBox = svg.append('g'), gTop = svg.append('g'), gBottom = svg.append('g');
-  let current = null, currentState = null;
+  let current = null, currentState = null, tower = 'dec';
+
+  // Phone geometry: viewBox width = the SVG's pixel width (1:1), the box as wide as the room left
+  // once the residual wires, frame, N× label and (DeepSeek-V3) the MTP module have theirs.
+  function phoneLayout(st) {
+    const vw = Math.max(280, Math.round(svgEl.getBoundingClientRect().width || 360));
+    const nLab = (tower === 'enc' && st.fig.encdec ? 'N×' : st.fig.nLabel) || 'N×';
+    const right = 18 + (st.inner ? 8 : 0) + 22 + textW(nLab, 20, false) + 10;
+    let left = 34;
+    if (st.inner) left = Math.max(left, 23 + textW(st.inner.label, 20, false) + 10);
+    if (st.mtp && tower !== 'enc') left = Math.max(left, 18 + 8 + 110 + 10);
+    const room = vw - left - right;
+    const w = Math.max(150, Math.min(280, room));
+    const cx = left + Math.max(0, room - w) / 2 + w / 2;
+    return { vw, W: w, cx };
+  }
 
   function render(st) {
     const reduce = reduced();
     const DUR = reduce ? 0 : 420;
     const s = st.fig;
+    PHONE = !fit && !!phone?.();
+    const encView = PHONE && s.encdec && tower === 'enc'; // phones show one tower: the encoder only on request
     const t = { enc: st.rows.enc.map((r) => ({ ...r })), dec: st.rows.dec.map((r) => ({ ...r })) };
-    setW(s.encdec ? 150 : 166);
+    if (PHONE) { t.dec = encView ? t.enc : t.dec; t.enc = []; }
+    const pw = PHONE ? phoneLayout(st) : null;
+    setW(pw ? pw.W : s.encdec ? 150 : 166);
     for (const r of t.enc.concat(t.dec)) { r.h = layout(r).h; if (r.kind === 'attn' && !r.cross) r.h += attnTagGrow(r.s); }
     // encoder and decoder frames 14 apart; a decoder-only block sits in the middle of the 460 frame
-    const encCx = 131, decCx = s.encdec ? encCx + W + 36 + 14 : VW / 2;
+    const encCx = 131, decCx = pw ? pw.cx : s.encdec ? encCx + W + 36 + 14 : VW / 2;
     const decTop = stack(t.dec, decCx);
     const encTop = t.enc.length ? stack(t.enc, encCx) : FB;
     const all = t.enc.concat(t.dec);
@@ -256,8 +284,8 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     const top = st.inner && t.dec.find((r) => r.key === st.inner.top);
     const wide = top ? 8 : 0; // room on the right for the marks between the dashed inner frame and the outer one
     markX = W + 5 + (top ? 8 : 0);
-    const frames = [{ key: 'dec', x: decCx - W / 2 - 18, y: decTop, w: W + 36 + wide, h: FB - decTop, nx: decCx + W / 2 + 22 + wide, label: s.nLabel || 'N×', anchor: 'start' }];
-    if (s.encdec) frames.push({ key: 'enc', x: encCx - W / 2 - 18, y: encTop, w: W + 36, h: FB - encTop, nx: encCx - W / 2 - 22, label: 'N×', anchor: 'end' });
+    const frames = [{ key: 'dec', x: decCx - W / 2 - 18, y: decTop, w: W + 36 + wide, h: FB - decTop, nx: decCx + W / 2 + 22 + wide, label: (encView ? 'N×' : s.nLabel) || 'N×', anchor: 'start' }];
+    if (s.encdec && !PHONE) frames.push({ key: 'enc', x: encCx - W / 2 - 18, y: encTop, w: W + 36, h: FB - encTop, nx: encCx - W / 2 - 22, label: 'N×', anchor: 'end' });
     if (top) frames.push({ key: 'inner', x: decCx - W / 2 - 10, y: top.y - 8, w: W + 20, h: FB - PAD + 8 - (top.y - 8), nx: decCx - W / 2 - 23, label: st.inner.label, inner: true, anchor: 'end' });
     const fr = gFrame.selectAll('g.fr').data(frames, (d) => d.key);
     fr.interrupt();
@@ -277,14 +305,14 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     bAll.each(function (d) { drawRow(select(this), d, marks.get(d.key)); });
     exitLater(bx.exit());
 
-    const wires = [{ key: 'dec', x: decCx, y1: FB + 74, y2: decTop - 99 }];
-    if (s.encdec) wires.push({ key: 'enc', x: encCx, y1: FB + 74, y2: encTop });
+    const wires = [{ key: 'dec', x: decCx, y1: FB + 74, y2: encView ? decTop - 34 : decTop - 99 }];
+    if (s.encdec && !PHONE) wires.push({ key: 'enc', x: encCx, y1: FB + 74, y2: encTop });
     const wi = gWire.selectAll('line.wire').data(wires, (d) => d.key);
     wi.interrupt();
     tr(wi.enter().append('line').attr('class', 'wire').attr('x1', (d) => d.x).attr('x2', (d) => d.x).attr('y1', (d) => d.y1).attr('y2', (d) => d.y1).merge(wi))
       .style('opacity', 1).attr('x1', (d) => d.x).attr('x2', (d) => d.x).attr('y1', (d) => d.y1).attr('y2', (d) => d.y2);
     exitNow(wi.exit());
-    const crossRow = t.dec.find((r) => r.key === 'd-cross');
+    const crossRow = PHONE ? null : t.dec.find((r) => r.key === 'd-cross');
     const cw = gWire.selectAll('path.cross').data(crossRow ? [crossRow] : []);
     cw.enter().append('path').attr('class', 'wire cross').attr('marker-end', `url(#${markerId})`).merge(cw)
       .attr('d', (r) => `M${encCx},${encTop} V${encTop - 26} H${(encCx + decCx) / 2} V${r.y + r.h / 2} H${r.x - 2}`);
@@ -321,23 +349,23 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     // sheets side by side share a scale. The home hero keeps the fixed 450-wide frame; on wide screens
     // (height-bound) its top stays at 0 for short blocks so scrubbing the year keeps one scale, on
     // phones (width-bound) it crops to the drawing so no empty band sits above a short block.
-    const [vx, vw] = !fit || s.encdec ? [0, VW] : st.mtp ? [decCx - 222, 370] : [decCx - 140, 290];
-    const tall = !fit && typeof matchMedia === 'function' && matchMedia('(min-width: 60.01rem)').matches;
-    const vy = tall ? Math.min(0, decTop - 148) : decTop - 148, vh = FB + 126 - vy;
+    const [vx, vw] = pw ? [0, pw.vw] : !fit || s.encdec ? [0, VW] : st.mtp ? [decCx - 222, 370] : [decCx - 140, 290];
+    const tall = !PHONE && !fit && typeof matchMedia === 'function' && matchMedia('(min-width: 60.01rem)').matches;
+    const vy = tall ? Math.min(0, decTop - 148) : decTop - (encView ? 70 : 148), vh = FB + 126 - vy;
     svgEl.style.setProperty('--vw', String(vw));
     tr(svg).attr('viewBox', `${vx} ${vy} ${vw} ${vh}`);
-    drawTop(st, decCx, decTop, marks, later, exitLater);
-    drawBottom(s, encCx, decCx, marks, later, exitLater);
+    drawTop(st, decCx, decTop, marks, later, exitLater, encView);
+    drawBottom(s, encCx, decCx, marks, later, exitLater, encView);
     currentState = st;
   }
 
-  function drawTop(st, decCx, decTop, marks, later, exitLater) {
-    const items = [
+  function drawTop(st, decCx, decTop, marks, later, exitLater, encView) {
+    const items = encView ? [{ key: 'to-dec', label: 'to the decoder', x: decCx - W / 2, y: decTop - 44, w: W }] : [
       { key: 'lin', cls: 'f-linear', label: 'Linear', x: decCx - W / 2, y: decTop - 66, w: W },
       { key: 'soft', cls: 'f-softmax', label: 'Softmax', x: decCx - W / 2, y: decTop - 116, w: W },
       { key: 'out', label: 'Output probabilities', x: decCx - W / 2, y: decTop - 130, w: W },
     ];
-    if (st.mtp) items.push({ key: 'mtp', cls: 'f-linear', label: st.mtp.name, sub: st.mtp.sub, x: decCx - W / 2 - 18 - 8 - 110, y: decTop - 84, w: 110 });
+    if (st.mtp && !encView) items.push({ key: 'mtp', cls: 'f-linear', label: st.mtp.name, sub: st.mtp.sub, x: decCx - W / 2 - 18 - 8 - 110, y: decTop - 84, w: 110 });
     const g = gTop.selectAll('g.top').data(items, (d) => d.key);
     g.interrupt();
     const gi = g.enter().append('g').attr('class', 'top morph').attr('data-key', (d) => d.key).style('opacity', 0).style('transform', (d) => tf(d.x, d.y));
@@ -359,9 +387,10 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     exitLater(g.exit());
   }
 
-  function drawBottom(s, encCx, decCx, marks, later, exitLater) {
-    const items = [{ key: 'd-emb', cx: decCx, label: s.encdec ? 'Output Embedding' : 'Token Embedding', inLabel: s.encdec ? 'Outputs (shifted right)' : 'Tokens' }];
-    if (s.encdec) items.push({ key: 'e-emb', cx: encCx, label: 'Input Embedding', inLabel: 'Inputs' });
+  function drawBottom(s, encCx, decCx, marks, later, exitLater, encView) {
+    const items = encView ? [{ key: 'e-emb', cx: decCx, label: 'Input Embedding', inLabel: 'Inputs' }]
+      : [{ key: 'd-emb', cx: decCx, label: s.encdec ? 'Output Embedding' : 'Token Embedding', inLabel: s.encdec ? 'Outputs (shifted right)' : 'Tokens' }];
+    if (s.encdec && !PHONE) items.push({ key: 'e-emb', cx: encCx, label: 'Input Embedding', inLabel: 'Inputs' });
     const g = gBottom.selectAll('g.emb').data(items, (d) => d.key);
     g.interrupt();
     const gi = g.enter().append('g').attr('class', 'emb morph').attr('data-key', (d) => d.key).style('opacity', 0).style('transform', (d) => tf(d.cx - W / 2, FB + 56));
@@ -388,7 +417,7 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     });
     ga.each(function (d) {
       const e = select(this);
-      fnMark(e, d.key === 'd-emb' ? marks.get('emb') : null, W + 5, 4);
+      fnMark(e, d.key === 'd-emb' || encView ? marks.get('emb') : null, W + 5, 4);
       fnMark(e.select('g.pe'), marks.get('pe'), W / 2 + 17, -40);
     });
     exitLater(g.exit());
@@ -407,7 +436,12 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     return st;
   }
 
-  const ctl = { setYear, render, state: () => currentState, range: [lo, hi] };
+  // phones: which tower of the 2017 encoder-decoder to draw
+  function setTower(which) {
+    tower = which === 'enc' ? 'enc' : 'dec';
+    if (currentState) render(currentState);
+  }
+  const ctl = { setYear, render, setTower, tower: () => tower, state: () => currentState, range: [lo, hi] };
   last = ctl;
   return ctl;
 }

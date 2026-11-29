@@ -1,13 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 // The map loads papers.json lazily, once its section nears the viewport.
+// Phones (40rem or less) get the vertical timeline instead (phone timeline tests below).
+const phoneSkip = () => test.skip(test.info().project.name === 'phone', 'phones show the timeline, not the map');
 async function openMap(page) {
+  phoneSkip();
   await page.goto('./');
   await page.locator('#lanes').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => typeof window.__selectPaper === 'function' && document.querySelectorAll('#map g.st').length > 900);
 }
 
 test('papers.json is not fetched on first paint, only when the map nears', async ({ page }) => {
+  phoneSkip();
   const seen = [];
   page.on('request', (r) => seen.push(new URL(r.url()).pathname));
   await page.goto('./');
@@ -240,5 +244,39 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#lanes .toc a')).toHaveCount(12);
     await expect(page.locator('.strip li')).toHaveCount(5);
     await expect(page.locator('.map-tools')).toBeHidden();
+  });
+});
+
+test.describe('phone timeline', () => {
+  test.beforeEach(() => test.skip(test.info().project.name !== 'phone', 'the timeline is the phone view of Figure 2'));
+
+  test('loads papers.json only when the section nears, and hides the map', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => seen.push(new URL(r.url()).pathname));
+    await page.goto('./');
+    await page.waitForLoadState('networkidle');
+    expect(seen.some((p) => p.endsWith('/data/papers.json'))).toBe(false);
+    await page.locator('#lanes').scrollIntoViewIfNeeded();
+    await expect(page.locator('#timeline details.tl-lane')).toHaveCount(12);
+    expect(seen.some((p) => p.endsWith('/data/papers.json'))).toBe(true);
+    await expect(page.locator('#map-wrap')).toBeHidden();
+    await expect(page.locator('#map g.st')).toHaveCount(0); // the map is never drawn on a phone
+  });
+
+  test('a part opens on its 8 most important papers, then shows all', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('#lanes').scrollIntoViewIfNeeded();
+    const lane = page.locator('#timeline details[data-lane="attention"]');
+    await lane.locator('summary').click();
+    await expect(lane.locator('li.tl-p')).toHaveCount(8);
+    const first = lane.locator('li.tl-p a').first();
+    await expect(first).toHaveAttribute('href', /^lane\.html\?l=attention#[\w.-]+$/);
+    await expect(lane.locator('li.tl-p .tl-fix').first()).not.toBeEmpty();
+    const more = lane.locator('button.tl-more');
+    const n = Number((await more.textContent()).match(/\d+/)[0]);
+    await more.click();
+    await expect(lane.locator('li.tl-p')).toHaveCount(n);
+    const years = await lane.locator('li.tl-p .tl-y').allTextContents();
+    expect([...years].sort()).toEqual(years); // oldest first
   });
 });
