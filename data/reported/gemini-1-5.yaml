@@ -4,10 +4,12 @@
   source_url: https://arxiv.org/abs/2403.05530
   source_type: vendor-report
   date: 2024-02
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '1000000'
   source_url: https://arxiv.org/abs/2403.05530
   source_type: vendor-report
   date: 2024-02
+  date_basis: model-release
   confidence: confirmed

@@ -4,16 +4,19 @@
   source_url: https://arxiv.org/abs/2201.11990
   source_type: vendor-report
   date: 2022-01
+  date_basis: model-release
   confidence: strongly-reported
 - field: context
   value: '2048'
   source_url: https://arxiv.org/abs/2201.11990
   source_type: vendor-report
   date: 2022-01
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '50257'
   source_url: https://arxiv.org/abs/2201.11990
   source_type: vendor-report
   date: 2022-01
+  date_basis: model-release
   confidence: strongly-reported

@@ -24,6 +24,15 @@ VENDOR_HOSTS = {
     "microsoft": ("microsoft.com",),
     "nvidia": ("nvidia.com",),
 }
+# The vendor's own GitHub organisations by the same keyword: a repo there is vendor-authored code.
+VENDOR_GITHUB_ORGS = {
+    "openai": ("openai",),
+    "anthropic": ("anthropics",),
+    "deepmind": ("google-deepmind", "deepmind"),
+    "google": ("google", "google-deepmind", "google-research", "deepmind"),
+    "microsoft": ("microsoft",),
+    "nvidia": ("nvidia",),
+}
 # Facts held on the row itself, not in `facts`; claimed only when fact_sources names them.
 ROW_FIELDS = ("arch_family", "params_b")
 
@@ -37,13 +46,21 @@ def _is_vendor(org: str, host: str, url: str) -> bool:
     return False
 
 
+def _vendor_github(org: str, host: str, path: str) -> bool:
+    owner = path.strip("/").split("/", 1)[0]
+    return host == "github.com" and any(
+        owner in orgs for key, orgs in VENDOR_GITHUB_ORGS.items() if key in org.lower())
+
+
 def source_type_for(org: str, url: str) -> str:
     """vendor domain -> vendor-blog (model-card / report PDFs aside), arXiv -> vendor-report,
-    anything else -> third-party."""
+    the vendor's own GitHub org -> vendor-repo, anything else -> third-party."""
     host = (urlparse(url).hostname or "").lower()
     path = urlparse(url).path.lower()
     if host.endswith("arxiv.org"):
         return "vendor-report"
+    if _vendor_github(org, host, path):
+        return "vendor-repo"
     if _is_vendor(org, host, url):
         if "model-card" in path or "model_card" in path:
             return "model-card"
@@ -79,6 +96,7 @@ def import_reported(src: Path) -> dict[str, list[Claim]]:
                     field=field, value=str(value), source_url=str(url),
                     source_type=src_row.get("source_type") or source_type_for(org, str(url)),
                     date=str(src_row.get("date") or row["released"]),
+                    date_basis="source" if src_row.get("date") else "model-release",
                     confidence=src_row.get("confidence")))
             except ValidationError as e:
                 er = e.errors()[0]

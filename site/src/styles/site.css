@@ -519,6 +519,8 @@ button.bib { min-height: 32px; font-family: var(--font-outlier); font-size: var(
 .claim-table tbody th { font: var(--text-sm)/1.55 var(--font-outlier); }
 .claim-table a:hover { text-decoration-color: var(--color-accent); }
 .claim-source-meta { display: block; color: var(--color-muted); font-size: var(--text-xs); }
+.claim-table thead th:nth-child(3) { width: 15%; }
+.claim-date-basis { display: block; color: var(--color-muted); font-size: var(--text-xs); }
 .claim-confidence {
   display: inline-block;
   padding-inline: var(--space-2xs);

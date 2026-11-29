@@ -4,4 +4,5 @@
   source_url: https://arxiv.org/abs/2305.10403
   source_type: vendor-report
   date: 2023-05
+  date_basis: model-release
   confidence: strongly-reported

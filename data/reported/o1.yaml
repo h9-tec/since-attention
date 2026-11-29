@@ -4,4 +4,5 @@
   source_url: https://platform.openai.com/docs/models/o1
   source_type: vendor-blog
   date: 2024-09
+  date_basis: model-release
   confidence: confirmed

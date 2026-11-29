@@ -39,3 +39,10 @@ export function sourceLink(src) {
   const href = safeHref(src);
   return href ? { href, text: sourceText(href) } : { href: null, text: String(src ?? 'unknown') };
 }
+
+/** A claim's source_type as read on the page ("vendor-repo" -> "vendor repository"). */
+const SOURCE_TYPE = { 'vendor-repo': 'vendor repository' };
+export const sourceTypeText = (t) => SOURCE_TYPE[t] ?? String(t ?? 'unknown').replaceAll('-', ' ');
+
+/** A claim's date, marked when the source gave none and the model's release month stands in. */
+export const claimDateText = (c) => `${c.date}${c.date_basis === 'model-release' ? ' (model release)' : ''}`;

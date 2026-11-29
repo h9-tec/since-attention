@@ -4,40 +4,47 @@
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: norm
   value: layernorm
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: norm_position
   value: pre
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: positional
   value: learned-absolute
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: activation
   value: gelu
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '1024'
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '51200'
   source_url: https://arxiv.org/abs/1909.08053
   source_type: vendor-report
   date: 2019-09
+  date_basis: model-release
   confidence: confirmed

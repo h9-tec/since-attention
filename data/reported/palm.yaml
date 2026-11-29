@@ -4,28 +4,33 @@
   source_url: https://arxiv.org/abs/2204.02311
   source_type: vendor-report
   date: 2022-04
+  date_basis: model-release
   confidence: confirmed
 - field: positional
   value: rope
   source_url: https://arxiv.org/abs/2204.02311
   source_type: vendor-report
   date: 2022-04
+  date_basis: model-release
   confidence: confirmed
 - field: activation
   value: swiglu
   source_url: https://arxiv.org/abs/2204.02311
   source_type: vendor-report
   date: 2022-04
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '2048'
   source_url: https://arxiv.org/abs/2204.02311
   source_type: vendor-report
   date: 2022-04
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '256000'
   source_url: https://arxiv.org/abs/2204.02311
   source_type: vendor-report
   date: 2022-04
+  date_basis: model-release
   confidence: confirmed

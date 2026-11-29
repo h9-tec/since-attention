@@ -8,12 +8,14 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
 from pydantic import ValidationError
 
 from evo.papers import check_graph, load_papers
 from evo.schema import PartialDate
 
 PAPERS_DIR = Path("data/papers")
+REPORTED_DIR = Path("data/reported")
 MODELS_FILE = Path("data/models.yaml")
 RAW_DIR = Path("data/raw")
 OVERRIDES = Path("data/model_overrides.yaml")
@@ -35,9 +37,27 @@ def _load(root: Path):
     return papers, []
 
 
-def cmd_validate(root: Path) -> int:
+def _reported_errors(root: Path) -> list[str]:
+    """Every claim in data/reported must load (schema: http(s) source_url, known types)."""
+    from evo.schema import Claim
+
+    errors = []
+    for f in sorted(Path(root).glob("*.yaml")):
+        if f.name.startswith("_"):
+            continue
+        for i, row in enumerate(yaml.safe_load(f.read_text()) or []):
+            try:
+                Claim.model_validate(row)
+            except ValidationError as e:
+                er = e.errors()[0]
+                errors.append(f"{f.name}[{i}]: {er['msg']} ({'.'.join(map(str, er['loc']))})")
+    return errors
+
+
+def cmd_validate(root: Path, reported: Path = REPORTED_DIR) -> int:
     papers, errors = _load(root)
     errors += check_graph(papers)
+    errors += _reported_errors(reported)
     for e in errors:
         print(f"error: {e}", file=sys.stderr)
     if not errors:
@@ -205,7 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evo")
     ap.add_argument("--papers", type=Path, default=PAPERS_DIR)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("validate", help="schema + graph checks (offline)")
+    va = sub.add_parser("validate", help="schema + graph checks, papers and reported claims (offline)")
+    va.add_argument("--reported", type=Path, default=REPORTED_DIR)
     ca = sub.add_parser("check-arxiv", help="verify against the arXiv API (network)")
     ca.add_argument("--write-cache", type=Path, default=None,
                     help="instead of checking, store title/authors/v1_date/primary_category per id")
@@ -249,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_fetch(MODELS_FILE, RAW_DIR, REPORT)
     if args.cmd == "check-arxiv":
         return cmd_check_arxiv(args.papers, args.write_cache)
-    return cmd_validate(args.papers)
+    return cmd_validate(args.papers, args.reported)
 
 
 if __name__ == "__main__":

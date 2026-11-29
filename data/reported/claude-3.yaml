@@ -4,10 +4,12 @@
   source_url: https://www.anthropic.com/news/claude-3-family
   source_type: vendor-blog
   date: 2024-03
+  date_basis: model-release
   confidence: confirmed
 - field: modality
   value: text+image input
   source_url: https://www.anthropic.com/news/claude-3-family
   source_type: vendor-blog
   date: 2024-03
+  date_basis: model-release
   confidence: confirmed

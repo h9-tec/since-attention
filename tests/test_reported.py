@@ -1,4 +1,6 @@
 """Tests for evo.reported: the closed-model reported layer (offline, tmp dirs)."""
+from pathlib import Path
+
 import yaml
 
 from evo.build import build
@@ -109,3 +111,58 @@ def test_models_file_roundtrip_and_not_a_model(tmp_path):
     assert "_models" not in load_reported(dst)  # the names file is not a closed model
     assert load_reported_models(tmp_path / "nowhere") == {}
     write_reported_models({}, dst)
+
+
+def test_date_basis_labels_the_fallback(tmp_path):
+    rows = [dict(SRC_ROWS[1])]
+    rows[0]["fact_sources"] = dict(rows[0]["fact_sources"])
+    rows[0]["fact_sources"]["context"] = {"url": "https://openai.com/index/gpt-4-research/",
+                                          "confidence": "confirmed", "date": "2023-05"}
+    by = {c.field: c for c in import_reported(_src(tmp_path, rows))["closed-one"]}
+    assert (str(by["context"].date), by["context"].date_basis) == ("2023-05", "source")
+    assert (str(by["vocab"].date), by["vocab"].date_basis) == ("2023-03", "model-release")
+    assert by["vocab"].model_dump(mode="json")["date_basis"] == "model-release"
+
+
+def test_vendor_github_org_is_vendor_repo():
+    from evo.reported import source_type_for
+    assert source_type_for("OpenAI", "https://github.com/openai/tiktoken") == "vendor-repo"
+    assert source_type_for("Google DeepMind", "https://github.com/google-deepmind/gemma") == "vendor-repo"
+    assert source_type_for("OpenAI", "https://github.com/someone/tiktoken-fork") == "third-party"
+    assert source_type_for("Anthropic", "https://github.com/openai/tiktoken") == "third-party"
+
+
+def test_committed_tiktoken_claims_are_vendor_repo():
+    claims = load_reported(Path("data/reported"))
+    tik = [c for cs in claims.values() for c in cs if "github.com/openai/tiktoken" in c.source_url]
+    assert tik and {c.source_type for c in tik} == {"vendor-repo"}
+    assert all(c.date_basis in ("source", "model-release") for cs in claims.values() for c in cs)
+
+
+def test_claim_requires_http_url():
+    import pytest
+    from pydantic import ValidationError
+    from evo.schema import Claim
+    ok = dict(field="context", value="1", source_url="https://a.b/c", source_type="vendor-blog",
+              date="2023-03", confidence="confirmed")
+    Claim(**ok)
+    for bad in ("", "ftp://a.b", "javascript:alert(1)", "a.b/c"):
+        with pytest.raises(ValidationError):
+            Claim(**{**ok, "source_url": bad})
+
+
+def test_validate_fails_on_a_bad_reported_claim(tmp_path, capsys):
+    from evo.cli import main
+    rep = tmp_path / "rep"
+    rep.mkdir()
+    assert main(["validate", "--reported", str(rep)]) == 0
+    (rep / "m.yaml").write_text(yaml.safe_dump([dict(
+        field="context", value="1", source_url="not-a-url", source_type="vendor-blog",
+        date="2023-03", confidence="confirmed")]))
+    assert main(["validate", "--reported", str(rep)]) == 1
+    assert "m.yaml" in capsys.readouterr().err
+
+
+def test_validate_checks_committed_reported():
+    from evo.cli import main
+    assert main(["validate"]) == 0

@@ -5,7 +5,7 @@ import '../styles/site.css';
 import { initShell } from '../shell.js';
 import { loadData } from '../lib/data.js';
 import { mountFigure } from '../hero/figure.js';
-import { sourceText } from '../lib/provenance.js';
+import { claimDateText, sourceText, sourceTypeText } from '../lib/provenance.js';
 import { blockFromArch } from '../model/blockFromArch.js';
 import { fieldRows, diffRows, closedMeta, allModels, NOT_FETCHED, safeHref } from '../model/sheet.js';
 
@@ -114,7 +114,7 @@ function reportedSection(m) {
       h('th', { scope: 'row', text: c.field.replace(/_/g, ' ') }),
       h('td', { class: 'rv' }, h('span', { text: c.value })),
       h('td', {}, h('span', { class: `conf conf-${c.confidence}`, text: CONF[c.confidence] ?? c.confidence })),
-      h('td', { class: 'src' }, link(c.source_url, sourceText(c.source_url)), h('span', { class: 'src-t', text: ` ${c.source_type.replace(/-/g, ' ')}, ${c.date}` })))))));
+      h('td', { class: 'src' }, link(c.source_url, sourceText(c.source_url)), h('span', { class: 'src-t', text: ` ${sourceTypeText(c.source_type)}, ${claimDateText(c)}` })))))));
   return sec;
 }
 

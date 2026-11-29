@@ -1,4 +1,4 @@
-import { safeHref, sourceText } from '../lib/provenance.js';
+import { safeHref, sourceText, sourceTypeText } from '../lib/provenance.js';
 
 function sourceLink(url, escapeHtml) {
   const href = safeHref(url); // a missing or non-http(s) source cannot be linked
@@ -10,8 +10,9 @@ function claimRow(claim, escapeHtml) {
   return `<tr data-confidence="${text(claim.confidence)}">
     <th scope="row">${text(claim.field).replaceAll('_', '_<wbr>')}</th>
     <td>${text(claim.value)} <span class="claim-confidence">${text(claim.confidence?.replaceAll('-', ' '))}</span></td>
+    <td><span class="num">${text(claim.date)}</span>${claim.date_basis === 'model-release' ? '\n      <span class="claim-date-basis">(model release)</span>' : ''}</td>
     <td>${sourceLink(claim.source_url, escapeHtml)}
-      <span class="claim-source-meta">${text(claim.source_type?.replaceAll('-', ' '))}, <span class="num">${text(claim.date)}</span></span>
+      <span class="claim-source-meta">${text(sourceTypeText(claim.source_type))}</span>
     </td>
   </tr>`;
 }
@@ -32,7 +33,7 @@ export function renderClosedModels(reported, escapeHtml) {
     return `<section class="reported-model" id="${anchor}">
   <h2 id="${anchor}-name">${escapeHtml(name)}</h2>${sub ? `\n  <p class="reported-model-meta">${escapeHtml(sub)}</p>` : ''}
   <table class="claim-table" aria-labelledby="${anchor}-name">
-    <thead><tr><th scope="col">Field</th><th scope="col">Reported value</th><th scope="col">Source</th></tr></thead>
+    <thead><tr><th scope="col">Field</th><th scope="col">Reported value</th><th scope="col">Date</th><th scope="col">Source</th></tr></thead>
     <tbody>${claims.map((claim) => claimRow(claim, escapeHtml)).join('\n')}</tbody>
   </table>
 </section>`;

@@ -4,22 +4,26 @@
   source_url: https://arxiv.org/abs/2005.14165
   source_type: vendor-report
   date: 2020-05
+  date_basis: model-release
   confidence: confirmed
 - field: norm_position
   value: pre
   source_url: https://arxiv.org/abs/2005.14165
   source_type: vendor-report
   date: 2020-05
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '2048'
   source_url: https://arxiv.org/abs/2005.14165
   source_type: vendor-report
   date: 2020-05
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '50257'
   source_url: https://arxiv.org/abs/2005.14165
   source_type: vendor-report
   date: 2020-05
+  date_basis: model-release
   confidence: strongly-reported

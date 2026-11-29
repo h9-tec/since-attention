@@ -4,16 +4,19 @@
   source_url: https://arxiv.org/abs/2507.06261
   source_type: vendor-report
   date: 2025-03
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '1000000'
   source_url: https://arxiv.org/abs/2507.06261
   source_type: vendor-report
   date: 2025-03
+  date_basis: model-release
   confidence: confirmed
 - field: reasoning
   value: thinking model with thinking budget
   source_url: https://arxiv.org/abs/2507.06261
   source_type: vendor-report
   date: 2025-03
+  date_basis: model-release
   confidence: confirmed

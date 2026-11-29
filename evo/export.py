@@ -23,7 +23,7 @@ shipped.csv     flat release and architecture rows with config pins and access s
 adoption.csv    flat adoption points with lane, field, architecture family and granularity.
 papers.csv      flat paper records with a has_bibtex column.
 reported.json   {models: {model_id: {family, org, released (YYYY-MM)}},
-                 claims: {model_id: [{field, value, source_url, source_type, date, confidence}]}}
+                 claims: {model_id: [{field, value, source_url, source_type, date, date_basis ("source"|"model-release"), confidence}]}}
                 for closed models. Shown only on the closed-models page and spec sheets.
 reference.json  [one row per year, 2017-2026]:
                 {year, model, label, cite, caption | null (figure caption; null means the site

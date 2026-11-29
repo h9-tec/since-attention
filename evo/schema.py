@@ -102,9 +102,13 @@ class Claim(BaseModel):
 
     field: str
     value: str
-    source_url: str
-    source_type: Literal["vendor-report", "vendor-blog", "model-card", "credible-leak", "third-party"]
+    source_url: str = Field(pattern=r"^https?://\S+$")
+    source_type: Literal["vendor-report", "vendor-blog", "vendor-repo", "model-card",
+                         "credible-leak", "third-party"]
     date: PartialDate
+    # "source": the date the source gives; "model-release": the source gives none, so the
+    # model's release month stands in (shown as such on the closed-models page).
+    date_basis: Literal["source", "model-release"] = "source"
     confidence: Literal["confirmed", "strongly-reported", "speculative"]
 
 

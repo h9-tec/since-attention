@@ -4,10 +4,12 @@
   source_url: https://www.anthropic.com/news/claude-4
   source_type: vendor-blog
   date: 2025-05
+  date_basis: model-release
   confidence: confirmed
 - field: reasoning
   value: hybrid (extended thinking toggle)
   source_url: https://www.anthropic.com/news/claude-4
   source_type: vendor-blog
   date: 2025-05
+  date_basis: model-release
   confidence: confirmed

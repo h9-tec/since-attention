@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { provenanceLine, isUnchecked, safeHref, sourceLink } from '../../src/lib/provenance.js';
+import { provenanceLine, isUnchecked, safeHref, sourceLink, sourceTypeText, claimDateText } from '../../src/lib/provenance.js';
 
 describe('provenanceLine', () => {
   it('states build date, paper count and config count', () => {
@@ -36,5 +36,14 @@ describe('sourceLink', () => {
     expect(sourceLink('https://openai.com/blog/x').href).toBe('https://openai.com/blog/x');
     expect(sourceLink('javascript:alert(1)')).toEqual({ href: null, text: 'javascript:alert(1)' });
     expect(sourceLink('mailto:a@b.c').href).toBeNull();
+  });
+});
+
+describe('claim labels', () => {
+  it('reads source types and says when a date is the model release', () => {
+    expect(sourceTypeText('vendor-repo')).toBe('vendor repository');
+    expect(sourceTypeText('third-party')).toBe('third party');
+    expect(claimDateText({ date: '2023-03', date_basis: 'model-release' })).toBe('2023-03 (model release)');
+    expect(claimDateText({ date: '2023-05', date_basis: 'source' })).toBe('2023-05');
   });
 });

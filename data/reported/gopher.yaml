@@ -4,28 +4,33 @@
   source_url: https://arxiv.org/abs/2112.11446
   source_type: vendor-report
   date: 2021-12
+  date_basis: model-release
   confidence: confirmed
 - field: positional
   value: relative (Transformer-XL)
   source_url: https://arxiv.org/abs/2112.11446
   source_type: vendor-report
   date: 2021-12
+  date_basis: model-release
   confidence: confirmed
 - field: activation
   value: gelu
   source_url: https://arxiv.org/abs/2112.11446
   source_type: vendor-report
   date: 2021-12
+  date_basis: model-release
   confidence: speculative
 - field: context
   value: '2048'
   source_url: https://arxiv.org/abs/2112.11446
   source_type: vendor-report
   date: 2021-12
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '32000'
   source_url: https://arxiv.org/abs/2112.11446
   source_type: vendor-report
   date: 2021-12
+  date_basis: model-release
   confidence: confirmed

@@ -52,3 +52,13 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText('Reported, not measured: these claims never enter the adoption charts.', { exact: true })).toBeVisible();
   });
 });
+
+test('dates say when they are the model release, and vendor repos read as such', async ({ page }) => {
+  await page.goto('./closed.html');
+  await expect(page.locator('thead').first().getByRole('columnheader', { name: 'Date' })).toBeVisible();
+  const fallback = Object.values(reported).flat().filter((c) => c.date_basis === 'model-release').length;
+  expect(fallback).toBeGreaterThan(0);
+  await expect(page.locator('.claim-date-basis')).toHaveCount(fallback);
+  const tik = page.locator('section[id="gpt-4"] tr', { has: page.locator('a[href="https://github.com/openai/tiktoken"]') });
+  await expect(tik).toContainText('vendor repository');
+});

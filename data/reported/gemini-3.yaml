@@ -4,16 +4,19 @@
   source_url: https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf
   source_type: model-card
   date: 2025-11
+  date_basis: model-release
   confidence: confirmed
 - field: context
   value: '1000000'
   source_url: https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf
   source_type: model-card
   date: 2025-11
+  date_basis: model-release
   confidence: confirmed
 - field: modality
   value: native multimodal text/vision/audio input, 64K output
   source_url: https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf
   source_type: model-card
   date: 2025-11
+  date_basis: model-release
   confidence: confirmed

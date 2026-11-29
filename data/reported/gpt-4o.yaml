@@ -4,16 +4,19 @@
   source_url: https://platform.openai.com/docs/models/gpt-4o
   source_type: vendor-blog
   date: 2024-05
+  date_basis: model-release
   confidence: confirmed
 - field: vocab
   value: '200019'
   source_url: https://github.com/openai/tiktoken
-  source_type: third-party
+  source_type: vendor-repo
   date: 2024-05
+  date_basis: model-release
   confidence: strongly-reported
 - field: modality
   value: single end-to-end model over text, vision, audio
   source_url: https://openai.com/index/hello-gpt-4o/
   source_type: vendor-blog
   date: 2024-05
+  date_basis: model-release
   confidence: confirmed
