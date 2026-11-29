@@ -13,7 +13,7 @@ How each part of the 2017 Transformer changed, which paper changed it, and how m
 </tr>
 </table>
 
-**{{papers}}** papers in {{lanes}} parts of the block · **{{releases}}** open releases, **{{configs}}** pinned configs read ({{refused}} gated, {{missing}} with no `config.json`) · **{{reported_models}}** closed models, kept out of every count
+**{{papers}}** papers in {{lanes}} lanes · **{{releases}}** open releases, **{{configs}}** pinned configs read ({{refused}} gated, {{missing}} with no `config.json`) · **{{reported_models}}** closed models, kept out of every count
 
 Figure 1 is redrawn from data for each year from 2017 to 2026, one reference model per year. The numbered marks point to the papers behind each change.
 
@@ -23,7 +23,7 @@ Each part of the block is one lane: its papers with the problem each one names a
 
 {{lane_table}}
 
-The other {{other_lanes}} parts (tokens, training, kernels, post-training, data and so on) do not show up in `config.json`, so they have papers but no adoption counts.
+The other {{other_lanes}} lanes ({{other_lane_names}}) do not show up in `config.json`, so they have papers but no adoption counts.
 
 ## Adoption in open decoder releases
 
@@ -47,7 +47,7 @@ One line per part, one station per paper at its arXiv v1 month. Filled stations 
 ## How this is verified
 
 - **Papers.** {{arxiv_ids}} distinct arXiv ids, with title, authors and v1 date cached from the arXiv API in [`data/arxiv_meta.json`](data/arxiv_meta.json) ({{arxiv_cached}} entries). `uv run evo check-arxiv` compares every paper record against the API. {{verified}} papers carry a verified mark. The other {{unchecked}}, including {{web_sources}} with a web source and no arXiv id, are flagged "source not machine-checked" wherever they appear.
-- **Configs.** Every open release points to a Hugging Face repo at a fixed commit. Each `config.json` is stored as `data/raw/<repo>@<sha>.json`, so the counts can be rebuilt offline and checked against the exact file.
+- **Configs.** Every fetched config is pinned to a commit and stored as `data/raw/<repo>@<sha>.json`, so the counts can be rebuilt offline and checked against the exact file. {{refused}} gated and {{missing}} missing releases have no config and are left out of the charts.
 - **Normalizer.** One function turns each config into the same fields (attention type, positions, norm, feed-forward, experts, layer mix). Unit tests cover it in [`tests/test_normalize.py`](tests/test_normalize.py).
 - **Three layers, never mixed.** *Shipped*: what an open config shows; only this layer feeds the adoption numbers. *Reported*: what a lab says about a closed model ({{reported_claims}} claims on {{reported_models}} models), each with its source and a confidence level, shown only on the closed-models page. *Paper*: what the paper proposes.
 - **Unknown is never guessed.** A field the config does not state is "unknown". A config that cannot be fetched is marked gated or missing, never filled in.
@@ -57,8 +57,9 @@ One line per part, one station per paper at its arXiv v1 month. Filled stations 
 | Path | What it holds |
 |---|---|
 | [`data/papers/`](data/papers) | one YAML file per part: each paper's problem, fix, lineage and source |
-| [`data/models.yaml`](data/models.yaml) | open releases with their Hugging Face repo and pinned commit |
-| [`data/raw/`](data/raw) | the pinned `config.json` files |
+| [`data/models.yaml`](data/models.yaml) | open releases and their Hugging Face repo |
+| [`data/fetch_report.json`](data/fetch_report.json) | fetch result and pinned commit per release |
+| [`data/raw/`](data/raw) | pinned `config.json` files |
 | [`data/reported/`](data/reported) | closed-model claims, each with source and confidence |
 | [`data/reference_models.yaml`](data/reference_models.yaml) | the reference model drawn in Figure 1 for each year |
 | [`data/trends/`](data/trends) | written analysis of what is rising and fading |

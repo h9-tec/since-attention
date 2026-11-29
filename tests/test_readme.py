@@ -123,3 +123,26 @@ def test_home_noscript_uses_the_exported_figure():
     m = re.search(r"<noscript><img[^>]*src=\"([^\"]+)\"", html)
     assert m and m.group(1).endswith("figure-2017.svg")
     assert Path("site/public", m.group(1)).read_bytes() == Path("assets/figure-2017.svg").read_bytes()
+
+
+def test_svgs_agree_with_data(site_data):
+    from evo.readme import latest_headline
+
+    meta, lanes, adoption = (_load(site_data, n) for n in ("meta", "lanes", "adoption"))
+    reference = {r["year"]: r for r in _load(site_data, "reference")}
+    m = re.search(r"<title[^>]*>([^<]*)</title>", Path("assets/map-overview.svg").read_text())
+    assert m and str(meta["counts"]["papers"]) in m.group(1)
+    fig = Path("assets/figure-2026.svg").read_text()
+    assert reference[2026]["label"] in fig
+    for lane in lanes["lanes"]:
+        if not (lane["fields"] and lane["headline"]):
+            continue
+        share, n, year = latest_headline(adoption, lane)
+        svg = Path(f"assets/adoption-{lane['id']}.svg").read_text()
+        assert re.search(rf"[\s>]{round(share * 100)}%", svg), (lane["id"], share)
+        assert f">{n}<" in svg, (lane["id"], n)
+
+
+def test_configs_bullet_counts(site_data, rendered):
+    a = _load(site_data, "meta")["counts"]["access"]
+    assert f"{a['refused']} gated and {a['missing']} missing releases have no config" in rendered

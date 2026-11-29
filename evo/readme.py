@@ -72,22 +72,34 @@ def headline_table(adoption: dict, as_of: str | None) -> str:
     return "\n".join(lines)
 
 
-def _headline_now(adoption: dict, lane: dict) -> str:
+def latest_headline(adoption: dict, lane: dict) -> tuple[float, int, int] | None:
+    """(share, n, year) of the lane's headline variant in the latest year with releases."""
     h = lane.get("headline")
     if not lane.get("fields") or not h:
-        return "not visible in config.json"
+        return None
     inverse = h["show_as"] == "inverse"
     pts = _year_points(adoption, lane["id"], h["field"])
     for y in sorted(pts, reverse=True):
         s, n = _share(pts, y, h["variant"], inverse)
         if s is not None:
-            label = "hybrid share" if inverse else h["label"]
-            return f"{label} {_pct(s)} (n={n}, {y})"
-    return "unknown"
+            return s, n, y
+    return None
+
+
+def _headline_now(adoption: dict, lane: dict) -> str:
+    h = lane.get("headline")
+    if not lane.get("fields") or not h:
+        return "not visible in config.json"
+    hit = latest_headline(adoption, lane)
+    if hit is None:
+        return "unknown"
+    s, n, y = hit
+    label = "hybrid share" if h["show_as"] == "inverse" else h["label"]
+    return f"{label} {_pct(s)} (n={n}, {y})"
 
 
 def lane_table(lanes: dict, papers: list, adoption: dict) -> str:
-    lines = ["| Part | Papers | Open decoder releases, latest year | Papers file | Chart |",
+    lines = ["| Part | Papers | Headline share, latest year | Papers file | Chart |",
              "|---|---:|---|---|---|"]
     for lane in lanes["lanes"]:
         n = sum(1 for p in papers if p["lane"] == lane["id"])
@@ -130,6 +142,7 @@ def values(data_dir: Path, arxiv_meta: Path = Path("data/arxiv_meta.json")) -> d
         "reported_claims": str(c["reported_claims"]),
         "config_lanes": str(len(config_lanes)),
         "other_lanes": str(len(lanes["lanes"]) - len(config_lanes)),
+        "other_lane_names": ", ".join(l["name"] for l in lanes["lanes"] if not l.get("fields")),
         "ref_2017": f"{ref[2017]['label']} ({ref[2017]['cite']})",
         "ref_2026": f"{ref[2026]['label']} ({ref[2026]['cite']})",
         "as_of": str(trends.get("as_of") or "unknown"),
