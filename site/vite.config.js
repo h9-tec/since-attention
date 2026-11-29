@@ -8,6 +8,7 @@ import { GEOM } from './src/map/layout.js';
 import { trendsSections } from './src/charts/deltas.js';
 import { renderClosedModels } from './src/pages/closed.js';
 import { indexHtml } from './src/model/sheet.js';
+import { sections, inline } from './src/lib/method-md.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -74,6 +75,14 @@ function sameOriginPlugin() {
   };
 }
 
+// Method folds and the limitations list both come from data/METHOD.md (single source).
+function methodHtml(part) {
+  const secs = sections(readFileSync(resolve(root, '../data/METHOD.md'), 'utf8'));
+  if (part === 'limits') return secs.find((s) => s.title === 'Known limitations').html;
+  return secs.filter((s) => !['Known limitations', 'Licences'].includes(s.title))
+    .map((s) => `<details><summary>${inline(s.title)}</summary>\n${s.html}\n</details>`).join('\n');
+}
+
 function pagesPlugin() {
   return {
     name: 'te-pages',
@@ -99,7 +108,10 @@ function pagesPlugin() {
         .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
-        .replaceAll('{{lanes}}', papers ? String(mapLanes) : lanes ? String(lanes.lanes.length) : '');
+        .replaceAll('{{lanes}}', papers ? String(mapLanes) : lanes ? String(lanes.lanes.length) : '')
+        .replace('<!--method-->', () => methodHtml('method'))
+        .replace('<!--limitations-->', () => methodHtml('limits'))
+        .replace('<!--citation-->', () => esc(readFileSync(resolve(root, '../CITATION.cff'), 'utf8')));
     },
   };
 }

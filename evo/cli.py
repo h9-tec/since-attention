@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     ir.add_argument("dst", type=Path)
     sub.add_parser("fetch", help="fetch SHA-pinned config.json files (network)")
     sub.add_parser("build", help="write dist/ shipped, adoption, papers JSON + CSV (offline)")
-    ex = sub.add_parser("export-site", help="write the site's JSON data files (offline)")
+    ex = sub.add_parser("export-site", help="write the site's JSON, CSV and BibTeX files (offline)")
     ex.add_argument("out_dir", type=Path, nargs="?", default=Path("site/public/data"))
     rd = sub.add_parser("readme", help="fill README.template.md from the site data (offline)")
     rd.add_argument("--data", type=Path, default=Path("site/public/data"))
