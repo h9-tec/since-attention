@@ -1,0 +1,714 @@
+[
+ {
+  "id": "gpt-1",
+  "hf_repo": "openai-community/openai-gpt",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "1e0d4f3028acbffb47fe933cea64619c5ec1a002",
+  "note": null
+ },
+ {
+  "id": "bert",
+  "hf_repo": "google-bert/bert-large-uncased",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "6da4b6a26a1877e173fca3225479512db81a5e5b",
+  "note": null
+ },
+ {
+  "id": "gpt-2",
+  "hf_repo": "openai-community/gpt2-xl",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "15ea56dee5df4983c59b2538573817e1667135e2",
+  "note": null
+ },
+ {
+  "id": "roberta",
+  "hf_repo": "FacebookAI/roberta-large",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "722cf37b1afa9454edce342e7895e588b6ff1d59",
+  "note": null
+ },
+ {
+  "id": "t5",
+  "hf_repo": "google-t5/t5-11b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "90f37703b3334dfe9d2b009bfcbfbf1ac9d28ea3",
+  "note": null
+ },
+ {
+  "id": "bart",
+  "hf_repo": "facebook/bart-large",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "cb48c1365bd826bd521f650dc2e0940aee54720c",
+  "note": null
+ },
+ {
+  "id": "mt5",
+  "hf_repo": "google/mt5-xxl",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "e07c395916dfbc315d4e5e48b4a54a1e8821b5c0",
+  "note": null
+ },
+ {
+  "id": "switch-transformer",
+  "hf_repo": "google/switch-c-2048",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "14b5b82ddcfdc5ba384a8dcf2e17c1af0df90667",
+  "note": null
+ },
+ {
+  "id": "gpt-j",
+  "hf_repo": "EleutherAI/gpt-j-6b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "47e169305d2e8376be1d31e765533382721b2cc1",
+  "note": null
+ },
+ {
+  "id": "deberta-v3",
+  "hf_repo": "microsoft/deberta-v3-large",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "64a8c8eab3e352a784c658aef62be1662607476f",
+  "note": null
+ },
+ {
+  "id": "gpt-neox-20b",
+  "hf_repo": "EleutherAI/gpt-neox-20b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c292233c833e336628618a88a648727eb3dff0a7",
+  "note": null
+ },
+ {
+  "id": "opt",
+  "hf_repo": "facebook/opt-66b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "7259969061237fe940036d22bea0fd349e4485e9",
+  "note": null
+ },
+ {
+  "id": "bloom",
+  "hf_repo": "bigscience/bloom",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "7f10a99ce7c08f03c7719a586cb2cbda1433ac05",
+  "note": null
+ },
+ {
+  "id": "pythia",
+  "hf_repo": "EleutherAI/pythia-12b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "bb1e3e710cdf6b524461d543cfb5ba773f0a81b6",
+  "note": null
+ },
+ {
+  "id": "falcon-40b",
+  "hf_repo": "tiiuae/falcon-40b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "05ab2ee8d6b593bdbab17d728de5c028a7a94d83",
+  "note": null
+ },
+ {
+  "id": "mpt-7b",
+  "hf_repo": "mosaicml/mpt-7b",
+  "access": "missing",
+  "reason": "not_found",
+  "config_sha": null,
+  "note": "repo not found (404); no mirror used"
+ },
+ {
+  "id": "phi-1",
+  "hf_repo": "microsoft/phi-1",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "d4c0adcb065e84e00ca814e35cba3012ea9841ab",
+  "note": null
+ },
+ {
+  "id": "llama-2",
+  "hf_repo": "meta-llama/Llama-2-70b-hf",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "3aba440b59558f995867ba6e1f58f21d0336b5bb",
+  "note": null
+ },
+ {
+  "id": "qwen-1",
+  "hf_repo": "Qwen/Qwen-72B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "b8e18ac61df64d35308695769ff46b976b6a00f4",
+  "note": null
+ },
+ {
+  "id": "mistral-7b",
+  "hf_repo": "mistralai/Mistral-7B-v0.1",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+  "note": null
+ },
+ {
+  "id": "yi",
+  "hf_repo": "01-ai/Yi-34B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "e1fa7c83283f2e1d5a12cb4adea37c3f829e28f8",
+  "note": null
+ },
+ {
+  "id": "deepseek-llm",
+  "hf_repo": "deepseek-ai/deepseek-llm-67b-base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c3f813a1121c95488a20132d3a4da89f4a46452f",
+  "note": null
+ },
+ {
+  "id": "mixtral-8x7b",
+  "hf_repo": "mistralai/Mixtral-8x7B-v0.1",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "fc7ac94680e38d7348cfa806e51218e6273104b0",
+  "note": null
+ },
+ {
+  "id": "phi-2",
+  "hf_repo": "microsoft/phi-2",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "810d367871c1d460086d9f82db8696f2e0a0fcd0",
+  "note": null
+ },
+ {
+  "id": "deepseekmoe",
+  "hf_repo": "deepseek-ai/deepseek-moe-16b-base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+  "note": null
+ },
+ {
+  "id": "gemma-1",
+  "hf_repo": "google/gemma-7b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "ff6768d9368919a1f025a54f9f5aa0ee591730bb",
+  "note": null
+ },
+ {
+  "id": "olmo-1",
+  "hf_repo": "allenai/OLMo-7B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "0f605aa2bf7f9585bcedfa9b419326f15b453ddd",
+  "note": null
+ },
+ {
+  "id": "qwen-1-5",
+  "hf_repo": "Qwen/Qwen1.5-72B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "93bac0d1ae83d50c43b1793e2d74a00dc43a4c36",
+  "note": null
+ },
+ {
+  "id": "grok-1",
+  "hf_repo": "xai-org/grok-1",
+  "access": "missing",
+  "reason": "no_config",
+  "config_sha": "5de83eb225f49624b424f1c8aa74f96983b5885c",
+  "note": "repo exists but config.json not found at the pinned sha (404)"
+ },
+ {
+  "id": "command-r",
+  "hf_repo": "CohereForAI/c4ai-command-r-v01",
+  "access": "refused",
+  "reason": "gated",
+  "config_sha": "760ddb6c203d87ebdbe3c9785b49570e1bf95585",
+  "note": "401/403: gated or private; no mirror used"
+ },
+ {
+  "id": "dbrx",
+  "hf_repo": "databricks/dbrx-base",
+  "access": "missing",
+  "reason": "not_found",
+  "config_sha": null,
+  "note": "repo not found (404); no mirror used"
+ },
+ {
+  "id": "jamba",
+  "hf_repo": "ai21labs/Jamba-v0.1",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "9efd11575ba791d9e3d25d4c8b670e78506b2df7",
+  "note": null
+ },
+ {
+  "id": "llama-3",
+  "hf_repo": "meta-llama/Meta-Llama-3-70B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c82494877ce7f6d7d317c56ec081328e382c72fe",
+  "note": null
+ },
+ {
+  "id": "mixtral-8x22b",
+  "hf_repo": "mistralai/Mixtral-8x22B-v0.1",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "e1cd34ff1747406fb2277635ed25242803009bc2",
+  "note": null
+ },
+ {
+  "id": "phi-3",
+  "hf_repo": "microsoft/Phi-3-mini-4k-instruct",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "f39ac1d28e925b323eae81227eaba4464caced4e",
+  "note": null
+ },
+ {
+  "id": "deepseek-v2",
+  "hf_repo": "deepseek-ai/DeepSeek-V2",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "4461458f186c35188585855f28f77af5661ad489",
+  "note": null
+ },
+ {
+  "id": "qwen-2",
+  "hf_repo": "Qwen/Qwen2-72B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "5f149cae83c11c408a953dec64b12e7e662e8cb9",
+  "note": null
+ },
+ {
+  "id": "nemotron-4-340b",
+  "hf_repo": "nvidia/Nemotron-4-340B-Base",
+  "access": "missing",
+  "reason": "no_config",
+  "config_sha": "5d954800b3e45c8234a9c40f4a1479240149eda8",
+  "note": "repo exists but config.json not found at the pinned sha (404)"
+ },
+ {
+  "id": "glm-4",
+  "hf_repo": "THUDM/glm-4-9b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
+  "note": null
+ },
+ {
+  "id": "gemma-2",
+  "hf_repo": "google/gemma-2-27b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "938270f5272feb02779b55c2bb2fffdd0f53ff0c",
+  "note": null
+ },
+ {
+  "id": "llama-3-1",
+  "hf_repo": "meta-llama/Llama-3.1-405B",
+  "access": "refused",
+  "reason": "gated",
+  "config_sha": "b906e4dc842aa489c962f9db26554dcfdde901fe",
+  "note": "401/403: gated or private; no mirror used"
+ },
+ {
+  "id": "mistral-large-2",
+  "hf_repo": "mistralai/Mistral-Large-Instruct-2407",
+  "access": "refused",
+  "reason": "gated",
+  "config_sha": "a286006d554cb37a61d13c7ae61bc90cc1d372fc",
+  "note": "401/403: gated or private; no mirror used"
+ },
+ {
+  "id": "jamba-1-5",
+  "hf_repo": "ai21labs/AI21-Jamba-Large-1.5",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "57d0bbccd09d9f56fb8ad2c3f2353ef61717f906",
+  "note": null
+ },
+ {
+  "id": "qwen-2-5",
+  "hf_repo": "Qwen/Qwen2.5-72B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "efba10c8e54e91e0d9570ab5f7b51a958474d4cb",
+  "note": null
+ },
+ {
+  "id": "granite-3",
+  "hf_repo": "ibm-granite/granite-3.0-8b-base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "4fad7f8ad56393dcef4e34e37a35962bd091f320",
+  "note": null
+ },
+ {
+  "id": "hunyuan-large",
+  "hf_repo": "tencent/Tencent-Hunyuan-Large",
+  "access": "missing",
+  "reason": "malformed",
+  "config_sha": "023bb217c7f4fdfabd7308a344994b0e9ac7359c",
+  "note": "response was not the expected JSON shape (object / 40-hex sha)"
+ },
+ {
+  "id": "olmo-2",
+  "hf_repo": "allenai/OLMo-2-1124-13B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "3fefddc1bf18a30e1d9b91000271630718f2aa8b",
+  "note": null
+ },
+ {
+  "id": "deepseek-v3",
+  "hf_repo": "deepseek-ai/DeepSeek-V3-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "afb92e1fa402c2be2a9eb085312bb02e0384d6c7",
+  "note": null
+ },
+ {
+  "id": "phi-4",
+  "hf_repo": "microsoft/phi-4",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+  "note": null
+ },
+ {
+  "id": "modernbert",
+  "hf_repo": "answerdotai/ModernBERT-large",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13",
+  "note": null
+ },
+ {
+  "id": "minimax-01",
+  "hf_repo": "MiniMaxAI/MiniMax-Text-01",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "a7351bf2bee0e1253919d349f1ad304e6dac13e9",
+  "note": null
+ },
+ {
+  "id": "gemma-3",
+  "hf_repo": "google/gemma-3-27b-pt",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "9fe3c4ebc93fbadb14913801536d022054ef11cc",
+  "note": null
+ },
+ {
+  "id": "command-a",
+  "hf_repo": "CohereLabs/c4ai-command-a-03-2025",
+  "access": "refused",
+  "reason": "gated",
+  "config_sha": "066daaa11d57404b07cc650d1068936d31431979",
+  "note": "401/403: gated or private; no mirror used"
+ },
+ {
+  "id": "llama-4",
+  "hf_repo": "meta-llama/Llama-4-Maverick-17B-128E",
+  "access": "refused",
+  "reason": "gated",
+  "config_sha": "10751cb97a4d7c90f7ed89196b98eb8220cfa1c2",
+  "note": "401/403: gated or private; no mirror used"
+ },
+ {
+  "id": "qwen-3",
+  "hf_repo": "Qwen/Qwen3-235B-A22B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "8efa61729e24bd65b1d152b5ab5409052aa80e65",
+  "note": null
+ },
+ {
+  "id": "falcon-h1",
+  "hf_repo": "tiiuae/Falcon-H1-34B-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "db4eb5f380b8a94f2842ba5cc1b49095a244509d",
+  "note": null
+ },
+ {
+  "id": "minimax-m1",
+  "hf_repo": "MiniMaxAI/MiniMax-M1-80k",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "8d1494b1a260e22040d5b9b2eb332eb44500b34d",
+  "note": null
+ },
+ {
+  "id": "ernie-4-5",
+  "hf_repo": "baidu/ERNIE-4.5-300B-A47B-Base-PT",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "d6691a8e7663ee8cbe8b2c7aa79592c78c5d13b5",
+  "note": null
+ },
+ {
+  "id": "gemma-3n",
+  "hf_repo": "google/gemma-3n-E4B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "af70430f84ea4d7ac191aaa2bd8e14d2a5e8f6ee",
+  "note": null
+ },
+ {
+  "id": "smollm3",
+  "hf_repo": "HuggingFaceTB/SmolLM3-3B-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "d78a42f79198603e614095753484a04c10c2b940",
+  "note": null
+ },
+ {
+  "id": "kimi-k2",
+  "hf_repo": "moonshotai/Kimi-K2-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "ce72df012259dcc55d945e890f815fe7ef69159c",
+  "note": null
+ },
+ {
+  "id": "glm-4-5",
+  "hf_repo": "zai-org/GLM-4.5-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "922a0cee7f137cf3b64c186f0bee77882e4a4e80",
+  "note": null
+ },
+ {
+  "id": "gpt-oss",
+  "hf_repo": "openai/gpt-oss-120b",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+  "note": null
+ },
+ {
+  "id": "grok-2",
+  "hf_repo": "xai-org/grok-2",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "daf4395a80ad177386cfe39641b64fc12b1d70ed",
+  "note": null
+ },
+ {
+  "id": "longcat-flash",
+  "hf_repo": "meituan-longcat/LongCat-Flash-Chat",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "f0b8e8d7380330f450ca1fde4ec56823a514584c",
+  "note": null
+ },
+ {
+  "id": "qwen3-vl",
+  "hf_repo": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "710c13861be6c466e66de3f484069440b8f31389",
+  "note": null
+ },
+ {
+  "id": "deepseek-v3-2",
+  "hf_repo": "deepseek-ai/DeepSeek-V3.2",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+  "note": null
+ },
+ {
+  "id": "qwen3-next",
+  "hf_repo": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "9c7f2fbe84465e40164a94cc16cd30b6999b0cc7",
+  "note": null
+ },
+ {
+  "id": "granite-4",
+  "hf_repo": "ibm-granite/granite-4.0-h-small",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "b8c0982bab7fde4eb48110f5a069527c008fab39",
+  "note": null
+ },
+ {
+  "id": "minimax-m2",
+  "hf_repo": "MiniMaxAI/MiniMax-M2",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "2a6104622dd83ee7e424e7d218736021a56745bd",
+  "note": null
+ },
+ {
+  "id": "kimi-linear",
+  "hf_repo": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "e1df551a447157d4658b573f9a695d57658590e9",
+  "note": null
+ },
+ {
+  "id": "olmo-3",
+  "hf_repo": "allenai/Olmo-3-1125-32B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c2b61dae89a1ad10e4ad5653d0e46b590902607b",
+  "note": null
+ },
+ {
+  "id": "mistral-large-3",
+  "hf_repo": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+  "access": "missing",
+  "reason": "no_config",
+  "config_sha": "51330c9da67945183568346369a07be224e5e1b0",
+  "note": "repo exists but config.json not found at the pinned sha (404)"
+ },
+ {
+  "id": "nemotron-3",
+  "hf_repo": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "e0ac9ee3dfd02be21b5479edfc2f671ed269d0a2",
+  "note": null
+ },
+ {
+  "id": "mimo-v2-flash",
+  "hf_repo": "XiaomiMiMo/MiMo-V2-Flash",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "7bcd25152243a37043045e8196144c8b65e11494",
+  "note": null
+ },
+ {
+  "id": "olmo-hybrid",
+  "hf_repo": "allenai/Olmo-Hybrid-7B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "4f1cc566f9fdf3ce68da2ab6a788a83d89896dcf",
+  "note": null
+ },
+ {
+  "id": "kimi-k2-5",
+  "hf_repo": "moonshotai/Kimi-K2.5",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "94b44e57fb4797fde1c1872bed70aef3c93a07f6",
+  "note": null
+ },
+ {
+  "id": "glm-5",
+  "hf_repo": "zai-org/GLM-5",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2",
+  "note": null
+ },
+ {
+  "id": "qwen-3-5",
+  "hf_repo": "Qwen/Qwen3.5-397B-A17B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "8472618112abcbd45acbcdc58436aff4233c23f7",
+  "note": null
+ },
+ {
+  "id": "step-3-5-flash",
+  "hf_repo": "stepfun-ai/Step-3.5-Flash",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "ab446a3de5e171ea341227e24bb1f090e1b771f7",
+  "note": null
+ },
+ {
+  "id": "gemma-4",
+  "hf_repo": "google/gemma-4-31B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "note": null
+ },
+ {
+  "id": "deepseek-v4",
+  "hf_repo": "deepseek-ai/DeepSeek-V4-Pro-Base",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "98730c030fbdbaca4950788280a35c4642b208a9",
+  "note": null
+ },
+ {
+  "id": "ling-2-6",
+  "hf_repo": "inclusionAI/Ling-2.6-1T",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "653026b0ba07b69ff81e03ef2e44eddd8b493cf5",
+  "note": null
+ },
+ {
+  "id": "command-a-plus",
+  "hf_repo": "CohereLabs/command-a-plus-05-2026-bf16",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "5fb6fde5fd12ff89356aae552e11883bc49f069b",
+  "note": null
+ },
+ {
+  "id": "minimax-m3",
+  "hf_repo": "MiniMaxAI/MiniMax-M3",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "8f11016727d9e05be3ca12d45ce8ad88ccb2bafe",
+  "note": null
+ },
+ {
+  "id": "kimi-k3",
+  "hf_repo": "moonshotai/Kimi-K3",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "c7945ea0e737dcaddd22c68ddb7639b1407c081c",
+  "note": null
+ },
+ {
+  "id": "hy3",
+  "hf_repo": "tencent/Hy3",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "a960ebc3da325ba167f069f76c41eb62c9280d22",
+  "note": null
+ },
+ {
+  "id": "qwen-3-8",
+  "hf_repo": "Qwen/Qwen3.8-2.4T-A95B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "4f885e51d6bbfee5866446d56d3f96f336c39723",
+  "note": null
+ },
+ {
+  "id": "mistral-large-4",
+  "hf_repo": "mistralai/Mistral-Large-4-1T-A52B",
+  "access": "ok",
+  "reason": null,
+  "config_sha": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
+  "note": null
+ }
+]
