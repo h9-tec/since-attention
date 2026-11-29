@@ -57,3 +57,28 @@ def test_parse_primary_category():
     from evo.arxiv import parse_arxiv_atom
     xml = (Path(__file__).parent / "fixtures" / "arxiv_1706.03762.xml").read_text()
     assert parse_arxiv_atom(xml)["1706.03762"].primary_category
+
+
+def _title_of(title, authors=("A B",)):
+    return bibtex(mk(), ArxivMeta(title, "2017-06-12", list(authors), "cs.CL"))
+
+
+def test_math_title_kept():
+    b = _title_of(r"$O(n^2)$ Memory and H$_2$O & $\text{Memory}^3$ 100% u-$μ$P")
+    assert r"title = {$O(n^2)$ Memory and H$_2$O \& $\text{Memory}^3$ 100\% u-$μ$P}" in b
+
+
+def test_braces_backslash_escaped():
+    b = _title_of(r"A {B} \ C")
+    assert r"title = {A \{B\} \textbackslash{} C}" in b
+
+
+def test_author_ampersand_escaped():
+    assert r"author = {AT\&T Labs and Jo_e}".replace("Jo_e", r"Jo\_e") in _title_of(
+        "T", ("AT&T Labs", "Jo_e"))
+
+
+def test_empty_authors_key():
+    m = ArxivMeta("Some Title", "2020-01-01", [], None)
+    assert bibkey(mk(), m) == "anon2020some"
+    assert "author = {}" in bibtex(mk(), m)

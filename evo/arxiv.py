@@ -113,17 +113,25 @@ def _fields(paper: Paper, meta: ArxivMeta | None) -> tuple[str, list[str], str]:
 def bibkey(paper: Paper, meta: ArxivMeta | None) -> str:
     """{firstauthorlastname}{year}{firsttitleword}, ASCII-folded and lowercase."""
     title, authors, year = _fields(paper, meta)
-    return f"{_lastname(authors[0])}{year}{_first_word(title)}"
+    return f"{_lastname(authors[0]) if authors else 'anon'}{year}{_first_word(title)}"
+
+
+_MATH = re.compile(r"(\$[^$]*\$)")
+_SPECIAL = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "&": r"\&", "%": r"\%",
+            "#": r"\#", "_": r"\_", "$": r"\$"}
 
 
 def _esc(s: str) -> str:
-    return re.sub(r"([&%#_$])", r"\\\1", s)
+    """Escape LaTeX specials outside $...$ spans; math spans are kept raw."""
+    return "".join(part if i % 2 else re.sub(r"[\\{}&%#_$]", lambda m: _SPECIAL[m.group()], part)
+                   for i, part in enumerate(_MATH.split(s)))
 
 
 def bibtex(paper: Paper, meta: ArxivMeta | None, key: str | None = None) -> str:
+    """One BibTeX entry. Non-ASCII names stay UTF-8 (for biber/biblatex)."""
     title, authors, year = _fields(paper, meta)
     key = key or bibkey(paper, meta)
-    head = [f"  title = {{{_esc(title)}}},", f"  author = {{{' and '.join(authors)}}},",
+    head = [f"  title = {{{_esc(title)}}},", f"  author = {{{' and '.join(_esc(a) for a in authors)}}},",
             f"  year = {{{year}}},"]
     if _ID_RE.match(paper.source):
         tail = [f"  eprint = {{{paper.source}}},", "  archivePrefix = {arXiv},"]
