@@ -11,3 +11,4 @@ site/dist/
 site/test-results/
 site/playwright-report/
 site/.hallmark/
+err.txt
