@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { provenanceLine } from './src/lib/provenance.js';
 import { stateFor } from './src/hero/state.js';
+import { sections, inline } from './src/lib/method-md.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -69,6 +70,14 @@ function sameOriginPlugin() {
   };
 }
 
+// Method folds and the limitations list both come from data/METHOD.md (single source).
+function methodHtml(part) {
+  const secs = sections(readFileSync(resolve(root, '../data/METHOD.md'), 'utf8'));
+  if (part === 'limits') return secs.find((s) => s.title === 'Known limitations').html;
+  return secs.filter((s) => !['Known limitations', 'Licences'].includes(s.title))
+    .map((s) => `<details><summary>${inline(s.title)}</summary>\n${s.html}\n</details>`).join('\n');
+}
+
 function pagesPlugin() {
   return {
     name: 'te-pages',
@@ -84,6 +93,8 @@ function pagesPlugin() {
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
         .replaceAll('{{lanes}}', lanes ? String(lanes.lanes.length) : '')
+        .replace('<!--method-->', () => methodHtml('method'))
+        .replace('<!--limitations-->', () => methodHtml('limits'))
         .replace('<!--citation-->', () => esc(readFileSync(resolve(root, '../CITATION.cff'), 'utf8')));
     },
   };

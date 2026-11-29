@@ -42,51 +42,18 @@
 
   <section class="data-section" aria-labelledby="method">
     <h2 id="method">Method</h2>
-    <dl class="data-prose data-method">
-      <div>
-        <dt>Three layers of evidence</dt>
-        <dd>Papers document techniques and their predecessors. Shipped evidence comes from pinned open-weight configs and drives adoption. Reported claims about closed models carry sources and confidence labels.</dd>
-      </div>
-      <div>
-        <dt>Counting unit</dt>
-        <dd>Each release with a fetched config counts once toward <var>n</var> for its architecture family and release year or quarter. In <code>layer_mix</code> and <code>attention_mix</code>, releases count once per kind present, so shares can sum to more than 100%.</dd>
-      </div>
-      <div>
-        <dt>Unknown values</dt>
-        <dd>Undetermined fields appear as <em>unknown</em>, which stays in the adoption denominator. Releases without fetched configs are listed with their access status.</dd>
-      </div>
-      <div>
-        <dt>Key/value (KV) cache</dt>
-        <dd><code>kv_bytes_per_token</code> sums BF16 cache bytes per token across layers. <code>kv_bytes_growing</code> counts the portion that grows with context, so sliding-window layers add zero. Both fields are null for stacks without an autoregressive KV cache or with an undetermined cost.</dd>
-      </div>
-      <div>
-        <dt>Fetch policy</dt>
-        <dd>Configs come from Hugging Face at a commit SHA. Refusals are recorded without using mirrors. Transient failures can retain a stale pinned config. Site exports build offline.</dd>
-      </div>
-      <div>
-        <dt>Verification</dt>
-        <dd>The arXiv check compares IDs, first-version dates and supplied titles. URL sources and unverified entries are marked <em>source not machine-checked</em>.</dd>
-      </div>
-    </dl>
+    <div class="data-prose data-method"><!--method--></div>
   </section>
 
   <section class="data-section" aria-labelledby="limitations">
     <h2 id="limitations">Known limitations</h2>
-    <ul class="data-prose">
-      <li>Gated models are absent from adoption until their licences are accepted and their configs are fetched.</li>
-      <li>Early periods have small sample sizes. A single release can move the share substantially.</li>
-      <li>Encoder rows describe the encoder stack, including for encoder-decoder releases.</li>
-      <li>For 2026 models, some architecture details rely on Transformers ports and reflect what those implementations expose.</li>
-      <li>DeBERTa is grouped under <em>relative-bias</em>. Its disentangled position terms depend on content.</li>
-    </ul>
+    <div class="data-prose data-limits"><!--limitations--></div>
   </section>
 
   <section class="data-section" aria-labelledby="licences">
     <h2 id="licences">Licences</h2>
     <div class="data-prose">
-      <p>Data and text are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).</p>
-      <p>Code is licensed under the MIT License.</p>
-      <p>Computer Modern and STIX Two Text are distributed under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+      <p>Data and text: CC BY 4.0. Code: MIT. Fonts: <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
     </div>
   </section>
 </main>
