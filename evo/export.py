@@ -17,8 +17,9 @@ trends.json     as written by evo.trends: {as_of, n_releases, min_n, windows: {n
 papers.json     [Paper + {bibkey, bibtex}]; every Paper field (id, name, lane, also_lanes,
                 source, date, problem, fix, builds_on, replaces, variant, verified, ...).
 papers.bib      all BibTeX entries (download link).
-reported.json   {model_id: [{field, value, source_url, source_type, date, confidence}]} for
-                closed models. Shown only on the closed-models page and spec sheets.
+reported.json   {models: {model_id: {family, org, released (YYYY-MM)}},
+                 claims: {model_id: [{field, value, source_url, source_type, date, confidence}]}}
+                for closed models. Shown only on the closed-models page and spec sheets.
 reference.json  [one row per year, 2017-2026]:
                 {year, model, label, cite, caption | null (figure caption; null means the site
                    writes "<label>. Numbers mark what changed in <year>."),
@@ -61,7 +62,7 @@ import yaml
 
 from evo.adoption import LANE_FIELDS
 from evo.fetch import raw_path
-from evo.reported import load_reported
+from evo.reported import load_reported, load_reported_models
 from evo.schema import Claim
 
 EXPORT_FILES = ("shipped.json", "adoption.json", "trends.json", "papers.json", "papers.bib",
@@ -324,8 +325,10 @@ def export_site(out_dir: Path = SITE_DATA, data: Path = Path("data")) -> dict:
             shutil.copyfile(Path(tmp) / n, out / n)
     rows = json.loads((out / "shipped.json").read_text())["records"]
     reported = load_reported(data / "reported")
-    _dump(out / "reported.json",
-          {k: [c.model_dump(mode="json") for c in v] for k, v in sorted(reported.items())})
+    names = load_reported_models(data / "reported")
+    _dump(out / "reported.json", {
+        "models": {k: names[k] for k in sorted(reported) if k in names},
+        "claims": {k: [c.model_dump(mode="json") for c in v] for k, v in sorted(reported.items())}})
     lanes_by_paper = {p["id"]: p["lane"] for p in json.loads((out / "papers.json").read_text())}
     ref = reference_json(load_reference(data / "reference_models.yaml"), rows, reported,
                          data / "raw", lanes_by_paper)

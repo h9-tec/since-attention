@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { blockFromArch } from '../../src/model/blockFromArch.js';
-import { fieldRows, summaryLine, diffRows } from '../../src/model/sheet.js';
+import { fieldRows, summaryLine, diffRows, closedMeta, allModels } from '../../src/model/sheet.js';
 
 // Arch rows as shipped.json writes them (copied from the pinned configs).
 const LLAMA2 = {
@@ -122,5 +122,14 @@ describe.skipIf(!existsSync(SHIPPED))('every fetched release', () => {
       expect(s.rows.dec.length, r.release.id).toBeGreaterThanOrEqual(2);
       expect(JSON.stringify(s), r.release.id).not.toMatch(/undefined|NaN/);
     }
+  });
+});
+
+describe('closed models', () => {
+  const reported = { models: { 'gpt-4': { family: 'GPT-4', org: 'OpenAI', released: '2023-03' } }, claims: { 'gpt-4': [], x: [] } };
+  it('take name, maker and month from reported.json models', () => {
+    expect(closedMeta('gpt-4', reported)).toEqual({ id: 'gpt-4', name: 'GPT-4', org: 'OpenAI', date: '2023-03' });
+    expect(closedMeta('x', reported).org).toBe('maker not recorded');
+    expect(allModels({ records: [] }, reported).map((m) => m.id)).toEqual(['gpt-4', 'x']);
   });
 });

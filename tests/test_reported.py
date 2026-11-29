@@ -2,7 +2,8 @@
 import yaml
 
 from evo.build import build
-from evo.reported import import_reported, load_reported, write_reported
+from evo.reported import (import_reported, import_reported_models, load_reported,
+                          load_reported_models, write_reported, write_reported_models)
 
 SRC_ROWS = [
     {"id": "open-one", "family": "O", "org": "Org", "released": "2024-01", "open": True,
@@ -92,3 +93,19 @@ def test_reported_never_in_adoption(tmp_path):
     build(data / "models.yaml", data / "raw", data / "papers", tmp_path / "dist", None)
     for f in (tmp_path / "dist").iterdir():
         assert "closed-one" not in f.read_text(), f.name
+
+
+def test_closed_model_names_kept(tmp_path):
+    models = import_reported_models(_src(tmp_path))
+    assert models == {"closed-one": {"family": "C", "org": "OpenAI", "released": "2023-03"}}
+
+
+def test_models_file_roundtrip_and_not_a_model(tmp_path):
+    from evo.cli import main
+    dst = tmp_path / "rep"
+    assert main(["import-reported", str(_src(tmp_path)), str(dst)]) == 0
+    assert (dst / "_models.yaml").exists()
+    assert load_reported_models(dst) == import_reported_models(_src(tmp_path))
+    assert "_models" not in load_reported(dst)  # the names file is not a closed model
+    assert load_reported_models(tmp_path / "nowhere") == {}
+    write_reported_models({}, dst)

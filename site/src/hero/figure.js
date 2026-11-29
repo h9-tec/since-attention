@@ -30,11 +30,30 @@ function fnMark(g, n, x, y) {
   g.selectAll(':scope > text.fn').data(n ? [n] : []).join('text').attr('class', 'fn').attr('x', x).attr('y', y).text((d) => d);
 }
 
-function tag(g, text, cls, x) {
-  const w = text.length * 6.2 + 14;
-  const used = g.selectAll('g.tagR').nodes().reduce((acc, n) => acc + (+n.dataset.w || 0) + 4, 0);
-  const tx = x == null ? W - w - 8 - used : x;
-  const gg = g.append('g').attr('class', 'bx ' + (x == null ? 'tagR' : 'tagL')).attr('data-w', w).attr('transform', `translate(${tx},-10)`);
+const tagW = (text) => text.length * 6.2 + 14;
+
+// The tags on an attention box: positions on the left, the rest packed from the right along the top
+// edge. A right tag that would run into the left one wraps to the bottom edge (packed from the right
+// again), and the box grows by TAG_WRAP so the tab clears the head-sharing note.
+const TAG_WRAP = 14;
+export function attnTags(s) {
+  const out = [];
+  const left = s.ropeTag ? { text: s.ropeTag, cls: 'f-embed', x: 8, edge: 'top', side: 'L' } : null;
+  if (left) out.push(left);
+  const stop = left ? 8 + tagW(left.text) + 4 : 8;
+  let topX = W - 8, botX = W - 8;
+  for (const [on, text, cls] of [[s.qk, 'QK-norm', 'f-norm'], [s.tag, s.tag, 'f-linear'], [s.gated, 'output gate', 'f-softmax']]) {
+    if (!on) continue;
+    const w = tagW(text);
+    if (topX - w >= stop) { out.push({ text, cls, x: topX - w, edge: 'top', side: 'R' }); topX -= w + 4; } else { out.push({ text, cls, x: botX - w, edge: 'bottom', side: 'R' }); botX -= w + 4; }
+  }
+  return out;
+}
+export const attnTagGrow = (s) => (attnTags(s).some((t) => t.edge === 'bottom') ? TAG_WRAP : 0);
+
+function tag(g, text, cls, x, y = -10, side = x == null ? 'R' : 'L') {
+  const w = tagW(text);
+  const gg = g.append('g').attr('class', `bx tag${side}`).attr('data-w', w).attr('transform', `translate(${x},${y})`);
   gg.append('rect').attr('width', w).attr('height', 18).attr('class', cls).style('rx', 9);
   gg.append('text').attr('class', 'sub').attr('x', w / 2).attr('y', 9).text(text);
 }
@@ -85,10 +104,7 @@ function drawRow(g, d, mark) {
     b.append('text').attr('x', W / 2).attr('y', 15).style('font-size', lab.length > 24 ? '13.5px' : null).text(lab);
     heads(b, d.cross ? { attn: 'mha' } : s);
     if (!d.cross) {
-      if (s.ropeTag) tag(g, s.ropeTag, 'f-embed', 8);
-      if (s.qk) tag(g, 'QK-norm', 'f-norm', null);
-      if (s.tag) tag(g, s.tag, 'f-linear', null);
-      if (s.gated) tag(g, 'output gate', 'f-softmax', null);
+      for (const t of attnTags(s)) tag(g, t.text, t.cls, t.x, t.edge === 'top' ? -10 : d.h - 9, t.side);
     }
   }
   if (d.kind === 'ffn') {
@@ -126,6 +142,7 @@ export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = 
     const DUR = reduce ? 0 : 420;
     const s = st.fig;
     const t = { enc: st.rows.enc.map((r) => ({ ...r })), dec: st.rows.dec.map((r) => ({ ...r })) };
+    for (const r of t.enc.concat(t.dec)) if (r.kind === 'attn' && !r.cross) r.h += attnTagGrow(r.s);
     const decCx = s.encdec ? 410 : 300, encCx = 150;
     const decTop = stack(t.dec, decCx);
     const encTop = t.enc.length ? stack(t.enc, encCx) : FB;

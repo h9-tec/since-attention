@@ -101,10 +101,12 @@ def cmd_import_papers(src: Path, dst: Path) -> int:
 
 
 def cmd_import_reported(src: Path, dst: Path) -> int:
-    from evo.reported import import_reported, write_reported
+    from evo.reported import (import_reported, import_reported_models, write_reported,
+                              write_reported_models)
 
     claims = import_reported(src)
     n = write_reported(claims, dst)
+    write_reported_models(import_reported_models(src), dst)
     print(f"ok: wrote {n} claims for {len(claims)} closed models to {dst}")
     return 0
 

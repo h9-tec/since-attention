@@ -57,6 +57,7 @@ test('closed model shows reported facts with confidence, no diagram', async ({ p
   await page.goto('./model.html?m=gpt-4');
   await ready(page);
   await expect(page.locator('h1')).toHaveText('GPT-4');
+  await expect(page.locator('.lead')).toContainText('OpenAI, released March 2023');
   await expect(page.locator('main')).toContainText('architecture not published; reported facts only');
   await expect(page.locator('svg.block')).toHaveCount(0);
   const rows = page.locator('#reported tbody tr');
@@ -114,4 +115,44 @@ test.describe('without JavaScript', () => {
     await page.goto('./model.html');
     await expect(page.locator('#index a[href="model.html?m=llama-2"]')).toHaveCount(1);
   });
+});
+
+test('closed-model names come from the data', async ({ page }) => {
+  await page.goto('./model.html?m=mt-nlg');
+  await ready(page);
+  await expect(page.locator('h1')).toHaveText('Megatron-Turing NLG 530B');
+  await expect(page.locator('.lead')).toContainText('Microsoft, NVIDIA');
+});
+
+// Every tag on an attention box (positions on the left, QK-norm / output gate / window on the right)
+// must be readable: no two tag rectangles may overlap.
+async function tagOverlaps(page, sel) {
+  return page.$eval(sel, (row) => {
+    const rs = [...row.querySelectorAll('g.tagL rect, g.tagR rect')].map((r) => r.getBoundingClientRect());
+    const hits = [];
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      const a = rs[i], b = rs[j];
+      if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) hits.push([i, j]);
+    }
+    return { n: rs.length, hits };
+  });
+}
+
+test('Qwen3.5 attention tags do not overlap on the home 2026 hero', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.waitForFunction(() => typeof window.__setYear === 'function');
+  await page.evaluate(() => window.__setYear(2026));
+  const r = await tagOverlaps(page, '#block g.row[data-key="d-attn"]');
+  expect(r.n).toBe(2); // the hand-checked 2026 figure has partial RoPE and the output gate (no QK-norm flag)
+  expect(r.hits).toEqual([]);
+});
+
+test('Qwen3.5 attention tags do not overlap on its spec sheet', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./model.html?m=qwen-3-5');
+  await ready(page);
+  const r = await tagOverlaps(page, 'svg.block g.row[data-key="d-attn"]');
+  expect(r.n).toBe(3);
+  expect(r.hits).toEqual([]);
 });

@@ -86,21 +86,10 @@ export const NOT_FETCHED = {
   missing: 'Config not fetched: missing (repo has no config.json)',
 };
 
-// reported.json holds claims only; these are the closed models' display names and makers.
-const CLOSED = {
-  chinchilla: ['Chinchilla', 'DeepMind'], gopher: ['Gopher', 'DeepMind'],
-  'claude-2': ['Claude 2', 'Anthropic'], 'claude-3': ['Claude 3', 'Anthropic'], 'claude-4': ['Claude 4', 'Anthropic'],
-  'gemini-1': ['Gemini 1.0', 'Google'], 'gemini-1-5': ['Gemini 1.5', 'Google'], 'gemini-2-5': ['Gemini 2.5', 'Google'], 'gemini-3': ['Gemini 3', 'Google'],
-  palm: ['PaLM', 'Google'], 'palm-2': ['PaLM 2', 'Google'],
-  'gpt-3': ['GPT-3', 'OpenAI'], 'gpt-4': ['GPT-4', 'OpenAI'], 'gpt-4o': ['GPT-4o', 'OpenAI'], 'gpt-5': ['GPT-5', 'OpenAI'], o1: ['o1', 'OpenAI'],
-  'megatron-lm': ['Megatron-LM', 'NVIDIA'], 'mt-nlg': ['MT-NLG', 'Microsoft and NVIDIA'],
-};
-
-/** {id, name, org, date (earliest claim, YYYY-MM)} for a closed model in reported.json. */
-export function closedMeta(id, claims = []) {
-  const [name, org] = CLOSED[id] ?? [id, 'maker not recorded'];
-  const dates = claims.map((c) => c.date).filter(Boolean).sort();
-  return { id, name, org, date: dates[0] ?? null };
+/** {id, name, org, date (YYYY-MM)} for a closed model, from reported.json `models`. */
+export function closedMeta(id, reported) {
+  const m = reported?.models?.[id];
+  return { id, name: m?.family ?? id, org: m?.org || 'maker not recorded', date: m?.released || null };
 }
 
 /** Every model the site knows, open and closed: [{id, name, org, date, kind: ok|refused|missing|closed, summary}]. */
@@ -109,7 +98,7 @@ export function allModels(shipped, reported) {
     id: r.release.id, name: r.release.family, org: r.release.org, date: r.release.released, kind: r.access,
     summary: r.arch ? summaryParts(r.arch, r.unknown_fields) : null,
   }));
-  const closed = Object.entries(reported ?? {}).map(([id, claims]) => ({ ...closedMeta(id, claims), kind: 'closed', summary: null }));
+  const closed = Object.keys(reported?.claims ?? {}).map((id) => ({ ...closedMeta(id, reported), kind: 'closed', summary: null }));
   return open.concat(closed).sort((x, y) => String(x.date).localeCompare(String(y.date)) || x.name.localeCompare(y.name));
 }
 

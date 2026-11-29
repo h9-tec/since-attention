@@ -105,7 +105,10 @@ def test_export_writes_all_files(tmp_path):
     assert set(meta) >= {"build_date", "git_sha", "counts"}
     assert len(json.loads((out / "lanes.json").read_text())["lanes"]) == len(LANES)
     reported = json.loads((out / "reported.json").read_text())
-    assert reported["gpt-3"][0]["source_url"]
+    assert set(reported) == {"models", "claims"}
+    assert reported["claims"]["gpt-3"][0]["source_url"]
+    assert set(reported["models"]) == set(reported["claims"])
+    assert reported["models"]["gpt-4"] == {"family": "GPT-4", "org": "OpenAI", "released": "2023-03"}
     assert summary["files"] == sorted(EXPORT_FILES)
 
 

@@ -33,9 +33,9 @@ const CONF = { confirmed: 'confirmed', 'strongly-reported': 'strongly reported',
 // One model, resolved from the data: {kind: ok|refused|missing|closed, id, name, org, rec?, claims}.
 function resolve(id, data) {
   const rec = data.shipped.records.find((r) => r.release.id === id);
-  const claims = data.reported[id] ?? [];
+  const claims = data.reported.claims?.[id] ?? [];
   if (rec) return { kind: rec.access, id, name: rec.release.family, org: rec.release.org, rec, claims };
-  if (data.reported[id]) return { kind: 'closed', id, ...closedMeta(id, claims), claims };
+  if (data.reported.claims?.[id]) return { kind: 'closed', ...closedMeta(id, data.reported), claims };
   return null;
 }
 
@@ -144,7 +144,7 @@ function setHead(title, ...lead) {
 }
 
 function leadFor(m) {
-  if (m.kind === 'closed') return [`${m.org}, first reported ${month(m.date)}.`];
+  if (m.kind === 'closed') return [`${m.org}, released ${month(m.date)}.`];
   const r = m.rec.release;
   const bits = [link(r.release_source, `Released ${month(r.released)}`), ` by ${r.org}`, r.params_b != null ? `, ${r.params_b.toLocaleString('en-US')} billion parameters. ` : '. '];
   if (m.kind === 'ok') bits.push('Every value below was read from ', link(m.rec.config_url, `config.json at commit ${m.rec.config_sha.slice(0, 7)}`), '.');
