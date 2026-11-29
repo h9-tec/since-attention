@@ -7,6 +7,7 @@ import { stripHtml } from './src/charts/sparkline.js';
 import { GEOM } from './src/map/layout.js';
 import { trendsSections } from './src/charts/deltas.js';
 import { renderClosedModels } from './src/pages/closed.js';
+import { indexHtml } from './src/model/sheet.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -83,6 +84,7 @@ function pagesPlugin() {
       const papers = page === 'index' ? readData('papers') : null;
       const trends = page === 'trends' && lanes ? readData('trends') : null;
       const t = trends ? trendsSections(trends, lanes) : {};
+      const models = page === 'model' ? indexHtml(readData('shipped'), readData('reported')) : '';
       const mapLanes = lanes && papers ? lanes.lanes.filter((l) => papers.some((p) => p.lane === l.id)).length : 12;
       return html
         .replace('<!--head-->', HEAD)
@@ -90,6 +92,7 @@ function pagesPlugin() {
         .replace('<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`)
         .replace(/<!--trends:(\w+)-->/g, (_, k) => t[k] ?? '')
         .replace('<!--parts-->', partsToc(lanes))
+        .replace('<!--models-->', models)
         .replace('<!--strip-->', lanes && adoption ? stripHtml(lanes, adoption) : '<li>Adoption data not exported yet.</li>')
         .replaceAll('{{mapH}}', String(GEOM.TOP + GEOM.LANE_H * mapLanes + 10))
         .replace('<!--closed-models-->', () => renderClosedModels(readData('reported'), esc))

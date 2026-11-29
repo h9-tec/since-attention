@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-const reported = JSON.parse(readFileSync(new URL('../../public/data/reported.json', import.meta.url)));
+const raw = JSON.parse(readFileSync(new URL('../../public/data/reported.json', import.meta.url)));
+const reported = raw.claims ?? raw;
 
 test('every claim has a source link', async ({ page }) => {
   const chartRequests = [];

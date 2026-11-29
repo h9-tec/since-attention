@@ -20,6 +20,7 @@ function stack(rs, cx) {
 function attnLabel(d) {
   const s = d.s;
   if (d.cross) return 'Multi-Head Attention';
+  if (s.attnName) return s.attnName;
   if (s.gated) return 'Gated Attention';
   const base = { mha: 'Multi-Head Attention', mqa: 'Multi-Query Attention', gqa: 'Grouped-Query Attention', mla: 'Multi-head Latent Attention' }[s.attn] || 'Attention';
   return d.masked && s.attn === 'mha' ? 'Masked ' + base : base;
@@ -29,11 +30,30 @@ function fnMark(g, n, x, y) {
   g.selectAll(':scope > text.fn').data(n ? [n] : []).join('text').attr('class', 'fn').attr('x', x).attr('y', y).text((d) => d);
 }
 
-function tag(g, text, cls, x) {
-  const w = text.length * 6.2 + 14;
-  const used = g.selectAll('g.tagR').nodes().reduce((acc, n) => acc + (+n.dataset.w || 0) + 4, 0);
-  const tx = x == null ? W - w - 8 - used : x;
-  const gg = g.append('g').attr('class', 'bx ' + (x == null ? 'tagR' : 'tagL')).attr('data-w', w).attr('transform', `translate(${tx},-10)`);
+const tagW = (text) => text.length * 6.2 + 14;
+
+// The tags on an attention box: positions on the left, the rest packed from the right along the top
+// edge. A right tag that would run into the left one wraps to the bottom edge (packed from the right
+// again), and the box grows by TAG_WRAP so the tab clears the head-sharing note.
+const TAG_WRAP = 14;
+export function attnTags(s) {
+  const out = [];
+  const left = s.ropeTag ? { text: s.ropeTag, cls: 'f-embed', x: 8, edge: 'top', side: 'L' } : null;
+  if (left) out.push(left);
+  const stop = left ? 8 + tagW(left.text) + 4 : 8;
+  let topX = W - 8, botX = W - 8;
+  for (const [on, text, cls] of [[s.qk, 'QK-norm', 'f-norm'], [s.tag, s.tag, 'f-linear'], [s.gated, 'output gate', 'f-softmax']]) {
+    if (!on) continue;
+    const w = tagW(text);
+    if (topX - w >= stop) { out.push({ text, cls, x: topX - w, edge: 'top', side: 'R' }); topX -= w + 4; } else { out.push({ text, cls, x: botX - w, edge: 'bottom', side: 'R' }); botX -= w + 4; }
+  }
+  return out;
+}
+export const attnTagGrow = (s) => (attnTags(s).some((t) => t.edge === 'bottom') ? TAG_WRAP : 0);
+
+function tag(g, text, cls, x, y = -10, side = x == null ? 'R' : 'L') {
+  const w = tagW(text);
+  const gg = g.append('g').attr('class', `bx tag${side}`).attr('data-w', w).attr('transform', `translate(${x},${y})`);
   gg.append('rect').attr('width', w).attr('height', 18).attr('class', cls).style('rx', 9);
   gg.append('text').attr('class', 'sub').attr('x', w / 2).attr('y', 9).text(text);
 }
@@ -61,7 +81,8 @@ function drawRow(g, d, mark) {
   g.classed('changed', !!mark);
   if (d.kind === 'pair') {
     const bw = (W - 8) / 2, s = d.s;
-    [['Attention', String(s.attn || '').toUpperCase(), 'f-attn', 0], ['Feed Forward', FFN_SUB[s.ffn] || s.ffn, 'f-ffn', bw + 8]].forEach(([lab, sub, cls, x]) => {
+    const two = d.pair ?? [['Attention', String(s.attn || '').toUpperCase(), 'f-attn'], ['Feed Forward', FFN_SUB[s.ffn] || s.ffn, 'f-ffn']];
+    two.map(([lab, sub, cls], i) => [lab, sub, cls, i ? bw + 8 : 0]).forEach(([lab, sub, cls, x]) => {
       const b = g.append('g').attr('class', 'bx').attr('transform', `translate(${x},0)`);
       b.append('rect').attr('width', bw).attr('height', d.h).attr('class', cls);
       b.append('text').attr('x', bw / 2).attr('y', 22).style('font-size', '13.5px').text(lab);
@@ -76,7 +97,7 @@ function drawRow(g, d, mark) {
   b.append('rect').attr('width', W).attr('height', d.h).attr('class', cls);
   if (d.kind === 'norm') b.append('text').attr('x', W / 2).attr('y', d.h / 2).text(d.label);
   if (d.kind === 'lin') {
-    b.append('text').attr('x', W / 2).attr('y', 18).text(d.label);
+    b.append('text').attr('x', W / 2).attr('y', 18).style('font-size', d.label.length > 24 ? '13.5px' : null).text(d.label);
     b.append('text').attr('class', 'sub').attr('x', W / 2).attr('y', 36).text(d.sub);
   }
   if (d.kind === 'attn') {
@@ -84,10 +105,7 @@ function drawRow(g, d, mark) {
     b.append('text').attr('x', W / 2).attr('y', 15).style('font-size', lab.length > 24 ? '13.5px' : null).text(lab);
     heads(b, d.cross ? { attn: 'mha' } : s);
     if (!d.cross) {
-      if (s.ropeTag) tag(g, s.ropeTag, 'f-embed', 8);
-      if (s.qk) tag(g, 'QK-norm', 'f-norm', null);
-      if (s.tag) tag(g, s.tag, 'f-linear', null);
-      if (s.gated) tag(g, 'output gate', 'f-softmax', null);
+      for (const t of attnTags(s)) tag(g, t.text, t.cls, t.x, t.edge === 'top' ? -10 : d.h - 9, t.side);
     }
   }
   if (d.kind === 'ffn') {
@@ -110,11 +128,11 @@ function drawRow(g, d, mark) {
 let last = null;
 
 /** Draws Figure 1 into svgEl. Returns {setYear, render(state), state()}. */
-export function mountFigure(svgEl, reference, { onYear } = {}) {
+export function mountFigure(svgEl, reference, { onYear, markerId = 'arr', fit = false } = {}) {
   const svg = select(svgEl);
   svg.selectAll(':scope > :not(title):not(desc)').remove();
   const defs = svg.append('defs');
-  defs.append('marker').attr('id', 'arr').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+  defs.append('marker').attr('id', markerId).attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
     .attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto-start-reverse')
     .append('path').attr('d', 'M0,0 L10,5 L0,10 z').attr('class', 'wire-arrow');
   const gWire = svg.append('g'), gFrame = svg.append('g'), gRes = svg.append('g'), gBox = svg.append('g'), gTop = svg.append('g'), gBottom = svg.append('g');
@@ -125,6 +143,7 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
     const DUR = reduce ? 0 : 420;
     const s = st.fig;
     const t = { enc: st.rows.enc.map((r) => ({ ...r })), dec: st.rows.dec.map((r) => ({ ...r })) };
+    for (const r of t.enc.concat(t.dec)) if (r.kind === 'attn' && !r.cross) r.h += attnTagGrow(r.s);
     const decCx = s.encdec ? 410 : 300, encCx = 150;
     const decTop = stack(t.dec, decCx);
     const encTop = t.enc.length ? stack(t.enc, encCx) : FB;
@@ -167,7 +186,7 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
     exitNow(wi.exit());
     const crossRow = t.dec.find((r) => r.key === 'd-cross');
     const cw = gWire.selectAll('path.cross').data(crossRow ? [crossRow] : []);
-    cw.enter().append('path').attr('class', 'wire cross').attr('marker-end', 'url(#arr)').merge(cw)
+    cw.enter().append('path').attr('class', 'wire cross').attr('marker-end', `url(#${markerId})`).merge(cw)
       .attr('d', (r) => `M${encCx},${encTop} V${encTop - 26} H${(encCx + decCx) / 2} V${r.y + r.h / 2} H${r.x - 2}`);
     cw.exit().remove();
 
@@ -175,11 +194,19 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
     [t.enc, t.dec].forEach((tw) => tw.forEach((r, i) => {
       if (r.kind === 'norm') return;
       if (s.norm === 'post') { const nt = tw[i + 1]; if (nt) res.push({ key: r.key, d: `M${r.cx},${r.y + r.h + 7} H${r.x - 12} V${nt.y + nt.h / 2} H${nt.x - 2}` }); }
-      else { const nb = tw[i - 1]; if (!nb) return; const y2 = r.y - 8; res.push({ key: r.key, d: `M${r.cx},${nb.y + nb.h + 7} H${r.x - 12} V${y2} H${r.cx - 8}` }); adds.push({ key: r.key, x: r.cx, y: y2 }); }
+      else {
+        // the skip starts under the norm below (pre, sandwich) or under the sublayer itself (post-sublayer)
+        // and lands above the sublayer, or above its output norm when it has one
+        const nb = tw[i - 1], up = tw[i + 1];
+        const from = nb && nb.kind === 'norm' && !nb.post ? nb : r, to = up && up.post ? up : r;
+        const y2 = to.y - 8;
+        res.push({ key: r.key, d: `M${r.cx},${from.y + from.h + 7} H${r.x - 12} V${y2} H${r.cx - 8}` });
+        adds.push({ key: r.key, x: r.cx, y: y2 });
+      }
     }));
     const rp = gRes.selectAll('path.res').data(res, (d) => d.key);
     rp.interrupt();
-    tr(rp.enter().append('path').attr('class', 'wire res').attr('marker-end', 'url(#arr)').style('opacity', 0).attr('d', (d) => d.d).merge(rp))
+    tr(rp.enter().append('path').attr('class', 'wire res').attr('marker-end', `url(#${markerId})`).style('opacity', 0).attr('d', (d) => d.d).merge(rp))
       .style('opacity', 1).attr('d', (d) => d.d);
     exitNow(rp.exit());
     const ad = gRes.selectAll('g.add').data(adds, (d) => d.key);
@@ -191,7 +218,11 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
     exitLater(ad.exit());
 
     const minY = Math.min(0, decTop - 156);
-    tr(svg).attr('viewBox', `0 ${minY} 560 ${900 - minY}`);
+    // fit (spec sheets): crop to the drawing, with the same width for every decoder-only model so two
+    // sheets side by side share a scale; the home hero keeps the fixed 560-wide frame
+    const [vx, vw] = !fit || s.encdec ? [0, 560] : st.mtp ? [40, 440] : [130, 360];
+    const vy = fit ? decTop - 156 : minY, vh = fit ? FB + 136 - vy : 900 - minY;
+    tr(svg).attr('viewBox', `${vx} ${vy} ${vw} ${vh}`);
     drawTop(st, decCx, decTop, marks, later, exitLater);
     drawBottom(s, encCx, decCx, marks, later, exitLater);
     currentState = st;
@@ -242,7 +273,7 @@ export function mountFigure(svgEl, reference, { onYear } = {}) {
     later(() => ga.style('opacity', 1).style('transform', (d) => tf(d.cx - W / 2, FB + 62)));
     ga.select('text.main').text((d) => d.label);
     ga.select('text.in').text((d) => d.inLabel);
-    const additive = s.pos !== 'rope';
+    const additive = s.pos === 'sinusoid' || s.pos === 'learned'; // added to the embedding; RoPE, ALiBi, biases and NoPE are not
     ga.select('g.pe').style('opacity', additive ? 1 : 0).style('transform', additive ? 'translateY(0px)' : 'translateY(10px)');
     ga.select('text.pe-l').text(s.pos === 'sinusoid' ? 'Positional Encoding' : 'Learned positions');
     ga.each(function (d) {
