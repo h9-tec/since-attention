@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { provenanceLine } from './src/lib/provenance.js';
 import { stateFor } from './src/hero/state.js';
+import { renderClosedModels } from './src/pages/closed.js';
 
 const root = import.meta.dirname;
 const PAGES = ['index', 'lane', 'model', 'closed', 'trends', 'data'];
@@ -80,6 +81,7 @@ function pagesPlugin() {
         .replace('<!--nav-->', nav(page))
         .replace('<!--footer-->', `<footer class="foot container"><p>${esc(provenanceLine(meta))} <a href="fonts/OFL.txt">Font licences</a>.</p></footer>`)
         .replace('<!--parts-->', partsToc(lanes))
+        .replace('<!--closed-models-->', () => renderClosedModels(readData('reported'), esc))
         .replace('<!--hero:model-->', h.model).replace('<!--hero:cite-->', h.cite)
         .replace('<!--hero:changes-->', h.changes).replace('<!--hero:spec-->', h.spec).replace('<!--hero:caption-->', h.caption)
         .replaceAll('{{papers}}', meta ? String(meta.counts.papers) : 'all')
