@@ -32,6 +32,8 @@ jobs:
         run: uv run --frozen evo fetch
       - name: Build refreshed data
         run: uv run --frozen evo build
+      - name: Export refreshed site data
+        run: uv run --frozen evo export-site
       - name: Regenerate README from the refreshed data
         run: uv run --frozen evo readme
       - name: Test and validate before proposing the data
