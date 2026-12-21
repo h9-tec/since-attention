@@ -152,11 +152,11 @@
  {
   "id": "mpt-7b",
   "hf_repo": "mosaicml/mpt-7b",
-  "access": "missing",
-  "reason": "not_found",
+  "access": "refused",
+  "reason": "gated",
   "config_sha": null,
-  "note": "repo not found (404); no mirror used",
-  "http_status": 404,
+  "note": "401/403: gated or private; no mirror used",
+  "http_status": 401,
   "stale": false
  },
  {
@@ -302,11 +302,11 @@
  {
   "id": "dbrx",
   "hf_repo": "databricks/dbrx-base",
-  "access": "missing",
-  "reason": "not_found",
+  "access": "refused",
+  "reason": "gated",
   "config_sha": null,
-  "note": "repo not found (404); no mirror used",
-  "http_status": 404,
+  "note": "401/403: gated or private; no mirror used",
+  "http_status": 401,
   "stale": false
  },
  {
@@ -374,7 +374,7 @@
   "hf_repo": "nvidia/Nemotron-4-340B-Base",
   "access": "missing",
   "reason": "no_config",
-  "config_sha": "5d954800b3e45c8234a9c40f4a1479240149eda8",
+  "config_sha": "e74be5b47fade49cadbd5bab8ec0ef019d27c0b7",
   "note": "repo exists but config.json not found at the pinned sha (404)",
   "http_status": 404,
   "stale": false
@@ -854,7 +854,7 @@
   "hf_repo": "moonshotai/Kimi-K3",
   "access": "ok",
   "reason": null,
-  "config_sha": "c7945ea0e737dcaddd22c68ddb7639b1407c081c",
+  "config_sha": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b",
   "note": null,
   "http_status": null,
   "stale": false
